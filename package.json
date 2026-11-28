@@ -1,7 +1,7 @@
 {
   "name": "hallmark",
   "version": "2.0.0",
-  "description": "A design skill for AI coding assistants. Makes the UIs they generate look made, not generated. Powered by Together AI.",
+  "description": "A design skill and full-stack AI studio for coding assistants. Makes the UIs they generate look made, not generated.",
   "keywords": [
     "claude",
     "claude-code",
@@ -15,7 +15,8 @@
     "anti-ai-slop",
     "typography",
     "oklch",
-    "together-ai"
+    "nextjs",
+    "supabase"
   ],
   "license": "MIT",
   "type": "module",
@@ -33,6 +34,25 @@
     ]
   },
   "scripts": {
-    "serve": "python3 -m http.server --directory site 4173"
+    "predev": "node scripts/sync-public.mjs",
+    "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "prebuild": "node scripts/sync-public.mjs",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0 --port 3000",
+    "serve:static": "python3 -m http.server --directory site 4173",
+    "verify": "node skills/hallmark/scripts/refcheck.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.9.0",
+    "@supabase/supabase-js": "^2.95.3",
+    "next": "^15.5.14",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "typescript": "^5.8.3"
   }
 }
