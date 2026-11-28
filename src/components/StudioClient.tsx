@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import type { FreeAiProvider, FreeModelOption } from '@/lib/ai/providers';
 import { DICTIONARY } from '@/lib/i18n/dictionary';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
 import { useI18n } from './I18nProvider';
@@ -32,11 +33,15 @@ interface SlopFinding {
 
 export function StudioClient({
   themes,
+  initialModels = [],
+  initialProviderLabels = [],
   initialTab,
   initialTheme,
   initialPrompt,
 }: {
   themes: ThemeIndexItem[];
+  initialModels?: FreeModelOption[];
+  initialProviderLabels?: string[];
   initialTab?: string;
   initialTheme?: string;
   initialPrompt?: string;
@@ -85,12 +90,18 @@ export function StudioClient({
   } | null>(null);
 
   // --- GENERATE STATE ---
+  const [availableModels, setAvailableModels] = useState<FreeModelOption[]>(initialModels);
+  const [providerLabels, setProviderLabels] = useState<string[]>(initialProviderLabels);
+  const [genModelKey, setGenModelKey] = useState<string>(
+    initialModels.length > 0 ? 'auto' : 'composer'
+  );
   const [genBrand, setGenBrand] = useState('');
   const [genPrompt, setGenPrompt] = useState(initialPrompt || s.defaultGenPrompt);
   const [genTheme, setGenTheme] = useState(initialTheme || 'atelier');
   const [genJob, setGenJob] = useState('visit');
-  const [genProvider, setGenProvider] = useState<'together' | 'openai'>('together');
+  const [genProvider, setGenProvider] = useState<FreeAiProvider>('mistral');
   const [genApiKey, setGenApiKey] = useState('');
+  const [genCfAccountId, setGenCfAccountId] = useState('');
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
@@ -108,6 +119,43 @@ export function StudioClient({
       summary: { fails: number; reflex: number; warns: number };
     };
   } | null>(null);
+
+  // Refresh server-configured free models dynamically from /api/models
+  useEffect(() => {
+    let active = true;
+    fetch('/api/models', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { models?: FreeModelOption[] } | null) => {
+        if (!active || !data?.models) return;
+        setAvailableModels(data.models);
+        const labels = Array.from(new Set(data.models.map((m) => m.providerLabel)));
+        setProviderLabels(labels);
+        setGenModelKey((prev) => {
+          if (data.models!.length > 0 && prev === 'composer' && initialModels.length === 0) {
+            return 'auto';
+          }
+          if (data.models!.length === 0 && prev === 'auto') {
+            return 'composer';
+          }
+          return prev;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const groupedModels = useMemo(() => {
+    const groups = new Map<string, FreeModelOption[]>();
+    for (const model of availableModels) {
+      const list = groups.get(model.providerLabel) ?? [];
+      list.push(model);
+      groups.set(model.providerLabel, list);
+    }
+    return Array.from(groups.entries());
+  }, [availableModels]);
 
   // Swap untouched default prompts when toggling language
   useEffect(() => {
@@ -207,8 +255,13 @@ export function StudioClient({
           prompt: genPrompt,
           themeSlug: genTheme,
           job: genJob,
-          provider: genProvider,
-          apiKey: genApiKey || undefined,
+          modelKey: genModelKey,
+          provider: genApiKey.trim() ? genProvider : undefined,
+          apiKey: genApiKey.trim() || undefined,
+          cloudflareAccountId:
+            genApiKey.trim() && genProvider === 'cloudflare'
+              ? genCfAccountId.trim() || undefined
+              : undefined,
         }),
       });
       const json = await res.json();
@@ -770,6 +823,35 @@ export function StudioClient({
               </label>
 
               <label className="field">
+                <span className="field__label">{s.modelSelectLabel}</span>
+                <select
+                  className="select"
+                  value={genModelKey}
+                  onChange={(e) => setGenModelKey(e.target.value)}
+                >
+                  {availableModels.length > 0 && (
+                    <option value="auto">{s.modelAuto}</option>
+                  )}
+                  {groupedModels.map(([providerLabel, models]) => (
+                    <optgroup key={providerLabel} label={providerLabel}>
+                      {models.map((m) => (
+                        <option key={m.key} value={m.key}>
+                          {providerLabel} · {m.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                  <option value="composer">{s.modelComposer}</option>
+                </select>
+              </label>
+
+              <p style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)', marginTop: -8 }}>
+                {providerLabels.length > 0
+                  ? `${s.activeProvidersHint} ${providerLabels.join(' · ')}`
+                  : s.noServerKeysHint}
+              </p>
+
+              <label className="field">
                 <span className="field__label">{s.promptLabel}</span>
                 <textarea
                   className="textarea"
@@ -809,10 +891,13 @@ export function StudioClient({
                     <select
                       className="select"
                       value={genProvider}
-                      onChange={(e) => setGenProvider(e.target.value as 'together' | 'openai')}
+                      onChange={(e) => setGenProvider(e.target.value as FreeAiProvider)}
                     >
-                      <option value="together">Together AI (Qwen2.5-Coder-32B)</option>
-                      <option value="openai">OpenAI (gpt-4o-mini)</option>
+                      <option value="mistral">Mistral AI (Codestral / Mistral Large)</option>
+                      <option value="openrouter">OpenRouter (Nemotron 3 Ultra / Gemma 4 :free)</option>
+                      <option value="cloudflare">Cloudflare Workers AI (GPT-OSS 120B / Llama 3.3)</option>
+                      <option value="groq">Groq (GPT-OSS 120B / Qwen3 32B)</option>
+                      <option value="gemini">Google Gemini (Gemini 3.5 Flash)</option>
                     </select>
                     <input
                       type="password"
@@ -821,6 +906,14 @@ export function StudioClient({
                       onChange={(e) => setGenApiKey(e.target.value)}
                       placeholder={s.keyPlaceholder}
                     />
+                    {genProvider === 'cloudflare' && (
+                      <input
+                        className="input"
+                        value={genCfAccountId}
+                        onChange={(e) => setGenCfAccountId(e.target.value)}
+                        placeholder={s.cfAccountPlaceholder}
+                      />
+                    )}
                   </div>
                 )}
               </div>
@@ -865,7 +958,7 @@ export function StudioClient({
 
                 <span className="frame__url">
                   {genResult
-                    ? `${genResult.theme.name} · sloplint ${genResult.lint.score}/100`
+                    ? `${genResult.theme.name} · ${genResult.engine} · sloplint ${genResult.lint.score}/100`
                     : `${s.refSpecimen} · /themes/${genTheme}/`}
                 </span>
 
