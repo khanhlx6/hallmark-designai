@@ -4,6 +4,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
 
+const GENRES = [
+  { value: 'all', label: 'All' },
+  { value: 'editorial', label: 'Editorial' },
+  { value: 'modern-minimal', label: 'Modern minimal' },
+  { value: 'atmospheric', label: 'Atmospheric' },
+  { value: 'playful', label: 'Playful' },
+];
+
 export function GalleryClient({
   themes,
   initialBookmarks,
@@ -51,107 +59,97 @@ export function GalleryClient({
   });
 
   return (
-    <div style={{ display: 'grid', gap: 24 }}>
-      <div className="sheet" style={{ padding: 18, display: 'grid', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          <input
-            className="input"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm theo tên theme, font chữ, từ khóa (coffee, api, jazz...)"
-          />
-          <select className="select" value={genre} onChange={(e) => setGenre(e.target.value)}>
-            <option value="all">Tất cả Genre (50)</option>
-            <option value="editorial">editorial</option>
-            <option value="modern-minimal">modern-minimal</option>
-            <option value="atmospheric">atmospheric</option>
-            <option value="playful">playful</option>
-          </select>
-          <select className="select" value={paper} onChange={(e) => setPaper(e.target.value)}>
-            <option value="all">Tất cả nền giấy (Light / Mid / Dark)</option>
-            <option value="light">Light paper</option>
-            <option value="mid">Mid-tone stock</option>
-            <option value="dark">Dark surface</option>
-          </select>
+    <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
+      {/* Filter Controls matching usehallmark.com #themes */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 'var(--s-3)',
+        }}
+      >
+        <div className="seg" role="tablist" aria-label="Filter by genre">
+          {GENRES.map((g) => (
+            <button
+              key={g.value}
+              type="button"
+              role="tab"
+              aria-selected={genre === g.value}
+              onClick={() => setGenre(g.value)}
+              className="pill"
+            >
+              {g.label}
+            </button>
+          ))}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <span className="num" style={{ fontSize: '0.86rem', color: 'var(--muted)' }}>
-            Hiển thị {filtered.length} / {themes.length} chất liệu
-          </span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-2)', alignItems: 'center' }}>
+          <input
+            className="input"
+            style={{ width: 220, height: 36, borderRadius: 'var(--r-pill)', paddingInline: 14 }}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search themes, typefaces…"
+          />
+
+          <select
+            className="select"
+            style={{ width: 'auto', height: 36, borderRadius: 'var(--r-pill)', paddingInline: 14 }}
+            value={paper}
+            onChange={(e) => setPaper(e.target.value)}
+          >
+            <option value="all">Any paper</option>
+            <option value="light">Light paper</option>
+            <option value="mid">Mid stock</option>
+            <option value="dark">Dark surface</option>
+          </select>
+
           <button
             type="button"
             onClick={() => setOnlySaved(!onlySaved)}
-            className={onlySaved ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
+            className={onlySaved ? 'btn btn--sm' : 'btn btn--line btn--sm'}
+            style={{ height: 36 }}
           >
-            Đã lưu ({bookmarks.length})
+            Saved ({bookmarks.length})
           </button>
         </div>
       </div>
 
-      <div className="grid-4">
-        {filtered.map((t) => {
+      {/* 50-Theme Card Grid matching usehallmark.com .th-grid */}
+      <div className="th-grid">
+        {filtered.map((t, idx) => {
           const saved = bookmarks.includes(t.slug);
           return (
-            <article key={t.slug} className="sheet" style={{ overflow: 'hidden', display: 'grid' }}>
-              <Link
-                href={`/gallery/${t.slug}`}
-                style={{ display: 'block', aspectRatio: '16 / 10', background: 'var(--paper-2)', overflow: 'hidden' }}
-              >
+            <article key={t.slug} className="th-card">
+              <Link href={`/gallery/${t.slug}`} className="th-card__shot">
                 <img
                   src={`/assets/desk/${t.slug}.webp`}
-                  alt={t.name}
-                  loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
+                  alt={`${t.name}: ${t.material}`}
+                  loading={idx < 4 ? 'eager' : 'lazy'}
                 />
               </Link>
 
-              <div style={{ padding: 16, display: 'grid', gap: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <Link href={`/gallery/${t.slug}`} style={{ textDecoration: 'none' }}>
-                    <h2 style={{ fontSize: '1.2rem' }}>{t.name}</h2>
-                  </Link>
+              <div className="th-card__meta">
+                <Link href={`/gallery/${t.slug}`} className="th-card__name">
+                  {t.name}
+                </Link>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="th-card__genre">{t.paper.band}</span>
                   <button
                     type="button"
                     onClick={() => void toggleBookmark(t.slug)}
-                    className="badge"
+                    aria-label={saved ? `Remove ${t.name} from saved` : `Save ${t.name}`}
                     style={{
-                      cursor: 'pointer',
-                      background: saved ? 'var(--accent)' : undefined,
-                      color: saved ? '#fff' : undefined,
+                      fontSize: '0.86rem',
+                      lineHeight: 1,
+                      color: saved ? 'var(--accent)' : 'var(--muted)',
                     }}
-                    title={isLoggedIn ? 'Lưu vào tài khoản Supabase' : 'Đăng nhập để lưu theme'}
+                    title={isLoggedIn ? 'Bookmark theme' : 'Sign in to bookmark'}
                   >
-                    {saved ? '★ Đã lưu' : '☆ Lưu'}
+                    {saved ? '★' : '☆'}
                   </button>
-                </div>
-
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <span className="badge">{t.genre}</span>
-                  <span className="badge">{t.paper.band}</span>
-                  <span className="badge">{t.display.face}</span>
-                </div>
-
-                <p
-                  style={{
-                    fontSize: '0.84rem',
-                    color: 'var(--ink-2)',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {t.material}
-                </p>
-
-                <div style={{ display: 'flex', gap: 8, paddingTop: 4 }}>
-                  <Link href={`/gallery/${t.slug}`} className="btn btn--ghost btn--sm" style={{ flex: 1 }}>
-                    Chi tiết
-                  </Link>
-                  <Link href={`/studio?tab=generate&theme=${t.slug}`} className="btn btn--sm" style={{ flex: 1 }}>
-                    Dùng ngay
-                  </Link>
                 </div>
               </div>
             </article>

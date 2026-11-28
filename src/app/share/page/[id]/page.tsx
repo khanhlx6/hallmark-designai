@@ -45,80 +45,89 @@ export default async function SharedGeneratedPage({
   const lintSummary = (page.lint_summary || {}) as {
     score?: number;
     fails?: number;
-    reflex?: number;
-    warns?: number;
   };
 
   return (
-    <main className="wrap" style={{ paddingBlock: 'clamp(28px, 4vw, 48px)', display: 'grid', gap: 22 }}>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'end',
-          gap: 16,
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-            <span className="badge badge--pass">Theme: {page.theme_name}</span>
-            <span className="badge">Job: {page.job}</span>
-            <span className="badge">Engine: {page.engine}</span>
-            {typeof lintSummary.score === 'number' && (
-              <span className="badge num">Sloplint: {lintSummary.score}/100</span>
-            )}
-          </div>
-          <h1 style={{ fontSize: 'clamp(1.8rem, 3.5vw, 2.6rem)' }}>{page.title}</h1>
-          <p style={{ color: 'var(--ink-2)', marginTop: 6, maxWidth: '68ch' }}>Prompt: “{page.prompt}”</p>
-        </div>
-
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <a
-            href={`/api/preview/${page.id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn--ghost btn--sm"
-          >
-            Xem toàn màn hình
-          </a>
-          <Link
-            href={`/studio?tab=generate&theme=${encodeURIComponent(page.theme_slug)}&prompt=${encodeURIComponent(page.prompt)}`}
-            className="btn btn--accent btn--sm"
-          >
-            Fork trong Studio
-          </Link>
-        </div>
-      </div>
-
-      <div className="sheet" style={{ overflow: 'hidden' }}>
-        <iframe
-          title={page.title}
-          src={`/api/preview/${page.id}`}
-          style={{ width: '100%', height: 680, border: 'none', background: '#fff' }}
-        />
-      </div>
-
-      <details className="sheet" style={{ padding: 18 }}>
-        <summary style={{ cursor: 'pointer', fontWeight: 500 }}>
-          Xem mã nguồn HTML độc lập ({page.html_code.length.toLocaleString()} ký tự)
-        </summary>
-        <pre
+    <main>
+      <section className="page-head">
+        <div className="guides guides--l" aria-hidden="true" />
+        <div className="guides guides--r" aria-hidden="true" />
+        <div
+          className="wrap"
           style={{
-            marginTop: 14,
-            padding: 14,
-            background: 'var(--paper)',
-            border: '1px solid var(--rule)',
-            borderRadius: 4,
-            overflowX: 'auto',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.8rem',
-            maxHeight: 420,
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            gap: 'var(--s-4)',
           }}
         >
-          {page.html_code}
-        </pre>
-      </details>
+          <div>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+              <span className="meta-tag">{page.theme_name}</span>
+              <span className="meta-tag">job: {page.job}</span>
+              {typeof lintSummary.score === 'number' && (
+                <span className="meta-tag meta-tag--pass num">sloplint {lintSummary.score}/100</span>
+              )}
+            </div>
+            <h1>{page.title}</h1>
+            <p className="lead">“{page.prompt}”</p>
+          </div>
+
+          <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
+            <a
+              href={`/api/preview/${page.id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn--line"
+            >
+              Open full screen
+            </a>
+            <Link
+              href={`/studio?tab=generate&theme=${encodeURIComponent(page.theme_slug)}&prompt=${encodeURIComponent(page.prompt)}`}
+              className="btn"
+            >
+              Remix in Studio
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="wrap" style={{ display: 'grid', gap: 'var(--s-5)', paddingBottom: 'var(--s-7)' }}>
+        <div className="frame">
+          <div className="frame__bar">
+            <span className="frame__url">/api/preview/{page.id}</span>
+            <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+              {page.html_code.length.toLocaleString()} chars
+            </span>
+          </div>
+          <iframe
+            title={page.title}
+            src={`/api/preview/${page.id}`}
+            className="frame__iframe"
+          />
+        </div>
+
+        <details className="surface" style={{ padding: 'var(--s-4)' }}>
+          <summary style={{ cursor: 'pointer', fontSize: 'var(--text-small)', fontWeight: 500 }}>
+            View self-contained HTML source
+          </summary>
+          <pre
+            style={{
+              marginTop: 14,
+              padding: 14,
+              background: 'var(--paper)',
+              border: '1px solid var(--line)',
+              borderRadius: 'var(--r-in)',
+              overflowX: 'auto',
+              fontSize: '0.78rem',
+              maxHeight: 420,
+            }}
+          >
+            {page.html_code}
+          </pre>
+        </details>
+      </div>
     </main>
   );
 }

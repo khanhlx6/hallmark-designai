@@ -24,7 +24,7 @@ function LoginForm() {
 
     const supabase = createClient();
     if (!supabase) {
-      setError('Supabase chưa được cấu hình biến môi trường.');
+      setError('Authentication is not configured in this environment.');
       setLoading(false);
       return;
     }
@@ -41,7 +41,7 @@ function LoginForm() {
           router.push(nextUrl);
           return;
         }
-        setMessage('Tài khoản đã được tạo! Bạn có thể đăng nhập ngay.');
+        setMessage('Account created. You can sign in now.');
         setMode('signin');
       } else {
         const { error: signInErr } = await supabase.auth.signInWithPassword({
@@ -53,58 +53,66 @@ function LoginForm() {
         router.push(nextUrl);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Xác thực thất bại.');
+      setError(err instanceof Error ? err.message : 'Could not authenticate.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="sheet" style={{ maxWidth: 440, margin: '48px auto', padding: 28, display: 'grid', gap: 18 }}>
+    <div
+      className="surface"
+      style={{
+        maxWidth: 420,
+        margin: '0 auto',
+        padding: 'var(--s-6)',
+        display: 'grid',
+        gap: 'var(--s-4)',
+      }}
+    >
       <div>
-        <span className="badge badge--pass">Supabase Auth</span>
-        <h1 style={{ fontSize: '1.85rem', marginTop: 10 }}>
-          {mode === 'signin' ? 'Đăng nhập vào Studio' : 'Tạo tài khoản mới'}
-        </h1>
-        <p style={{ fontSize: '0.9rem', color: 'var(--ink-2)', marginTop: 6 }}>
-          Đồng bộ các trang đã dựng, lịch sử chấm điểm Anti-Slop và danh sách theme yêu thích vào tài khoản cá nhân của bạn.
+        <h1 style={{ fontSize: '2rem' }}>{mode === 'signin' ? 'Sign in.' : 'Create an account.'}</h1>
+        <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)', marginTop: 8 }}>
+          Save composed pages, sloplint reports, and favourite themes across sessions.
         </p>
       </div>
 
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div className="seg" style={{ width: '100%' }}>
         <button
           type="button"
+          aria-selected={mode === 'signin'}
           onClick={() => setMode('signin')}
-          className={mode === 'signin' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
+          className="pill"
           style={{ flex: 1 }}
         >
-          Đăng nhập
+          Sign in
         </button>
         <button
           type="button"
+          aria-selected={mode === 'signup'}
           onClick={() => setMode('signup')}
-          className={mode === 'signup' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
+          className="pill"
           style={{ flex: 1 }}
         >
-          Đăng ký nhanh
+          Create account
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 14 }}>
-        <label style={{ display: 'grid', gap: 5, fontSize: '0.88rem' }}>
-          <span>Email</span>
+      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 'var(--s-3)' }}>
+        <label className="field">
+          <span className="field__label">Email</span>
           <input
             type="email"
             className="input"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ban@domain.com"
+            placeholder="you@domain.com"
           />
         </label>
 
-        <label style={{ display: 'grid', gap: 5, fontSize: '0.88rem' }}>
-          <span>Mật khẩu (tối thiểu 6 ký tự)</span>
+        <label className="field">
+          <span className="field__label">Password</span>
           <input
             type="password"
             className="input"
@@ -112,31 +120,31 @@ function LoginForm() {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
+            placeholder="At least 6 characters"
           />
         </label>
 
-        <button type="submit" disabled={loading} className="btn btn--accent">
-          {loading
-            ? 'Đang xử lý...'
-            : mode === 'signin'
-            ? 'Đăng nhập'
-            : 'Tạo tài khoản & Đăng nhập'}
+        <button type="submit" disabled={loading} className="btn" style={{ marginTop: 4 }}>
+          {loading ? 'Working…' : mode === 'signin' ? 'Sign in' : 'Create account'}
         </button>
       </form>
 
-      {error && <p style={{ color: 'var(--fail)', fontSize: '0.86rem' }}>{error}</p>}
-      {message && <p style={{ color: 'var(--pass)', fontSize: '0.86rem' }}>{message}</p>}
+      {error && <p style={{ color: 'var(--fail)', fontSize: 'var(--text-small)' }}>{error}</p>}
+      {message && <p style={{ color: 'var(--pass)', fontSize: 'var(--text-small)' }}>{message}</p>}
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <main className="wrap">
-      <Suspense fallback={<div style={{ padding: 48, textAlign: 'center' }}>Đang tải...</div>}>
-        <LoginForm />
-      </Suspense>
+    <main style={{ position: 'relative', paddingBlock: 'clamp(48px, 8vw, 96px)' }}>
+      <div className="guides guides--l" aria-hidden="true" />
+      <div className="guides guides--r" aria-hidden="true" />
+      <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
+        <Suspense fallback={<div style={{ textAlign: 'center', color: 'var(--muted)' }}>Loading…</div>}>
+          <LoginForm />
+        </Suspense>
+      </div>
     </main>
   );
 }

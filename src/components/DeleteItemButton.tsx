@@ -32,10 +32,10 @@ export function DeleteItemButton({
       type="button"
       onClick={onDelete}
       disabled={deleting}
-      className="btn btn--ghost btn--sm"
-      style={{ color: 'var(--fail)', borderColor: 'var(--rule)' }}
+      className="btn btn--quiet btn--sm"
+      style={{ color: 'var(--muted)' }}
     >
-      {deleting ? '...' : 'Xóa'}
+      {deleting ? '…' : 'Remove'}
     </button>
   );
 }

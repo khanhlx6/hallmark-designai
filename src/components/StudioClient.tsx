@@ -29,16 +29,15 @@ interface SlopFinding {
 }
 
 const JOBS = [
-  { value: 'visit', label: 'visit — Ghé thăm địa điểm / quán / cửa hàng' },
-  { value: 'book', label: 'book — Đặt lịch hẹn / đặt bàn / lớp học' },
-  { value: 'buy', label: 'buy — Mua sản phẩm / phiên bản giới hạn' },
-  { value: 'subscribe', label: 'subscribe — Đăng ký bản tin / gói định kỳ' },
-  { value: 'try', label: 'try — Dùng thử công cụ / CLI / developer tool' },
-  { value: 'sign up', label: 'sign up — Tạo tài khoản SaaS' },
-  { value: 'hire', label: 'hire — Thuê studio / dịch vụ / tư vấn' },
-  { value: 'attend', label: 'attend — Đăng ký sự kiện / đêm nhạc' },
-  { value: 'join', label: 'join — Tham gia cộng đồng / thành viên' },
-  { value: 'listen', label: 'listen — Nghe nhạc / podcast / bản thu' },
+  { value: 'visit', label: 'Visit — café, shop, gallery, studio' },
+  { value: 'book', label: 'Book — table, class, appointment' },
+  { value: 'buy', label: 'Buy — object, roast, small-batch release' },
+  { value: 'try', label: 'Try — CLI, developer tool, library' },
+  { value: 'sign up', label: 'Sign up — software product, workspace' },
+  { value: 'subscribe', label: 'Subscribe — dispatch, journal, membership' },
+  { value: 'hire', label: 'Hire — practice, atelier, consultancy' },
+  { value: 'attend', label: 'Attend — screening, concert, residency' },
+  { value: 'listen', label: 'Listen — record, radio, podcast' },
 ];
 
 export function StudioClient({
@@ -61,7 +60,8 @@ export function StudioClient({
 
   // --- DEAL STATE ---
   const [dealPrompt, setDealPrompt] = useState(
-    initialPrompt || 'Quán cà phê specialty rang xay thủ công ở Sài Gòn, mở cửa từ 7h30 sáng'
+    initialPrompt ||
+      'Small-batch coffee roaster and tasting bar in District 1, Ho Chi Minh City — open 7:30am, weekly single-origin pours'
   );
   const [dealGenre, setDealGenre] = useState('auto');
   const [dealJob, setDealJob] = useState('visit');
@@ -80,7 +80,7 @@ export function StudioClient({
 
   // --- AUDIT STATE ---
   const [auditMode, setAuditMode] = useState<'code' | 'url'>('code');
-  const [auditUrl, setAuditUrl] = useState('https://example.com');
+  const [auditUrl, setAuditUrl] = useState('https://www.usehallmark.com');
   const [auditCode, setAuditCode] = useState('');
   const [auditScope, setAuditScope] = useState<'page' | 'component' | 'app'>('page');
   const [auditing, setAuditing] = useState(false);
@@ -97,16 +97,17 @@ export function StudioClient({
   // --- GENERATE STATE ---
   const [genBrand, setGenBrand] = useState('');
   const [genPrompt, setGenPrompt] = useState(
-    initialPrompt || 'Quán cà phê specialty rang xay thủ công ở Sài Gòn, không gian yên tĩnh với mẻ rang mới mỗi tuần'
+    initialPrompt ||
+      'Small-batch coffee roaster and quiet tasting room in Saigon with weekly roast notes, pour-over menu, and Saturday cupping sessions'
   );
-  const [genTheme, setGenTheme] = useState(initialTheme || 'vellum');
+  const [genTheme, setGenTheme] = useState(initialTheme || 'atelier');
   const [genJob, setGenJob] = useState('visit');
   const [genProvider, setGenProvider] = useState<'together' | 'openai'>('together');
   const [genApiKey, setGenApiKey] = useState('');
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
-  const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile' | 'code'>('desktop');
+  const [viewport, setViewport] = useState<'desktop' | 'mobile' | 'code'>('desktop');
   const [genResult, setGenResult] = useState<{
     id: string | null;
     shareUrl: string | null;
@@ -136,19 +137,19 @@ export function StudioClient({
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Không thể rút theme.');
+      if (!res.ok) throw new Error(json.error || 'Could not deal themes.');
       setDealData(json);
       setReroll(nextReroll);
     } catch (err) {
-      setDealError(err instanceof Error ? err.message : 'Lỗi kết nối server.');
+      setDealError(err instanceof Error ? err.message : 'Network error.');
     } finally {
       setDealing(false);
     }
   }
 
-  // Auto-run deal if user arrived from Hero QuickDealer with ?prompt=...
+  // Deal an initial hand automatically when opening the Deal tab
   useEffect(() => {
-    if (validTab === 'deal' && initialPrompt) {
+    if (validTab === 'deal') {
       void runDeal(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,11 +160,11 @@ export function StudioClient({
     try {
       const res = await fetch(`/api/audit/sample?kind=${kind}`);
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Không tải được file mẫu.');
+      if (!res.ok) throw new Error(json.error || 'Could not load fixture.');
       setAuditMode('code');
       setAuditCode(json.code);
     } catch (err) {
-      setAuditError(err instanceof Error ? err.message : 'Không tải được mẫu.');
+      setAuditError(err instanceof Error ? err.message : 'Could not load fixture.');
     }
   }
 
@@ -183,10 +184,10 @@ export function StudioClient({
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Không thể kiểm tra.');
+      if (!res.ok) throw new Error(json.error || 'Audit failed.');
       setAuditResult(json);
     } catch (err) {
-      setAuditError(err instanceof Error ? err.message : 'Lỗi khi chạy audit.');
+      setAuditError(err instanceof Error ? err.message : 'Audit failed.');
     } finally {
       setAuditing(false);
     }
@@ -210,11 +211,11 @@ export function StudioClient({
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Tạo trang thất bại.');
+      if (!res.ok) throw new Error(json.error || 'Generation failed.');
       setGenResult(json);
       setViewport('desktop');
     } catch (err) {
-      setGenError(err instanceof Error ? err.message : 'Lỗi khi tạo trang.');
+      setGenError(err instanceof Error ? err.message : 'Generation failed.');
     } finally {
       setGenerating(false);
     }
@@ -231,98 +232,537 @@ export function StudioClient({
     URL.revokeObjectURL(url);
   }
 
+  const activeThemeMeta = themes.find((t) => t.slug === genTheme) || themes[0];
+
   return (
-    <div className="wrap" style={{ paddingBlock: 'clamp(28px, 4vw, 48px)' }}>
-      {/* Studio Header & Mode Switcher */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'end',
-          gap: 16,
-          paddingBottom: 22,
-          borderBottom: '1px solid var(--rule)',
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: 'clamp(2rem, 3.6vw, 2.9rem)' }}>Hallmark Dynamic Studio</h1>
-          <p style={{ color: 'var(--ink-2)', marginTop: 6 }}>
-            Thực thi trực tiếp <code>theme.mjs</code>, <code>sloplint.mjs</code> và lưu trữ kết quả lên Supabase Postgres.
-          </p>
-        </div>
+    <div>
+      {/* Architectural Header matching usehallmark.com */}
+      <section className="page-head">
+        <div className="guides guides--l" aria-hidden="true" />
+        <div className="guides guides--r" aria-hidden="true" />
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="tablist" aria-label="Studio tools">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'deal'}
-            onClick={() => setTab('deal')}
-            className={tab === 'deal' ? 'btn' : 'btn btn--ghost'}
-          >
-            1. Theme Dealer
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'audit'}
-            onClick={() => setTab('audit')}
-            className={tab === 'audit' ? 'btn' : 'btn btn--ghost'}
-          >
-            2. Anti-Slop Audit
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'generate'}
-            onClick={() => setTab('generate')}
-            className={tab === 'generate' ? 'btn btn--accent' : 'btn btn--ghost'}
-          >
-            3. AI Page Playground
-          </button>
-        </div>
-      </div>
+        <div
+          className="wrap"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            gap: 'var(--s-5)',
+          }}
+        >
+          <div>
+            <h1>
+              {tab === 'deal' && 'Deal a hand.'}
+              {tab === 'audit' && 'Check the floor.'}
+              {tab === 'generate' && 'Prompt in. Page out.'}
+            </h1>
+            <p className="lead">
+              {tab === 'deal' &&
+                'Describe what you are building. Hallmark deals three fitting themes, a layout plan, and real open-licensed photography.'}
+              {tab === 'audit' &&
+                'Run sloplint against any URL or markup to catch stock AI tells, weak contrast, and spacing drift.'}
+              {tab === 'generate' &&
+                'Compose a complete, self-contained HTML page on real OKLCH paper and ink tokens, verified by sloplint.'}
+            </p>
+          </div>
 
-      {/* TAB 1: INTERACTIVE THEME DEALER */}
-      {tab === 'deal' && (
-        <div style={{ marginTop: 28, display: 'grid', gap: 28 }}>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void runDeal(0);
-            }}
-            className="sheet"
-            style={{ padding: 24, display: 'grid', gap: 16 }}
-          >
-            <div style={{ display: 'grid', gap: 6 }}>
-              <label htmlFor="deal-prompt" style={{ fontWeight: 500 }}>
-                Mô tả dự án / sản phẩm của bạn (Tiếng Việt hoặc Tiếng Anh)
+          <div className="seg" role="tablist" aria-label="Studio mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'deal'}
+              onClick={() => setTab('deal')}
+              className="pill"
+            >
+              Deal themes
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'audit'}
+              onClick={() => setTab('audit')}
+              className="pill"
+            >
+              Slop lint
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'generate'}
+              onClick={() => setTab('generate')}
+              className="pill"
+            >
+              Build a page
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="wrap" style={{ paddingBottom: 'var(--s-7)' }}>
+        {/* ─── TAB 1: DEAL A HAND ──────────────────────────────────────────── */}
+        {tab === 'deal' && (
+          <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runDeal(0);
+              }}
+              className="surface"
+              style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)' }}
+            >
+              <label className="field">
+                <span className="field__label">What are you making? (English or Vietnamese)</span>
+                <textarea
+                  className="textarea"
+                  rows={2}
+                  value={dealPrompt}
+                  onChange={(e) => setDealPrompt(e.target.value)}
+                  placeholder="e.g. Pottery studio in Tay Ho offering wheel-throwing evening classes..."
+                />
               </label>
-              <textarea
-                id="deal-prompt"
-                className="textarea"
-                rows={3}
-                value={dealPrompt}
-                onChange={(e) => setDealPrompt(e.target.value)}
-                placeholder="Ví dụ: Quán cà phê specialty tối giản ở Sài Gòn, bán hạt rang tuần và nhận đặt workshop..."
-              />
-            </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
-              <label style={{ display: 'grid', gap: 6, fontSize: '0.9rem' }}>
-                <span>Phong cách (Genre)</span>
-                <select className="select" value={dealGenre} onChange={(e) => setDealGenre(e.target.value)}>
-                  <option value="auto">Tự động nhận diện từ mô tả</option>
-                  <option value="editorial">editorial — Biên tập, xuất bản, thủ công</option>
-                  <option value="modern-minimal">modern-minimal — Công nghệ, SaaS, tối giản</option>
-                  <option value="atmospheric">atmospheric — Chiều sâu, đêm, âm nhạc, điện ảnh</option>
-                  <option value="playful">playful — Năng động, indie, sự kiện</option>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: 'var(--s-3)',
+                }}
+              >
+                <label className="field">
+                  <span className="field__label">Genre</span>
+                  <select className="select" value={dealGenre} onChange={(e) => setDealGenre(e.target.value)}>
+                    <option value="auto">Infer from prompt</option>
+                    <option value="editorial">Editorial</option>
+                    <option value="modern-minimal">Modern minimal</option>
+                    <option value="atmospheric">Atmospheric</option>
+                    <option value="playful">Playful</option>
+                  </select>
+                </label>
+
+                <label className="field">
+                  <span className="field__label">Page job</span>
+                  <select className="select" value={dealJob} onChange={(e) => setDealJob(e.target.value)}>
+                    {JOBS.map((j) => (
+                      <option key={j.value} value={j.value}>
+                        {j.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+                <button type="submit" disabled={dealing} className="btn">
+                  {dealing ? 'Dealing…' : 'Deal three themes'}
+                </button>
+                {dealData && (
+                  <button
+                    type="button"
+                    disabled={dealing}
+                    onClick={() => void runDeal(reroll + 1)}
+                    className="btn btn--line"
+                  >
+                    Deal again
+                  </button>
+                )}
+                {dealData && (
+                  <span className="mono num" style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)', marginLeft: 'auto' }}>
+                    genre: {dealData.genre} · seed #{dealData.seed}
+                  </span>
+                )}
+                {dealError && <span style={{ color: 'var(--fail)', fontSize: 'var(--text-small)' }}>{dealError}</span>}
+              </div>
+            </form>
+
+            {dealData && (
+              <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
+                <div className="grid-3">
+                  {dealData.deal.map((t) => (
+                    <article
+                      key={t.slug}
+                      className="surface"
+                      style={{ overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto 1fr' }}
+                    >
+                      <a
+                        href={`/themes/${t.slug}/`}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          display: 'block',
+                          aspectRatio: '16 / 10',
+                          background: 'var(--paper-2)',
+                          borderBottom: '1px solid var(--line)',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <img
+                          src={`/assets/desk/${t.slug}.webp`}
+                          alt={t.name}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
+                        />
+                      </a>
+
+                      <div style={{ padding: 'var(--s-4)', display: 'grid', gap: 'var(--s-3)', alignContent: 'space-between' }}>
+                        <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+                            <h3>{t.name}</h3>
+                            <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                              {t.genre} · {t.paper.band}
+                            </span>
+                          </div>
+                          <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{t.material}</p>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 'var(--s-2)', paddingTop: 'var(--s-1)' }}>
+                          <button
+                            type="button"
+                            className="btn btn--sm"
+                            style={{ flex: 1 }}
+                            onClick={() => {
+                              setGenPrompt(dealPrompt);
+                              setGenTheme(t.slug);
+                              setGenJob(dealJob);
+                              setTab('generate');
+                            }}
+                          >
+                            Use {t.name}
+                          </button>
+                          <Link href={`/gallery/${t.slug}`} className="btn btn--line btn--sm">
+                            Tokens
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                    gap: 'var(--s-4)',
+                  }}
+                >
+                  <div className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                      <h3>Section plan</h3>
+                      <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                        theme.mjs draw
+                      </span>
+                    </div>
+                    <pre
+                      style={{
+                        margin: 0,
+                        whiteSpace: 'pre-wrap',
+                        fontSize: '0.78rem',
+                        color: 'var(--ink-2)',
+                        background: 'var(--paper)',
+                        padding: 'var(--s-3)',
+                        borderRadius: 'var(--r-in)',
+                        border: '1px solid var(--line)',
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {dealData.drawPlan}
+                    </pre>
+                  </div>
+
+                  <div className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                      <h3>Verified photography</h3>
+                      <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                        755 open-licensed
+                      </span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+                      {dealData.photos.slice(0, 6).map((p) => (
+                        <a
+                          key={p.id}
+                          href={p.page}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ display: 'grid', gap: 5 }}
+                        >
+                          <div
+                            style={{
+                              aspectRatio: '4 / 3',
+                              overflow: 'hidden',
+                              borderRadius: 'var(--r-in)',
+                              background: 'var(--paper-2)',
+                              boxShadow: 'inset 0 0 0 1px var(--line)',
+                            }}
+                          >
+                            <img
+                              src={p.file}
+                              alt={p.subject}
+                              loading="lazy"
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                          </div>
+                          <span
+                            style={{
+                              fontSize: '0.7rem',
+                              color: 'var(--muted)',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {p.author}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ─── TAB 2: SLOP LINT ────────────────────────────────────────────── */}
+        {tab === 'audit' && (
+          <div style={{ display: 'grid', gap: 'var(--s-5)' }}>
+            <form
+              onSubmit={runAudit}
+              className="surface"
+              style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)' }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 'var(--s-3)',
+                }}
+              >
+                <div className="seg">
+                  <button
+                    type="button"
+                    aria-selected={auditMode === 'code'}
+                    onClick={() => setAuditMode('code')}
+                    className="pill"
+                  >
+                    Paste markup
+                  </button>
+                  <button
+                    type="button"
+                    aria-selected={auditMode === 'url'}
+                    onClick={() => setAuditMode('url')}
+                    className="pill"
+                  >
+                    Audit URL
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => void loadSampleFixture('slopped')}
+                    className="btn btn--line btn--sm"
+                  >
+                    Load slopped sample
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void loadSampleFixture('clean')}
+                    className="btn btn--line btn--sm"
+                  >
+                    Load clean sample
+                  </button>
+                </div>
+              </div>
+
+              {auditMode === 'url' ? (
+                <label className="field">
+                  <span className="field__label">Target URL</span>
+                  <input
+                    type="url"
+                    className="input mono"
+                    value={auditUrl}
+                    onChange={(e) => setAuditUrl(e.target.value)}
+                    placeholder="https://example.com"
+                    required
+                  />
+                </label>
+              ) : (
+                <label className="field">
+                  <span className="field__label">HTML, CSS, or JSX source</span>
+                  <textarea
+                    className="textarea mono"
+                    rows={10}
+                    style={{ fontSize: '0.8rem' }}
+                    value={auditCode}
+                    onChange={(e) => setAuditCode(e.target.value)}
+                    placeholder="<!doctype html>… or load a sample fixture above."
+                    required
+                  />
+                </label>
+              )}
+
+              <div style={{ display: 'flex', gap: 'var(--s-3)', alignItems: 'center', flexWrap: 'wrap' }}>
+                <select
+                  className="select"
+                  style={{ width: 'auto' }}
+                  value={auditScope}
+                  onChange={(e) => setAuditScope(e.target.value as 'page' | 'component' | 'app')}
+                >
+                  <option value="page">Scope: Full page</option>
+                  <option value="component">Scope: Component</option>
+                  <option value="app">Scope: App view</option>
+                </select>
+
+                <button type="submit" disabled={auditing} className="btn">
+                  {auditing ? 'Running sloplint…' : 'Run sloplint'}
+                </button>
+
+                {auditError && <span style={{ color: 'var(--fail)', fontSize: 'var(--text-small)' }}>{auditError}</span>}
+              </div>
+            </form>
+
+            {auditResult && (
+              <div className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-end',
+                    flexWrap: 'wrap',
+                    gap: 'var(--s-4)',
+                    paddingBottom: 'var(--s-4)',
+                    borderBottom: '1px solid var(--line)',
+                  }}
+                >
+                  <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
+                    <h2 style={{ fontSize: '1.65rem' }}>{auditResult.sourceLabel}</h2>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <span className={`meta-tag num ${auditResult.summary.fails === 0 ? 'meta-tag--pass' : 'meta-tag--fail'}`}>
+                        floor fail: {auditResult.summary.fails}
+                      </span>
+                      <span className={`meta-tag num ${auditResult.summary.reflex === 0 ? 'meta-tag--pass' : 'meta-tag--warn'}`}>
+                        reflex tells: {auditResult.summary.reflex}
+                      </span>
+                      <span className="meta-tag num">warnings: {auditResult.summary.warns}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-4)' }}>
+                    <div style={{ textAlign: 'right' }}>
+                      <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                        score
+                      </div>
+                      <div
+                        className="num"
+                        style={{
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '2.5rem',
+                          lineHeight: 0.95,
+                          letterSpacing: '-0.03em',
+                        }}
+                      >
+                        {auditResult.score}
+                        <span style={{ fontSize: '1.1rem', color: 'var(--muted)' }}>/100</span>
+                      </div>
+                    </div>
+                    {auditResult.shareUrl && (
+                      <Link href={auditResult.shareUrl} className="btn btn--line btn--sm">
+                        Permalink
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
+                {auditResult.findings.length === 0 ? (
+                  <p style={{ color: 'var(--pass)', fontSize: 'var(--text-small)' }}>
+                    Zero findings. Every floor gate and anti-slop check passed.
+                  </p>
+                ) : (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--text-small)' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid var(--line-2)', textAlign: 'left', color: 'var(--muted)' }}>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Gate</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Grade</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Line</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Evidence</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Fix</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {auditResult.findings.map((f, idx) => (
+                          <tr key={`${f.gate}-${f.line}-${idx}`} style={{ borderBottom: '1px solid var(--line)' }}>
+                            <td className="mono num" style={{ padding: '10px 8px', fontSize: '0.78rem' }}>
+                              #{f.gate}
+                            </td>
+                            <td style={{ padding: '10px 8px' }}>
+                              <span
+                                className={`meta-tag ${
+                                  f.grade === 'FAIL'
+                                    ? 'meta-tag--fail'
+                                    : f.grade === 'REFLEX'
+                                    ? 'meta-tag--warn'
+                                    : ''
+                                }`}
+                              >
+                                {f.grade}
+                              </span>
+                            </td>
+                            <td className="mono num" style={{ padding: '10px 8px', fontSize: '0.78rem', color: 'var(--muted)' }}>
+                              L{f.line}
+                            </td>
+                            <td style={{ padding: '10px 8px' }}>{f.evidence}</td>
+                            <td style={{ padding: '10px 8px', color: 'var(--ink-2)' }}>{f.fix}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ─── TAB 3: BUILD A PAGE ─────────────────────────────────────────── */}
+        {tab === 'generate' && (
+          <div className="studio-split">
+            <form
+              onSubmit={runGenerate}
+              className="surface"
+              style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)' }}
+            >
+              <label className="field">
+                <span className="field__label">Theme ({themes.length} materials)</span>
+                <select className="select" value={genTheme} onChange={(e) => setGenTheme(e.target.value)}>
+                  {themes.map((t) => (
+                    <option key={t.slug} value={t.slug}>
+                      {t.name} — {t.genre} ({t.paper.band})
+                    </option>
+                  ))}
                 </select>
               </label>
 
-              <label style={{ display: 'grid', gap: 6, fontSize: '0.9rem' }}>
-                <span>Mục tiêu chính của trang (Job)</span>
-                <select className="select" value={dealJob} onChange={(e) => setDealJob(e.target.value)}>
+              {activeThemeMeta && (
+                <p style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)', marginTop: -6 }}>
+                  {activeThemeMeta.material}
+                </p>
+              )}
+
+              <label className="field">
+                <span className="field__label">Name or title (optional)</span>
+                <input
+                  className="input"
+                  value={genBrand}
+                  onChange={(e) => setGenBrand(e.target.value)}
+                  placeholder="e.g. Atelier N° 09"
+                />
+              </label>
+
+              <label className="field">
+                <span className="field__label">Primary action</span>
+                <select className="select" value={genJob} onChange={(e) => setGenJob(e.target.value)}>
                   {JOBS.map((j) => (
                     <option key={j.value} value={j.value}>
                       {j.label}
@@ -330,555 +770,176 @@ export function StudioClient({
                   ))}
                 </select>
               </label>
-            </div>
 
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              <button type="submit" disabled={dealing} className="btn btn--accent">
-                {dealing ? 'Đang phân tích 50 chất liệu...' : 'Rút 3 Theme phù hợp nhất'}
-              </button>
-              {dealData && (
+              <label className="field">
+                <span className="field__label">Prompt</span>
+                <textarea
+                  className="textarea"
+                  rows={4}
+                  value={genPrompt}
+                  onChange={(e) => setGenPrompt(e.target.value)}
+                  required
+                />
+              </label>
+
+              <div>
                 <button
                   type="button"
-                  disabled={dealing}
-                  onClick={() => void runDeal(reroll + 1)}
-                  className="btn btn--ghost"
+                  onClick={() => setShowKeyBox(!showKeyBox)}
+                  style={{
+                    fontSize: 'var(--text-micro)',
+                    color: 'var(--muted)',
+                    textDecoration: 'underline',
+                    textUnderlineOffset: '0.2em',
+                  }}
                 >
-                  Đổi bộ 3 khác (Reroll #{reroll + 1})
+                  {showKeyBox ? 'Hide custom model key' : 'Optional: bring your own OpenAI / Together key'}
                 </button>
-              )}
-              {dealError && <span style={{ color: 'var(--fail)', fontSize: '0.9rem' }}>{dealError}</span>}
-            </div>
-          </form>
 
-          {dealData && (
-            <div style={{ display: 'grid', gap: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <h2 style={{ fontSize: '1.6rem' }}>
-                  3 Theme được rút cho genre <code style={{ fontSize: '1.1rem' }}>{dealData.genre}</code>
-                </h2>
-                <span className="badge num">Seed: {dealData.seed}</span>
-              </div>
-
-              <div className="grid-3">
-                {dealData.deal.map((t, idx) => (
-                  <article key={t.slug} className="sheet" style={{ overflow: 'hidden', display: 'grid' }}>
-                    <div style={{ aspectRatio: '16 / 10', background: 'var(--paper-2)', position: 'relative' }}>
-                      <img
-                        src={`/assets/desk/${t.slug}.webp`}
-                        alt={t.name}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
-                      />
-                      <span
-                        className="badge badge--pass num"
-                        style={{ position: 'absolute', top: 10, left: 10 }}
-                      >
-                        Lựa chọn #{idx + 1} · Fit {t.fit}
-                      </span>
-                    </div>
-
-                    <div style={{ padding: 18, display: 'grid', gap: 10 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <h3 style={{ fontSize: '1.35rem' }}>{t.name}</h3>
-                        <span className="badge">
-                          {t.paper.band} · {t.display.face}
-                        </span>
-                      </div>
-
-                      <p style={{ fontSize: '0.88rem', color: 'var(--ink-2)' }}>{t.material}</p>
-
-                      {t.hits.length > 0 && (
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          {t.hits.map((h) => (
-                            <span key={h} className="badge">
-                              #{h}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div style={{ display: 'flex', gap: 8, paddingTop: 6, flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          className="btn btn--accent btn--sm"
-                          style={{ flex: 1 }}
-                          onClick={() => {
-                            setGenPrompt(dealPrompt);
-                            setGenTheme(t.slug);
-                            setGenJob(dealJob);
-                            setTab('generate');
-                          }}
-                        >
-                          Dựng trang với {t.name}
-                        </button>
-                        <a
-                          href={`/themes/${t.slug}/`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn--ghost btn--sm"
-                        >
-                          Xem mẫu gốc
-                        </a>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              {/* Draw Anatomy & Curated Photos */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
-                <div className="sheet" style={{ padding: 20, display: 'grid', gap: 10 }}>
-                  <h3 style={{ fontSize: '1.2rem' }}>Phác đồ bố cục (Hallmark Draw)</h3>
-                  <pre
+                {showKeyBox && (
+                  <div
                     style={{
-                      margin: 0,
-                      whiteSpace: 'pre-wrap',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.8rem',
+                      marginTop: 10,
+                      padding: 12,
                       background: 'var(--paper)',
-                      padding: 14,
-                      borderRadius: 4,
-                      border: '1px solid var(--rule)',
-                      lineHeight: 1.55,
+                      borderRadius: 'var(--r-in)',
+                      border: '1px solid var(--line)',
+                      display: 'grid',
+                      gap: 8,
                     }}
                   >
-                    {dealData.drawPlan}
-                  </pre>
-                </div>
-
-                <div className="sheet" style={{ padding: 20, display: 'grid', gap: 12 }}>
-                  <h3 style={{ fontSize: '1.2rem' }}>
-                    Ảnh thật gợi ý từ kho 755 ảnh bản quyền mở
-                  </h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
-                    {dealData.photos.slice(0, 6).map((p) => (
-                      <a
-                        key={p.id}
-                        href={p.page}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ textDecoration: 'none', display: 'grid', gap: 4 }}
-                      >
-                        <div style={{ aspectRatio: '4 / 3', overflow: 'hidden', borderRadius: 3, background: 'var(--paper-2)' }}>
-                          <img
-                            src={p.file}
-                            alt={p.subject}
-                            loading="lazy"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
-                        </div>
-                        <span style={{ fontSize: '0.73rem', color: 'var(--muted)', lineHeight: 1.3 }}>
-                          {p.author} ({p.license})
-                        </span>
-                      </a>
-                    ))}
+                    <select
+                      className="select"
+                      value={genProvider}
+                      onChange={(e) => setGenProvider(e.target.value as 'together' | 'openai')}
+                    >
+                      <option value="together">Together AI (Qwen2.5-Coder-32B)</option>
+                      <option value="openai">OpenAI (gpt-4o-mini)</option>
+                    </select>
+                    <input
+                      type="password"
+                      className="input"
+                      value={genApiKey}
+                      onChange={(e) => setGenApiKey(e.target.value)}
+                      placeholder="Leave blank for built-in Hallmark composer"
+                    />
                   </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 2: ANTI-SLOP AUDIT */}
-      {tab === 'audit' && (
-        <div style={{ marginTop: 28, display: 'grid', gap: 24 }}>
-          <form onSubmit={runAudit} className="sheet" style={{ padding: 24, display: 'grid', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => setAuditMode('code')}
-                  className={auditMode === 'code' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
-                >
-                  Dán mã HTML / CSS / JSX
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAuditMode('url')}
-                  className={auditMode === 'url' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
-                >
-                  Kiểm tra qua URL
-                </button>
+                )}
               </div>
 
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  onClick={() => void loadSampleFixture('slopped')}
-                  className="btn btn--ghost btn--sm"
-                >
-                  Nạp mẫu lỗi AI-Slop
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void loadSampleFixture('clean')}
-                  className="btn btn--ghost btn--sm"
-                >
-                  Nạp mẫu chuẩn Hallmark
-                </button>
-              </div>
-            </div>
-
-            {auditMode === 'url' ? (
-              <label style={{ display: 'grid', gap: 6 }}>
-                <span style={{ fontWeight: 500 }}>URL trang web cần kiểm tra</span>
-                <input
-                  type="url"
-                  className="input"
-                  value={auditUrl}
-                  onChange={(e) => setAuditUrl(e.target.value)}
-                  placeholder="https://your-site.vercel.app"
-                  required
-                />
-              </label>
-            ) : (
-              <label style={{ display: 'grid', gap: 6 }}>
-                <span style={{ fontWeight: 500 }}>Mã nguồn HTML / CSS / React Tailwind</span>
-                <textarea
-                  className="textarea textarea--code"
-                  rows={10}
-                  value={auditCode}
-                  onChange={(e) => setAuditCode(e.target.value)}
-                  placeholder="<!doctype html>... hoặc bấm 'Nạp mẫu lỗi AI-Slop' ở góc phải để thử ngay"
-                  required
-                />
-              </label>
-            )}
-
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}>
-                <span>Scope:</span>
-                <select
-                  className="select"
-                  style={{ width: 'auto' }}
-                  value={auditScope}
-                  onChange={(e) => setAuditScope(e.target.value as 'page' | 'component' | 'app')}
-                >
-                  <option value="page">Full Landing Page</option>
-                  <option value="component">Component / Snippet</option>
-                  <option value="app">App UI Screen</option>
-                </select>
-              </label>
-
-              <button type="submit" disabled={auditing} className="btn btn--accent">
-                {auditing ? 'Đang chạy sloplint.mjs...' : 'Chấm điểm Anti-Slop'}
+              <button type="submit" disabled={generating} className="btn">
+                {generating ? 'Composing & linting…' : 'Compose page'}
               </button>
 
-              {auditError && <span style={{ color: 'var(--fail)', fontSize: '0.9rem' }}>{auditError}</span>}
-            </div>
-          </form>
+              {genError && <p style={{ color: 'var(--fail)', fontSize: 'var(--text-small)' }}>{genError}</p>}
+            </form>
 
-          {auditResult && (
-            <div className="sheet" style={{ padding: 24, display: 'grid', gap: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
-                <div>
-                  <h2 style={{ fontSize: '1.6rem' }}>Kết quả kiểm định: {auditResult.sourceLabel}</h2>
-                  <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                    <span className={`badge num ${auditResult.summary.fails === 0 ? 'badge--pass' : 'badge--fail'}`}>
-                      Floor FAIL: {auditResult.summary.fails}
-                    </span>
-                    <span className={`badge num ${auditResult.summary.reflex === 0 ? 'badge--pass' : 'badge--warn'}`}>
-                      Reflex Tells: {auditResult.summary.reflex}
-                    </span>
-                    <span className="badge num">Finish WARN: {auditResult.summary.warns}</span>
-                  </div>
+            {/* Live Browser Frame — shows selected theme specimen until composed */}
+            <div className="frame">
+              <div className="frame__bar">
+                <div className="seg">
+                  <button
+                    type="button"
+                    aria-selected={viewport === 'desktop'}
+                    onClick={() => setViewport('desktop')}
+                    className="pill"
+                  >
+                    Desktop
+                  </button>
+                  <button
+                    type="button"
+                    aria-selected={viewport === 'mobile'}
+                    onClick={() => setViewport('mobile')}
+                    className="pill"
+                  >
+                    Phone
+                  </button>
+                  {genResult && (
+                    <button
+                      type="button"
+                      aria-selected={viewport === 'code'}
+                      onClick={() => setViewport('code')}
+                      className="pill"
+                    >
+                      HTML
+                    </button>
+                  )}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>Hallmark Score</div>
-                    <div className="num" style={{ fontFamily: 'var(--font-display)', fontSize: '2.4rem', lineHeight: 1 }}>
-                      {auditResult.score}/100
-                    </div>
-                  </div>
-                  {auditResult.shareUrl && (
-                    <Link href={auditResult.shareUrl} className="btn btn--ghost btn--sm">
-                      Mở link chia sẻ báo cáo
-                    </Link>
+                <span className="frame__url">
+                  {genResult
+                    ? `${genResult.theme.name} · sloplint ${genResult.lint.score}/100`
+                    : `Reference specimen · /themes/${genTheme}/`}
+                </span>
+
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  {genResult ? (
+                    <>
+                      <button type="button" onClick={downloadHtml} className="btn btn--line btn--sm">
+                        Download .html
+                      </button>
+                      {genResult.shareUrl && (
+                        <Link href={genResult.shareUrl} className="btn btn--sm">
+                          Share
+                        </Link>
+                      )}
+                    </>
+                  ) : (
+                    <a
+                      href={`/themes/${genTheme}/`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn--line btn--sm"
+                    >
+                      Open specimen
+                    </a>
                   )}
                 </div>
               </div>
 
-              {auditResult.findings.length === 0 ? (
-                <div
-                  style={{
-                    padding: 20,
-                    background: 'var(--pass-bg)',
-                    color: 'var(--pass)',
-                    borderRadius: 4,
-                    fontWeight: 500,
-                  }}
-                >
-                  Tuyệt vời! Không phát hiện bất kỳ lỗi AI-slop nào — vượt qua toàn bộ cổng kiểm định của Hallmark.
-                </div>
-              ) : (
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid var(--ink)', textAlign: 'left' }}>
-                        <th style={{ padding: '10px 8px' }}>Gate</th>
-                        <th style={{ padding: '10px 8px' }}>Mức độ</th>
-                        <th style={{ padding: '10px 8px' }}>Dòng</th>
-                        <th style={{ padding: '10px 8px' }}>Dấu hiệu phát hiện</th>
-                        <th style={{ padding: '10px 8px' }}>Cách khắc phục chuẩn Hallmark</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {auditResult.findings.map((f, idx) => (
-                        <tr key={`${f.gate}-${f.line}-${idx}`} style={{ borderBottom: '1px solid var(--rule)' }}>
-                          <td className="num" style={{ padding: '10px 8px', fontFamily: 'var(--font-mono)' }}>
-                            #{f.gate}
-                          </td>
-                          <td style={{ padding: '10px 8px' }}>
-                            <span
-                              className={`badge ${
-                                f.grade === 'FAIL'
-                                  ? 'badge--fail'
-                                  : f.grade === 'REFLEX'
-                                  ? 'badge--warn'
-                                  : ''
-                              }`}
-                            >
-                              {f.grade}
-                            </span>
-                          </td>
-                          <td className="num" style={{ padding: '10px 8px', fontFamily: 'var(--font-mono)' }}>
-                            L{f.line}
-                          </td>
-                          <td style={{ padding: '10px 8px' }}>{f.evidence}</td>
-                          <td style={{ padding: '10px 8px', color: 'var(--ink-2)' }}>{f.fix}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: AI PAGE PLAYGROUND */}
-      {tab === 'generate' && (
-        <div className="studio-playground-grid">
-          {/* Left Controls */}
-          <form onSubmit={runGenerate} className="sheet" style={{ padding: 20, display: 'grid', gap: 14 }}>
-            <h2 style={{ fontSize: '1.35rem' }}>Cấu hình trang cần dựng</h2>
-
-            <label style={{ display: 'grid', gap: 5, fontSize: '0.88rem' }}>
-              <span>Tên thương hiệu / sản phẩm (tùy chọn)</span>
-              <input
-                className="input"
-                value={genBrand}
-                onChange={(e) => setGenBrand(e.target.value)}
-                placeholder="Ví dụ: Xưởng Rang N° 09"
-              />
-            </label>
-
-            <label style={{ display: 'grid', gap: 5, fontSize: '0.88rem' }}>
-              <span>Chọn Theme từ 50 chất liệu Hallmark</span>
-              <select className="select" value={genTheme} onChange={(e) => setGenTheme(e.target.value)}>
-                {themes.map((t) => (
-                  <option key={t.slug} value={t.slug}>
-                    {t.name} ({t.genre} · {t.paper.band})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label style={{ display: 'grid', gap: 5, fontSize: '0.88rem' }}>
-              <span>Hành động trọng tâm (Job)</span>
-              <select className="select" value={genJob} onChange={(e) => setGenJob(e.target.value)}>
-                {JOBS.map((j) => (
-                  <option key={j.value} value={j.value}>
-                    {j.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label style={{ display: 'grid', gap: 5, fontSize: '0.88rem' }}>
-              <span>Mô tả chi tiết nội dung trang</span>
-              <textarea
-                className="textarea"
-                rows={4}
-                value={genPrompt}
-                onChange={(e) => setGenPrompt(e.target.value)}
-                required
-              />
-            </label>
-
-            <div>
-              <button
-                type="button"
-                onClick={() => setShowKeyBox(!showKeyBox)}
+              <div
                 style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: 0,
-                  color: 'var(--muted)',
-                  fontSize: '0.82rem',
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
+                  background: 'var(--paper-2)',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  minHeight: 620,
+                  padding: viewport === 'mobile' ? 'var(--s-4)' : 0,
                 }}
               >
-                {showKeyBox ? 'Ẩn cấu hình LLM API Key' : 'Tùy chọn: Nhập OpenAI / Together API Key riêng'}
-              </button>
-
-              {showKeyBox && (
-                <div
-                  style={{
-                    marginTop: 10,
-                    padding: 12,
-                    background: 'var(--paper)',
-                    borderRadius: 4,
-                    border: '1px solid var(--rule)',
-                    display: 'grid',
-                    gap: 8,
-                  }}
-                >
-                  <select
-                    className="select"
-                    value={genProvider}
-                    onChange={(e) => setGenProvider(e.target.value as 'together' | 'openai')}
-                  >
-                    <option value="together">Together AI (Qwen2.5-Coder-32B)</option>
-                    <option value="openai">OpenAI (gpt-4o-mini)</option>
-                  </select>
-                  <input
-                    type="password"
-                    className="input"
-                    value={genApiKey}
-                    onChange={(e) => setGenApiKey(e.target.value)}
-                    placeholder="Bỏ trống để dùng Hallmark Composer tích hợp sẵn"
+                {genResult && viewport === 'code' ? (
+                  <textarea
+                    readOnly
+                    value={genResult.htmlCode}
+                    className="textarea mono"
+                    style={{
+                      width: '100%',
+                      height: 620,
+                      border: 'none',
+                      borderRadius: 0,
+                      fontSize: '0.78rem',
+                      background: 'var(--paper)',
+                    }}
                   />
-                </div>
-              )}
-            </div>
-
-            <button type="submit" disabled={generating} className="btn btn--accent">
-              {generating ? 'Đang dựng trang & kiểm tra sloplint...' : 'Tạo trang & Lưu lên Supabase'}
-            </button>
-
-            {genError && <p style={{ color: 'var(--fail)', fontSize: '0.86rem' }}>{genError}</p>}
-          </form>
-
-          {/* Right Live Preview */}
-          <div className="sheet" style={{ overflow: 'hidden', minHeight: 620, display: 'grid', gridTemplateRows: 'auto 1fr' }}>
-            <div
-              style={{
-                padding: '12px 16px',
-                borderBottom: '1px solid var(--rule)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 10,
-                background: 'var(--paper)',
-              }}
-            >
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                <button
-                  type="button"
-                  onClick={() => setViewport('desktop')}
-                  className={viewport === 'desktop' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
-                >
-                  Desktop
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewport('tablet')}
-                  className={viewport === 'tablet' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
-                >
-                  Tablet
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewport('mobile')}
-                  className={viewport === 'mobile' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
-                >
-                  Mobile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewport('code')}
-                  className={viewport === 'code' ? 'btn btn--sm' : 'btn btn--ghost btn--sm'}
-                >
-                  HTML Code
-                </button>
+                ) : (
+                  <iframe
+                    title={genResult ? genResult.title : `${genTheme} specimen`}
+                    srcDoc={genResult ? genResult.htmlCode : undefined}
+                    src={genResult ? undefined : `/themes/${genTheme}/`}
+                    style={{
+                      width: viewport === 'mobile' ? 392 : '100%',
+                      height: 620,
+                      border: viewport === 'mobile' ? '1px solid var(--line-2)' : 'none',
+                      borderRadius: viewport === 'mobile' ? 16 : 0,
+                      background: 'var(--paper)',
+                      boxShadow: viewport === 'mobile' ? 'var(--shadow-card)' : 'none',
+                    }}
+                  />
+                )}
               </div>
-
-              {genResult && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span className="badge badge--pass num">
-                    Sloplint {genResult.lint.score}/100 ({genResult.lint.summary.fails} FAIL)
-                  </span>
-                  <button type="button" onClick={downloadHtml} className="btn btn--ghost btn--sm">
-                    Tải .html
-                  </button>
-                  {genResult.shareUrl && (
-                    <Link href={genResult.shareUrl} className="btn btn--sm">
-                      Link chia sẻ
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div
-              style={{
-                background: '#e5e2dc',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'stretch',
-                minHeight: 560,
-                padding: viewport === 'desktop' || viewport === 'code' ? 0 : 16,
-              }}
-            >
-              {!genResult ? (
-                <div
-                  style={{
-                    margin: 'auto',
-                    textAlign: 'center',
-                    padding: 32,
-                    maxWidth: 440,
-                    color: 'var(--ink-2)',
-                  }}
-                >
-                  <h3 style={{ fontSize: '1.35rem', marginBottom: 8 }}>Khung xem trước trực tiếp</h3>
-                  <p style={{ fontSize: '0.92rem' }}>
-                    Chọn một trong 50 chất liệu ở cột bên trái và nhấn <strong>Tạo trang & Lưu lên Supabase</strong> để dựng giao diện hoàn chỉnh kèm kiểm định <code>sloplint</code>.
-                  </p>
-                </div>
-              ) : viewport === 'code' ? (
-                <textarea
-                  readOnly
-                  value={genResult.htmlCode}
-                  className="textarea textarea--code"
-                  style={{ width: '100%', height: 600, border: 'none', borderRadius: 0 }}
-                />
-              ) : (
-                <iframe
-                  title={`Generated page: ${genResult.title}`}
-                  srcDoc={genResult.htmlCode}
-                  style={{
-                    width:
-                      viewport === 'mobile'
-                        ? 390
-                        : viewport === 'tablet'
-                        ? 768
-                        : '100%',
-                    height: 620,
-                    border: viewport === 'desktop' ? 'none' : '1px solid var(--rule)',
-                    background: '#fff',
-                    borderRadius: viewport === 'desktop' ? 0 : 6,
-                  }}
-                />
-              )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

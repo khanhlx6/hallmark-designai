@@ -16,7 +16,6 @@ const nextConfig = {
     '/api/audit': ['./skills/hallmark/**/*'],
     '/api/audit/sample': ['./skills/hallmark/scripts/fixtures/**/*'],
     '/api/generate': ['./skills/hallmark/**/*'],
-    '/': ['./skills/hallmark/references/themes/index.json'],
     '/studio': ['./skills/hallmark/references/themes/index.json'],
     '/gallery': ['./skills/hallmark/references/themes/index.json'],
     '/gallery/[slug]': ['./skills/hallmark/references/themes/**/*'],
@@ -24,6 +23,10 @@ const nextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
+        {
+          source: '/',
+          destination: '/landing.html',
+        },
         {
           source: '/themes/:slug/',
           destination: '/themes/:slug/index.html',
