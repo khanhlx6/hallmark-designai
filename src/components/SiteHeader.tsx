@@ -1,9 +1,15 @@
 import Link from 'next/link';
+import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { LanguageToggle } from './LanguageToggle';
 import { SignOutButton } from './SignOutButton';
 
 export async function SiteHeader() {
-  const supabase = await createServerSupabaseClient();
+  const [{ t }, supabase] = await Promise.all([
+    getServerDictionary(),
+    createServerSupabaseClient(),
+  ]);
+
   let userEmail: string | null = null;
 
   if (supabase) {
@@ -21,28 +27,29 @@ export async function SiteHeader() {
     <header className="nav">
       <div className="wrap nav__in">
         <div className="nav__left">
-          <Link href="/" className="lockup" aria-label="Hallmark home">
+          <Link href="/" className="lockup" aria-label={t.nav.homeLabel}>
             <span className="lockup__slash" aria-hidden="true">/</span>
             hallmark
           </Link>
 
           <nav className="nav__links" aria-label="Primary">
             <Link href="/studio" className="nav__link">
-              Studio
+              {t.nav.studio}
             </Link>
             <Link href="/studio?tab=audit" className="nav__link">
-              Slop lint
+              {t.nav.lint}
             </Link>
             <Link href="/gallery" className="nav__link">
-              50 Themes
+              {t.nav.themes}
             </Link>
             <Link href="/dashboard" className="nav__link">
-              Saved
+              {t.nav.saved}
             </Link>
           </nav>
         </div>
 
         <div className="nav__right">
+          <LanguageToggle />
           {userEmail ? (
             <>
               <Link
@@ -56,11 +63,11 @@ export async function SiteHeader() {
             </>
           ) : (
             <Link href="/login" className="btn btn--line btn--sm">
-              Sign in
+              {t.nav.signIn}
             </Link>
           )}
           <Link href="/studio?tab=generate" className="btn btn--sm">
-            New page
+            {t.nav.newPage}
           </Link>
         </div>
       </div>

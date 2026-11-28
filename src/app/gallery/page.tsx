@@ -1,20 +1,24 @@
 import { getAllThemes } from '@/lib/hallmark/catalog';
+import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { GalleryClient } from '@/components/GalleryClient';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Fifty Themes — Hallmark',
+  title: 'Fifty Themes: Hallmark',
 };
 
 export default async function GalleryPage() {
+  const [{ t }, supabase] = await Promise.all([
+    getServerDictionary(),
+    createServerSupabaseClient(),
+  ]);
   const themes = getAllThemes();
   let bookmarks: string[] = [];
   let isLoggedIn = false;
 
   try {
-    const supabase = await createServerSupabaseClient();
     if (supabase) {
       const {
         data: { user },
@@ -38,10 +42,8 @@ export default async function GalleryPage() {
         <div className="guides guides--l" aria-hidden="true" />
         <div className="guides guides--r" aria-hidden="true" />
         <div className="wrap">
-          <h1>Fifty themes. Zero templates.</h1>
-          <p className="lead">
-            Every theme is a set of decisions: palette, type, density, motion, and what to refuse. Never a fixed layout to pour content into.
-          </p>
+          <h1>{t.gallery.title}</h1>
+          <p className="lead">{t.gallery.lead}</p>
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getThemeBySlug } from '@/lib/hallmark/catalog';
+import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ export async function generateMetadata({
   const theme = getThemeBySlug(slug);
   if (!theme) return { title: 'Theme not found' };
   return {
-    title: `${theme.name} — Hallmark`,
+    title: `${theme.name}: Hallmark`,
     description: theme.material,
   };
 }
@@ -28,6 +29,12 @@ export default async function ThemeDetailPage({
   const theme = getThemeBySlug(slug);
   if (!theme) notFound();
 
+  const [{ t }, supabase] = await Promise.all([
+    getServerDictionary(),
+    createServerSupabaseClient(),
+  ]);
+  const g = t.gallery;
+
   let communityPages: Array<{
     id: string;
     title: string;
@@ -36,7 +43,6 @@ export default async function ThemeDetailPage({
   }> = [];
 
   try {
-    const supabase = await createServerSupabaseClient();
     if (supabase) {
       const { data } = await supabase
         .from('generated_pages')
@@ -59,9 +65,9 @@ export default async function ThemeDetailPage({
         <div className="wrap">
           <Link
             href="/gallery"
-            style={{ fontSize: 'var(--text-small)', color: 'var(--muted)', display: 'inline-block', marginBottom: 14 }}
+            style={{ fontSize: 'var(--text-small)', color: 'var(--muted)', display: 'inline-block', marginBottom: 16 }}
           >
-            ← All fifty themes
+            ← {g.backAll}
           </Link>
 
           <div
@@ -74,10 +80,10 @@ export default async function ThemeDetailPage({
             }}
           >
             <div style={{ maxWidth: 720 }}>
-              <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
                 <span className="meta-tag">{theme.genre}</span>
                 <span className="meta-tag">
-                  {theme.paper.band} paper · L={theme.paper.L}
+                  {theme.paper.band} {g.paperLabel} · L={theme.paper.L}
                 </span>
                 <span className="meta-tag">{theme.display.face}</span>
               </div>
@@ -87,10 +93,10 @@ export default async function ThemeDetailPage({
 
             <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
               <a href={`/themes/${theme.slug}/`} target="_blank" rel="noreferrer" className="btn btn--line">
-                Open the page
+                {g.openPage}
               </a>
               <Link href={`/studio?tab=generate&theme=${theme.slug}`} className="btn">
-                Use in Studio
+                {g.useInStudio}
               </Link>
             </div>
           </div>
@@ -98,7 +104,6 @@ export default async function ThemeDetailPage({
       </section>
 
       <div className="wrap" style={{ display: 'grid', gap: 'var(--s-6)', paddingBottom: 'var(--s-7)' }}>
-        {/* Live Specimen Frame */}
         <div className="frame">
           <div className="frame__bar">
             <span className="frame__url">/themes/{theme.slug}/</span>
@@ -111,7 +116,6 @@ export default async function ThemeDetailPage({
           />
         </div>
 
-        {/* Swatches & Refusals */}
         <div
           style={{
             display: 'grid',
@@ -120,16 +124,16 @@ export default async function ThemeDetailPage({
           }}
         >
           <section className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
-            <h2>Material &amp; palette</h2>
+            <h2>{g.materialPalette}</h2>
             <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{theme.material}</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 4 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginTop: 4 }}>
               {theme.swatches.map((s) => (
                 <div
                   key={s.name}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                     padding: 8,
                     border: '1px solid var(--line)',
                     borderRadius: 'var(--r-in)',
@@ -169,16 +173,16 @@ export default async function ThemeDetailPage({
           </section>
 
           <section className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)', alignContent: 'start' }}>
-            <h2>What it refuses</h2>
+            <h2>{g.refusals}</h2>
             {theme.voice && (
               <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>
-                <strong>Voice:</strong> {theme.voice}
+                <strong>{g.voice}:</strong> {theme.voice}
               </p>
             )}
             <ul
               style={{
                 margin: 0,
-                paddingLeft: 18,
+                paddingLeft: 20,
                 display: 'grid',
                 gap: 8,
                 fontSize: 'var(--text-small)',
@@ -194,14 +198,16 @@ export default async function ThemeDetailPage({
 
         {communityPages.length > 0 && (
           <section style={{ display: 'grid', gap: 'var(--s-3)' }}>
-            <h2>Composed with {theme.name}</h2>
+            <h2>
+              {g.composedWith} {theme.name}
+            </h2>
             <div className="grid-3">
               {communityPages.map((pg) => (
                 <Link
                   key={pg.id}
                   href={`/share/page/${pg.id}`}
                   className="surface"
-                  style={{ padding: 'var(--s-4)', display: 'grid', gap: 6 }}
+                  style={{ padding: 'var(--s-4)', display: 'grid', gap: 8 }}
                 >
                   <h3>{pg.title}</h3>
                   <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--muted)' }}>
