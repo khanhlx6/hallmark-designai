@@ -4,9 +4,10 @@ import { SiteHeader } from '@/components/SiteHeader';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Hallmark DesignAI — Full-stack Design Studio & Anti-Slop Engine',
+  metadataBase: new URL('https://hallmark-designai.vercel.app'),
+  title: 'Hallmark — Design taste for coding agents & web builders',
   description:
-    'Interactive Theme Dealer, Web Anti-Slop Linter, and AI Page Playground powered by 50 craft themes, Next.js App Router, and Supabase.',
+    'Fifty themes, an anti-slop linter, and an interactive page studio built on real design tokens.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: '32x32' },
@@ -15,9 +16,9 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
-    title: 'Hallmark DesignAI — Design Taste for Coding Agents & Web Builders',
+    title: 'Hallmark — The design skill that ends AI slop.',
     description:
-      'Deal from 50 material themes, lint any webpage against AI slop, and generate live pages backed by Supabase.',
+      'Fifty themes, hard anti-slop rules, and a browser studio backed by Next.js and Supabase.',
     images: ['/OG-hallmark.png'],
   },
 };
@@ -28,36 +29,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..550&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
         />
       </head>
       <body>
         <SiteHeader />
         {children}
-        <footer className="site-footer">
-          <div
-            className="wrap"
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              gap: 16,
-              alignItems: 'center',
-            }}
-          >
-            <div>
-              <strong>Hallmark DesignAI</strong> · Next.js App Router + Supabase + 50 Craft Themes · MIT License
+        <footer className="foot">
+          <div className="wrap foot__in">
+            <div className="foot__brand">
+              <Link className="lockup lockup--on-ink" href="/">
+                <span className="lockup__slash" aria-hidden="true">/</span>
+                hallmark
+              </Link>
+              <span>Fifty themes. Zero templates.</span>
             </div>
-            <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
-              <Link href="/studio">AI Studio</Link>
-              <Link href="/gallery">50 Themes</Link>
-              <Link href="/dashboard">Dashboard</Link>
+            <nav className="foot__links" aria-label="Footer">
+              <Link href="/studio">Studio</Link>
+              <Link href="/gallery">Themes</Link>
+              <Link href="/dashboard">Saved</Link>
               <a
                 href="https://github.com/khanhlx6/hallmark-designai"
                 target="_blank"
@@ -65,7 +61,7 @@ export default function RootLayout({
               >
                 GitHub
               </a>
-            </div>
+            </nav>
           </div>
         </footer>
       </body>

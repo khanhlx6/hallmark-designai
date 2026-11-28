@@ -2,7 +2,7 @@ import { getAllThemes } from '@/lib/hallmark/catalog';
 import { StudioClient } from '@/components/StudioClient';
 
 export const metadata = {
-  title: 'AI Studio — Hallmark DesignAI',
+  title: 'Studio — Hallmark',
 };
 
 export default async function StudioPage({

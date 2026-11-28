@@ -16,8 +16,8 @@ export function SignOutButton() {
   }
 
   return (
-    <button type="button" onClick={handleSignOut} className="btn btn--ghost btn--sm">
-      Đăng xuất
+    <button type="button" onClick={handleSignOut} className="btn btn--quiet btn--sm">
+      Sign out
     </button>
   );
 }

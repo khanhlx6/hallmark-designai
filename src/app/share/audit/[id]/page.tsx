@@ -48,88 +48,109 @@ export default async function SharedAuditPage({
   const findings = (audit.findings || []) as SlopFinding[];
 
   return (
-    <main className="wrap" style={{ paddingBlock: 'clamp(28px, 4vw, 48px)', display: 'grid', gap: 22 }}>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'end',
-          gap: 16,
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
-            <span className="badge">Anti-Slop Report</span>
-            <span className="badge">Scope: {audit.scope}</span>
-            <span className={`badge num ${(summary.fails ?? 0) === 0 ? 'badge--pass' : 'badge--fail'}`}>
-              Floor FAIL: {summary.fails ?? 0}
-            </span>
-            <span className="badge num">Reflex: {summary.reflex ?? 0}</span>
-            <span className="badge num">Warn: {summary.warns ?? 0}</span>
-          </div>
-          <h1 style={{ fontSize: 'clamp(1.7rem, 3.2vw, 2.4rem)', wordBreak: 'break-all' }}>
-            {audit.source_label}
-          </h1>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.76rem', color: 'var(--muted)' }}>Hallmark Craft Score</div>
-            <div className="num" style={{ fontFamily: 'var(--font-display)', fontSize: '2.4rem', lineHeight: 1 }}>
-              {audit.score}/100
+    <main>
+      <section className="page-head">
+        <div className="guides guides--l" aria-hidden="true" />
+        <div className="guides guides--r" aria-hidden="true" />
+        <div
+          className="wrap"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            gap: 'var(--s-4)',
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+              <span className="meta-tag">scope: {audit.scope}</span>
+              <span className={`meta-tag num ${(summary.fails ?? 0) === 0 ? 'meta-tag--pass' : 'meta-tag--fail'}`}>
+                floor fail: {summary.fails ?? 0}
+              </span>
+              <span className="meta-tag num">reflex: {summary.reflex ?? 0}</span>
+              <span className="meta-tag num">warnings: {summary.warns ?? 0}</span>
             </div>
+            <h1 style={{ fontSize: 'clamp(1.8rem, 3.2vw, 2.8rem)', wordBreak: 'break-all' }}>
+              {audit.source_label}
+            </h1>
           </div>
-          <Link href="/studio?tab=audit" className="btn btn--accent btn--sm">
-            Kiểm tra trang khác
-          </Link>
-        </div>
-      </div>
 
-      <section className="sheet" style={{ padding: 22 }}>
-        {findings.length === 0 ? (
-          <div style={{ color: 'var(--pass)', fontWeight: 500 }}>
-            Không có vi phạm nào — trang đạt chuẩn thiết kế của Hallmark.
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-4)' }}>
+            <div style={{ textAlign: 'right' }}>
+              <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                score
+              </div>
+              <div
+                className="num"
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '2.6rem',
+                  lineHeight: 0.95,
+                  letterSpacing: '-0.03em',
+                }}
+              >
+                {audit.score}
+                <span style={{ fontSize: '1.1rem', color: 'var(--muted)' }}>/100</span>
+              </div>
+            </div>
+            <Link href="/studio?tab=audit" className="btn">
+              Run another check
+            </Link>
           </div>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--ink)', textAlign: 'left' }}>
-                  <th style={{ padding: '10px 8px' }}>Gate</th>
-                  <th style={{ padding: '10px 8px' }}>Mức độ</th>
-                  <th style={{ padding: '10px 8px' }}>Dòng</th>
-                  <th style={{ padding: '10px 8px' }}>Chi tiết phát hiện</th>
-                  <th style={{ padding: '10px 8px' }}>Hướng khắc phục</th>
-                </tr>
-              </thead>
-              <tbody>
-                {findings.map((f, idx) => (
-                  <tr key={`${f.gate}-${f.line}-${idx}`} style={{ borderBottom: '1px solid var(--rule)' }}>
-                    <td className="num" style={{ padding: '10px 8px', fontFamily: 'var(--font-mono)' }}>
-                      #{f.gate}
-                    </td>
-                    <td style={{ padding: '10px 8px' }}>
-                      <span
-                        className={`badge ${
-                          f.grade === 'FAIL' ? 'badge--fail' : f.grade === 'REFLEX' ? 'badge--warn' : ''
-                        }`}
-                      >
-                        {f.grade}
-                      </span>
-                    </td>
-                    <td className="num" style={{ padding: '10px 8px', fontFamily: 'var(--font-mono)' }}>
-                      L{f.line}
-                    </td>
-                    <td style={{ padding: '10px 8px' }}>{f.evidence}</td>
-                    <td style={{ padding: '10px 8px', color: 'var(--ink-2)' }}>{f.fix}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        </div>
       </section>
+
+      <div className="wrap" style={{ paddingBottom: 'var(--s-7)' }}>
+        <section className="surface" style={{ padding: 'var(--s-5)' }}>
+          {findings.length === 0 ? (
+            <p style={{ color: 'var(--pass)', fontSize: 'var(--text-small)' }}>
+              Zero findings. Every floor gate and anti-slop check passed.
+            </p>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--text-small)' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--line-2)', textAlign: 'left', color: 'var(--muted)' }}>
+                    <th style={{ padding: '8px 8px', fontWeight: 500 }}>Gate</th>
+                    <th style={{ padding: '8px 8px', fontWeight: 500 }}>Grade</th>
+                    <th style={{ padding: '8px 8px', fontWeight: 500 }}>Line</th>
+                    <th style={{ padding: '8px 8px', fontWeight: 500 }}>Evidence</th>
+                    <th style={{ padding: '8px 8px', fontWeight: 500 }}>Fix</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {findings.map((f, idx) => (
+                    <tr key={`${f.gate}-${f.line}-${idx}`} style={{ borderBottom: '1px solid var(--line)' }}>
+                      <td className="mono num" style={{ padding: '10px 8px', fontSize: '0.78rem' }}>
+                        #{f.gate}
+                      </td>
+                      <td style={{ padding: '10px 8px' }}>
+                        <span
+                          className={`meta-tag ${
+                            f.grade === 'FAIL'
+                              ? 'meta-tag--fail'
+                              : f.grade === 'REFLEX'
+                              ? 'meta-tag--warn'
+                              : ''
+                          }`}
+                        >
+                          {f.grade}
+                        </span>
+                      </td>
+                      <td className="mono num" style={{ padding: '10px 8px', fontSize: '0.78rem', color: 'var(--muted)' }}>
+                        L{f.line}
+                      </td>
+                      <td style={{ padding: '10px 8px' }}>{f.evidence}</td>
+                      <td style={{ padding: '10px 8px', color: 'var(--ink-2)' }}>{f.fix}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

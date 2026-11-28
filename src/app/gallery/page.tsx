@@ -5,7 +5,7 @@ import { GalleryClient } from '@/components/GalleryClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: '50 Material Themes — Hallmark DesignAI',
+  title: 'Fifty Themes — Hallmark',
 };
 
 export default async function GalleryPage() {
@@ -33,15 +33,21 @@ export default async function GalleryPage() {
   }
 
   return (
-    <main className="wrap" style={{ paddingBlock: 'clamp(32px, 5vw, 56px)' }}>
-      <div style={{ marginBottom: 24, maxWidth: 760 }}>
-        <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3.1rem)' }}>Danh mục 50 chất liệu Hallmark</h1>
-        <p style={{ color: 'var(--ink-2)', marginTop: 8 }}>
-          Mỗi chất liệu quy định nền giấy OKLCH, độ tương phản mực, cặp font chữ và quy tắc chống AI-slop. Bạn có thể xem bản mẫu trực tiếp hoặc mở ngay trong AI Playground.
-        </p>
-      </div>
+    <main>
+      <section className="page-head">
+        <div className="guides guides--l" aria-hidden="true" />
+        <div className="guides guides--r" aria-hidden="true" />
+        <div className="wrap">
+          <h1>Fifty themes. Zero templates.</h1>
+          <p className="lead">
+            Every theme is a set of decisions: palette, type, density, motion, and what to refuse. Never a fixed layout to pour content into.
+          </p>
+        </div>
+      </section>
 
-      <GalleryClient themes={themes} initialBookmarks={bookmarks} isLoggedIn={isLoggedIn} />
+      <div className="wrap" style={{ paddingBottom: 'var(--s-7)' }}>
+        <GalleryClient themes={themes} initialBookmarks={bookmarks} isLoggedIn={isLoggedIn} />
+      </div>
     </main>
   );
 }

@@ -18,40 +18,36 @@ export async function SiteHeader() {
   }
 
   return (
-    <header className="topbar">
-      <div className="wrap topbar__in">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <Link href="/" className="brand" aria-label="Hallmark DesignAI Home">
-            <span className="brand__slash">/</span>
-            <span>hallmark</span>
-            <span className="badge" style={{ marginLeft: 8 }}>
-              v2.0 SaaS
-            </span>
+    <header className="nav">
+      <div className="wrap nav__in">
+        <div className="nav__left">
+          <Link href="/" className="lockup" aria-label="Hallmark home">
+            <span className="lockup__slash" aria-hidden="true">/</span>
+            hallmark
           </Link>
 
-          <nav className="navlinks" aria-label="Main navigation">
-            <Link href="/studio" className="navlink">
-              AI Studio
+          <nav className="nav__links" aria-label="Primary">
+            <Link href="/studio" className="nav__link">
+              Studio
             </Link>
-            <Link href="/studio?tab=audit" className="navlink">
-              Anti-Slop Check
+            <Link href="/studio?tab=audit" className="nav__link">
+              Slop lint
             </Link>
-            <Link href="/gallery" className="navlink">
+            <Link href="/gallery" className="nav__link">
               50 Themes
             </Link>
-            <Link href="/dashboard" className="navlink">
-              Dashboard
+            <Link href="/dashboard" className="nav__link">
+              Saved
             </Link>
           </nav>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="nav__right">
           {userEmail ? (
             <>
               <Link
                 href="/dashboard"
-                className="badge badge--pass"
-                style={{ textDecoration: 'none' }}
+                className="meta-tag"
                 title={userEmail}
               >
                 {userEmail.split('@')[0]}
@@ -59,12 +55,12 @@ export async function SiteHeader() {
               <SignOutButton />
             </>
           ) : (
-            <Link href="/login" className="btn btn--ghost btn--sm">
-              Đăng nhập
+            <Link href="/login" className="btn btn--line btn--sm">
+              Sign in
             </Link>
           )}
-          <Link href="/studio?tab=generate" className="btn btn--accent btn--sm">
-            Tạo trang AI
+          <Link href="/studio?tab=generate" className="btn btn--sm">
+            New page
           </Link>
         </div>
       </div>

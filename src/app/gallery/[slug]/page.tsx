@@ -12,9 +12,9 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const theme = getThemeBySlug(slug);
-  if (!theme) return { title: 'Theme Not Found' };
+  if (!theme) return { title: 'Theme not found' };
   return {
-    title: `${theme.name} Theme (${theme.genre}) — Hallmark DesignAI`,
+    title: `${theme.name} — Hallmark`,
     description: theme.material,
   };
 }
@@ -52,139 +52,167 @@ export default async function ThemeDetailPage({
   }
 
   return (
-    <main className="wrap" style={{ paddingBlock: 'clamp(28px, 4vw, 52px)', display: 'grid', gap: 28 }}>
-      <div>
-        <Link href="/gallery" style={{ fontSize: '0.88rem', color: 'var(--muted)' }}>
-          Quay lại danh mục 50 Themes
-        </Link>
+    <main>
+      <section className="page-head">
+        <div className="guides guides--l" aria-hidden="true" />
+        <div className="guides guides--r" aria-hidden="true" />
+        <div className="wrap">
+          <Link
+            href="/gallery"
+            style={{ fontSize: 'var(--text-small)', color: 'var(--muted)', display: 'inline-block', marginBottom: 14 }}
+          >
+            ← All fifty themes
+          </Link>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'end',
-            gap: 16,
-            marginTop: 12,
-          }}
-        >
-          <div style={{ maxWidth: 780 }}>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-              <span className="badge">{theme.genre}</span>
-              <span className="badge">Paper: {theme.paper.band} (L={theme.paper.L})</span>
-              <span className="badge">Display: {theme.display.face}</span>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: 'var(--s-4)',
+            }}
+          >
+            <div style={{ maxWidth: 720 }}>
+              <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+                <span className="meta-tag">{theme.genre}</span>
+                <span className="meta-tag">
+                  {theme.paper.band} paper · L={theme.paper.L}
+                </span>
+                <span className="meta-tag">{theme.display.face}</span>
+              </div>
+              <h1>{theme.name}</h1>
+              <p className="lead">{theme.summary}</p>
             </div>
-            <h1 style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.4rem)' }}>{theme.name}</h1>
-            <p style={{ color: 'var(--ink-2)', marginTop: 10, fontSize: '1.05rem' }}>{theme.summary}</p>
-          </div>
 
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <a href={`/themes/${theme.slug}/`} target="_blank" rel="noreferrer" className="btn btn--ghost">
-              Mở toàn màn hình
-            </a>
-            <Link href={`/studio?tab=generate&theme=${theme.slug}`} className="btn btn--accent">
-              Dựng trang bằng {theme.name}
-            </Link>
+            <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
+              <a href={`/themes/${theme.slug}/`} target="_blank" rel="noreferrer" className="btn btn--line">
+                Open the page
+              </a>
+              <Link href={`/studio?tab=generate&theme=${theme.slug}`} className="btn">
+                Use in Studio
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Live Original Theme Specimen Iframe */}
-      <div className="sheet" style={{ overflow: 'hidden' }}>
+      <div className="wrap" style={{ display: 'grid', gap: 'var(--s-6)', paddingBottom: 'var(--s-7)' }}>
+        {/* Live Specimen Frame */}
+        <div className="frame">
+          <div className="frame__bar">
+            <span className="frame__url">/themes/{theme.slug}/</span>
+            <span style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)' }}>{theme.pictured}</span>
+          </div>
+          <iframe
+            title={`${theme.name} specimen`}
+            src={`/themes/${theme.slug}/`}
+            className="frame__iframe"
+          />
+        </div>
+
+        {/* Swatches & Refusals */}
         <div
           style={{
-            padding: '10px 16px',
-            borderBottom: '1px solid var(--rule)',
-            background: 'var(--paper)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '0.84rem',
-            color: 'var(--muted)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: 'var(--s-4)',
           }}
         >
-          <span>Live Specimen: /themes/{theme.slug}/</span>
-          <span>{theme.pictured}</span>
-        </div>
-        <iframe
-          title={`${theme.name} specimen`}
-          src={`/themes/${theme.slug}/`}
-          style={{ width: '100%', height: 640, border: 'none', background: '#fff' }}
-        />
-      </div>
-
-      {/* Swatches + Do-nots + Tokens */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
-        <section className="sheet" style={{ padding: 22, display: 'grid', gap: 14 }}>
-          <h2 style={{ fontSize: '1.35rem' }}>Bảng màu OKLCH & Chất liệu</h2>
-          <p style={{ fontSize: '0.9rem', color: 'var(--ink-2)' }}>{theme.material}</p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-            {theme.swatches.map((s) => (
-              <div
-                key={s.name}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: 8,
-                  border: '1px solid var(--rule)',
-                  borderRadius: 4,
-                }}
-              >
-                <span
+          <section className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
+            <h2>Material &amp; palette</h2>
+            <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{theme.material}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 4 }}>
+              {theme.swatches.map((s) => (
+                <div
+                  key={s.name}
                   style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 3,
-                    background: s.value,
-                    border: '1px solid rgba(0,0,0,0.14)',
-                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: 8,
+                    border: '1px solid var(--line)',
+                    borderRadius: 'var(--r-in)',
+                    background: 'var(--paper)',
                   }}
-                />
-                <div style={{ overflow: 'hidden' }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.76rem' }}>{s.name}</div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {s.value}
+                >
+                  <span
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 6,
+                      background: s.value,
+                      boxShadow: 'inset 0 0 0 1px rgba(15,15,14,0.12)',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div style={{ overflow: 'hidden' }}>
+                    <div className="mono" style={{ fontSize: '0.75rem' }}>
+                      {s.name}
+                    </div>
+                    <div
+                      className="mono"
+                      style={{
+                        fontSize: '0.68rem',
+                        color: 'var(--muted)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {s.value}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
 
-        <section className="sheet" style={{ padding: 22, display: 'grid', gap: 14 }}>
-          <h2 style={{ fontSize: '1.35rem' }}>Quy tắc nghiêm cấm (Do-nots)</h2>
-          {theme.voice && (
-            <p style={{ fontSize: '0.9rem', color: 'var(--ink-2)' }}>
-              <strong>Voice:</strong> {theme.voice}
-            </p>
-          )}
-          <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
-            {theme.doNots.map((rule, i) => (
-              <li key={i}>{rule}</li>
-            ))}
-          </ul>
-        </section>
+          <section className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)', alignContent: 'start' }}>
+            <h2>What it refuses</h2>
+            {theme.voice && (
+              <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>
+                <strong>Voice:</strong> {theme.voice}
+              </p>
+            )}
+            <ul
+              style={{
+                margin: 0,
+                paddingLeft: 18,
+                display: 'grid',
+                gap: 8,
+                fontSize: 'var(--text-small)',
+                color: 'var(--ink-2)',
+              }}
+            >
+              {theme.doNots.map((rule, i) => (
+                <li key={i}>{rule}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {communityPages.length > 0 && (
+          <section style={{ display: 'grid', gap: 'var(--s-3)' }}>
+            <h2>Composed with {theme.name}</h2>
+            <div className="grid-3">
+              {communityPages.map((pg) => (
+                <Link
+                  key={pg.id}
+                  href={`/share/page/${pg.id}`}
+                  className="surface"
+                  style={{ padding: 'var(--s-4)', display: 'grid', gap: 6 }}
+                >
+                  <h3>{pg.title}</h3>
+                  <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--muted)' }}>
+                    job: {pg.job}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
-
-      {communityPages.length > 0 && (
-        <section className="sheet" style={{ padding: 22, display: 'grid', gap: 14 }}>
-          <h2 style={{ fontSize: '1.35rem' }}>Các trang đã dựng bằng {theme.name} trên Supabase</h2>
-          <div className="grid-3">
-            {communityPages.map((pg) => (
-              <Link
-                key={pg.id}
-                href={`/share/page/${pg.id}`}
-                className="sheet"
-                style={{ padding: 14, textDecoration: 'none', display: 'grid', gap: 6 }}
-              >
-                <strong>{pg.title}</strong>
-                <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>Job: {pg.job}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </main>
   );
 }
