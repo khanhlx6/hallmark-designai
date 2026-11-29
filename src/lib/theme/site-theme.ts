@@ -3,7 +3,7 @@ import { SITE_THEME_PRESETS, type SiteThemePreset } from './presets.generated';
 export { SITE_THEME_PRESETS };
 export type { SiteThemePreset };
 
-export type ColorMode = 'light' | 'dark' | 'system';
+export type ColorMode = 'light' | 'dark';
 
 export const SITE_THEME_COOKIE = 'g9k_theme';
 export const SITE_COLOR_MODE_COOKIE = 'g9k_mode';
@@ -13,8 +13,7 @@ const PRESET_MAP = new Map<string, SiteThemePreset>(
 );
 
 export function normalizeColorMode(raw?: string | null): ColorMode {
-  if (raw === 'light' || raw === 'dark' || raw === 'system') return raw;
-  return 'system';
+  return raw === 'dark' ? 'dark' : 'light';
 }
 
 export function getSiteThemePreset(slug?: string | null): SiteThemePreset | null {
@@ -133,34 +132,25 @@ function buildPresetDecls(p: SiteThemePreset, wantDark: boolean): string {
 
 export function buildSiteAppearanceCss(
   preset: SiteThemePreset | null,
-  mode: ColorMode = 'system'
+  mode: ColorMode = 'light'
 ): string {
   if (!preset) {
-    if (mode === 'light') {
-      return ':root{color-scheme:light;}';
-    }
     if (mode === 'dark') {
       return `:root{${DEFAULT_DARK_DECLS}}`;
     }
-    return `:root{color-scheme:light;}@media (prefers-color-scheme: dark){:root{${DEFAULT_DARK_DECLS}}}`;
+    return ':root{color-scheme:light;}';
   }
 
   const sel = `:root[data-site-theme="${preset.slug}"]`;
-  if (mode === 'light') {
-    return `${sel}{${buildPresetDecls(preset, false)}}`;
-  }
   if (mode === 'dark') {
     return `${sel}{${buildPresetDecls(preset, true)}}`;
   }
-  return (
-    `${sel}{${buildPresetDecls(preset, false)}}` +
-    `@media (prefers-color-scheme: dark){${sel}{${buildPresetDecls(preset, true)}}}`
-  );
+  return `${sel}{${buildPresetDecls(preset, false)}}`;
 }
 
 export function buildSiteThemeOverrideCss(
   preset: SiteThemePreset,
-  mode: ColorMode = 'system'
+  mode: ColorMode = 'light'
 ): string {
   return buildSiteAppearanceCss(preset, mode);
 }

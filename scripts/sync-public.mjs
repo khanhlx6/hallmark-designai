@@ -297,7 +297,7 @@ if (existsSync(indexPath)) {
       box-shadow: inset 0 0 0 1px var(--on-ink-line-2);
     }
     .lang-seg, .mode-seg { display: inline-flex; align-items: center; padding: 3px; gap: 2px; height: 36px; border-radius: var(--r-pill); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-    .lang-pill, .mode-pill { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--text-small); font-weight: 500; color: var(--muted); transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+    .lang-pill, .mode-pill { appearance: none; -webkit-appearance: none; border: 0; background: transparent; cursor: pointer; font-family: var(--font-body); display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--text-small); font-weight: 500; color: var(--muted); transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
     .lang-pill:hover, .mode-pill:hover { color: var(--ink); }
     .lang-pill[aria-pressed="true"], .mode-pill[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
     .mode-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
@@ -410,18 +410,16 @@ if (existsSync(indexPath)) {
     function buildAppearanceCss(slug, mode) {
       var p = slug && MAP[slug] ? MAP[slug] : null;
       if (!p) {
-        if (mode === 'light') return ':root{color-scheme:light;}';
         if (mode === 'dark') return ':root{' + DEFAULT_DARK_DECLS + '}';
-        return ':root{color-scheme:light;}@media (prefers-color-scheme: dark){:root{' + DEFAULT_DARK_DECLS + '}}';
+        return ':root{color-scheme:light;}';
       }
       var sel = ':root[data-site-theme="' + p.slug + '"]';
-      if (mode === 'light') return sel + '{' + buildPresetDecls(p, false) + '}';
       if (mode === 'dark') return sel + '{' + buildPresetDecls(p, true) + '}';
-      return sel + '{' + buildPresetDecls(p, false) + '}@media (prefers-color-scheme: dark){' + sel + '{' + buildPresetDecls(p, true) + '}}';
+      return sel + '{' + buildPresetDecls(p, false) + '}';
     }
 
     var curSlug = '';
-    var curMode = 'system';
+    var curMode = 'light';
     var curFont = '';
     var FONT_LIST = ${fontzzJson};
     var FONT_MAP = {};
@@ -441,9 +439,9 @@ if (existsSync(indexPath)) {
       var mT = /(?:^|; )g9k_theme=([a-z0-9-]*)(?:;|$)/.exec(document.cookie);
       var sT = mT ? mT[1] : (localStorage.getItem('g9k_theme') || '');
       curSlug = sT && MAP[sT] ? sT : '';
-      var mM = /(?:^|; )g9k_mode=(light|dark|system)(?:;|$)/.exec(document.cookie);
-      var sM = mM ? mM[1] : (localStorage.getItem('g9k_mode') || 'system');
-      curMode = (sM === 'light' || sM === 'dark' || sM === 'system') ? sM : 'system';
+      var mM = /(?:^|; )g9k_mode=(light|dark)(?:;|$)/.exec(document.cookie);
+      var sM = mM ? mM[1] : (localStorage.getItem('g9k_mode') || 'light');
+      curMode = sM === 'dark' ? 'dark' : 'light';
       var mF = /(?:^|; )g9k_font=([a-z0-9-]*)(?:;|$)/.exec(document.cookie);
       var sF = mF ? mF[1] : (localStorage.getItem('g9k_font') || '');
       curFont = sF ? sF.trim().toLowerCase() : '';
@@ -518,7 +516,7 @@ if (existsSync(indexPath)) {
     };
 
     window.__applyG9KMode__ = function (mode, persist) {
-      curMode = (mode === 'light' || mode === 'dark' || mode === 'system') ? mode : 'system';
+      curMode = mode === 'dark' ? 'dark' : 'light';
       if (persist) {
         document.cookie = 'g9k_mode=' + curMode + '; path=/; max-age=31536000; SameSite=Lax';
         try { localStorage.setItem('g9k_mode', curMode); } catch (e) {}
@@ -623,17 +621,13 @@ if (existsSync(indexPath)) {
           ${fontOptgroupsHtml}
         </select>
         <div class="mode-seg" role="group" aria-label="Appearance mode" data-mode-group>
-          <button class="mode-pill" type="button" data-mode-btn="light" aria-pressed="false" title="Light">
+          <button class="mode-pill" type="button" data-mode-btn="light" aria-pressed="true" title="Light">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.58 3.58l1.06 1.06M11.36 11.36l1.06 1.06M12.42 3.58l-1.06 1.06M4.64 11.36l-1.06 1.06"/></svg>
             <span class="mode-pill__label" data-i18n-mode="light">Light</span>
           </button>
           <button class="mode-pill" type="button" data-mode-btn="dark" aria-pressed="false" title="Dark">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z"/></svg>
             <span class="mode-pill__label" data-i18n-mode="dark">Dark</span>
-          </button>
-          <button class="mode-pill" type="button" data-mode-btn="system" aria-pressed="true" title="System">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="8.25" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/></svg>
-            <span class="mode-pill__label" data-i18n-mode="system">System</span>
           </button>
         </div>
         <div class="lang-seg" role="group" aria-label="Language / Ngôn ngữ">
@@ -677,7 +671,7 @@ if (existsSync(indexPath)) {
     function refreshApplyUi() {
       var active = document.documentElement.getAttribute('data-site-theme') || '';
       var activeFont = document.documentElement.getAttribute('data-site-font') || '';
-      var activeMode = document.documentElement.getAttribute('data-color-mode') || 'system';
+      var activeMode = document.documentElement.getAttribute('data-color-mode') === 'dark' ? 'dark' : 'light';
       if (themeSelect && themeSelect.value !== active) {
         themeSelect.value = active;
       }
@@ -746,8 +740,7 @@ if (existsSync(indexPath)) {
 
     var MODE_LABELS = {
       light: ['Light', 'Sáng'],
-      dark: ['Dark', 'Tối'],
-      system: ['System', 'Hệ thống']
+      dark: ['Dark', 'Tối']
     };
 
     var TEXT_MAP = [
