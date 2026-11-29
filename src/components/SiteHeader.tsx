@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { ColorModeToggle } from './ColorModeToggle';
 import { LanguageToggle } from './LanguageToggle';
 import { SignOutButton } from './SignOutButton';
 import { SiteThemeSelect } from './SiteThemeSelect';
@@ -51,6 +52,7 @@ export async function SiteHeader() {
 
         <div className="nav__right">
           <SiteThemeSelect />
+          <ColorModeToggle />
           <LanguageToggle />
           {userEmail ? (
             <>

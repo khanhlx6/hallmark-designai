@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getLocalPageById } from '@/lib/storage/fallback';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { injectUnifiedGame9KFooter } from '@/lib/theme/site-theme';
 
 export const runtime = 'nodejs';
 
@@ -37,7 +38,7 @@ export async function GET(
     return new NextResponse('Generated page not found', { status: 404 });
   }
 
-  return new NextResponse(htmlCode, {
+  return new NextResponse(injectUnifiedGame9KFooter(htmlCode), {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',

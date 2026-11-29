@@ -777,6 +777,7 @@ ${baseCss}
   <footer class="container colophon">
     <span>${safeBrand} · Game9K ${escapeHtml(themeName)} (${escapeHtml(themeSlug)})</span>
     ${creditsHtml ? `<span>Photographs: ${creditsHtml}</span>` : ''}
+    <span>Built by <a href="https://khanhxl.vercel.app/" target="_blank" rel="noopener noreferrer">Lê Xuân Khánh</a></span>
   </footer>
 
   <script>

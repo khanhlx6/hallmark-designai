@@ -1,5 +1,15 @@
 #!/usr/bin/env node
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -88,9 +98,79 @@ export const SITE_THEME_PRESETS: SiteThemePreset[] = ${JSON.stringify(presets, n
 
 const THEME_PRESETS = buildThemePresets();
 
-const ENTRIES = [
-  'themes',
-  'made',
+// Shadow DOM unified /Game9K footer snippet for all full-screen /themes/*/ and /made/*/ pages
+const UNIFIED_FOOTER_SNIPPET = `
+<div id="g9k-global-foot"></div>
+<script>
+(function(){
+  var host = document.getElementById('g9k-global-foot');
+  if (!host || !host.attachShadow) return;
+  if (window.self !== window.top) { host.remove(); return; }
+  var root = host.attachShadow({ mode: 'open' });
+  var isVi = false;
+  try {
+    var m = /(?:^|; )hm_lang=(vi|en)(?:;|$)/.exec(document.cookie);
+    if (m) isVi = m[1] === 'vi';
+    else isVi = localStorage.getItem('hm_lang') === 'vi';
+  } catch (e) {}
+  var tagline = isVi
+    ? 'Năm mươi chất liệu. Không khuôn mẫu rập khuôn.'
+    : 'Fifty themes. Zero templates.';
+  var savedLabel = isVi ? 'Đã lưu' : 'Saved';
+  root.innerHTML =
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Geist:wght@400;500&display=swap">' +
+    '<style>' +
+      ':host{display:block;width:100%;margin:0;padding:0;font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;}' +
+      'footer{background:#121211;color:#92928B;border-top:1px solid #2D2D2A;padding:32px clamp(20px,4vw,48px);font-size:14px;line-height:1.5;}' +
+      '.in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;}' +
+      '.brand{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}' +
+      '.lockup{display:inline-flex;align-items:baseline;gap:0.04em;font-family:"Newsreader",ui-serif,Georgia,serif;font-weight:400;font-size:24px;letter-spacing:-0.025em;line-height:1;color:#F5F5F3;text-decoration:none;}' +
+      '.slash{color:#FC4C02;font-weight:500;margin-right:0.02em;}' +
+      '.links{display:flex;align-items:center;gap:24px;flex-wrap:wrap;}' +
+      '.links a{color:#B8B8B2;text-decoration:none;transition:color 150ms cubic-bezier(0.22,1,0.36,1);}' +
+      '.links a:hover{color:#F5F5F3;}' +
+      '.by{color:#92928B;}' +
+      '.by a{color:#F5F5F3;text-decoration:underline;text-decoration-color:#4A4A45;text-underline-offset:3px;transition:color 150ms cubic-bezier(0.22,1,0.36,1),text-decoration-color 150ms cubic-bezier(0.22,1,0.36,1);}' +
+      '.by a:hover{color:#FC4C02;text-decoration-color:#FC4C02;}' +
+    '</style>' +
+    '<footer>' +
+      '<div class="in">' +
+        '<div class="brand">' +
+          '<a class="lockup" href="/" target="_top"><span class="slash" aria-hidden="true">/</span>Game9K</a>' +
+          '<span>' + tagline + '</span>' +
+        '</div>' +
+        '<nav class="links" aria-label="Game9K Footer">' +
+          '<a href="/studio" target="_top">Studio</a>' +
+          '<a href="/gallery" target="_top">50 Themes</a>' +
+          '<a href="/dashboard" target="_top">' + savedLabel + '</a>' +
+          '<span class="by">Built by <a href="https://khanhxl.vercel.app/" target="_blank" rel="noopener noreferrer">Lê Xuân Khánh</a></span>' +
+        '</nav>' +
+      '</div>' +
+    '</footer>';
+})();
+</script>`;
+
+function injectUnifiedFooterIntoDir(baseDir) {
+  if (!existsSync(baseDir)) return 0;
+  let count = 0;
+  for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const htmlPath = join(baseDir, entry.name, 'index.html');
+    if (!existsSync(htmlPath)) continue;
+    const src = readFileSync(htmlPath, 'utf8');
+    if (src.includes('id="g9k-global-foot"')) continue;
+    const updated = /<\/body>/i.test(src)
+      ? src.replace(/<\/body>/i, `${UNIFIED_FOOTER_SNIPPET}\n</body>`)
+      : `${src}\n${UNIFIED_FOOTER_SNIPPET}`;
+    writeFileSync(htmlPath, updated, 'utf8');
+    count += 1;
+  }
+  return count;
+}
+
+// Always copy themes & made so we can inject the unified /Game9K footer without mutating site/
+const ALWAYS_COPY_ENTRIES = ['themes', 'made'];
+const LINK_OR_COPY_ENTRIES = [
   'assets',
   'js',
   'style.css',
@@ -102,7 +182,7 @@ const ENTRIES = [
 
 mkdirSync(PUBLIC_DIR, { recursive: true });
 
-for (const name of ENTRIES) {
+for (const name of [...ALWAYS_COPY_ENTRIES, ...LINK_OR_COPY_ENTRIES]) {
   const src = join(SITE_DIR, name);
   const dest = join(PUBLIC_DIR, name);
   if (!existsSync(src)) continue;
@@ -116,7 +196,7 @@ for (const name of ENTRIES) {
     // destination does not exist yet
   }
 
-  if (COPY_MODE) {
+  if (COPY_MODE || ALWAYS_COPY_ENTRIES.includes(name)) {
     cpSync(src, dest, { recursive: true });
   } else {
     const relTarget = relative(PUBLIC_DIR, src);
@@ -124,8 +204,10 @@ for (const name of ENTRIES) {
   }
 }
 
+const injectedThemes = injectUnifiedFooterIntoDir(join(PUBLIC_DIR, 'themes'));
+const injectedMade = injectUnifiedFooterIntoDir(join(PUBLIC_DIR, 'made'));
+
 // Build public/landing.html from site/index.html
-// with Studio navigation, synchronized VI / EN bilingual toggle, and 50-theme live site applier.
 const indexPath = join(SITE_DIR, 'index.html');
 if (existsSync(indexPath)) {
   let html = readFileSync(indexPath, 'utf8');
@@ -136,7 +218,7 @@ if (existsSync(indexPath)) {
     'var savedVi=false;try{savedVi=(/(?:^|; )hm_lang=vi(?:;|$)/.test(document.cookie)||localStorage.getItem("hm_lang")==="vi");}catch(e){}if(savedVi||!h||!h.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
   );
 
-  // 2. Native CSS + synchronous zero-FOUC site theme bootstrapper in <head>
+  // 2. Native CSS + synchronous zero-FOUC site theme & Light/Dark/System bootstrapper in <head>
   const presetsJson = JSON.stringify(THEME_PRESETS).replace(/<\//g, '<\\/');
   const headEnhancements = `<style>
     html[lang="vi"] .hl { line-height: 1.08; letter-spacing: -0.022em; }
@@ -150,7 +232,7 @@ if (existsSync(indexPath)) {
       appearance: none;
       -webkit-appearance: none;
       height: 36px;
-      max-width: 176px;
+      max-width: 172px;
       padding: 0 26px 0 12px;
       border: 0;
       border-radius: var(--r-pill);
@@ -174,19 +256,23 @@ if (existsSync(indexPath)) {
       color: var(--on-ink);
       box-shadow: inset 0 0 0 1px var(--on-ink-line-2);
     }
-    .lang-seg { display: inline-flex; align-items: center; padding: 3px; gap: 2px; height: 36px; border-radius: var(--r-pill); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-    .lang-pill { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--text-small); font-weight: 500; color: var(--muted); transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
-    .lang-pill:hover { color: var(--ink); }
-    .lang-pill[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
-    .nav.is-dark .lang-seg { background: var(--ink-raise); box-shadow: inset 0 0 0 1px var(--on-ink-line); }
-    .nav.is-dark .lang-pill { color: var(--on-ink-muted); }
-    .nav.is-dark .lang-pill:hover { color: var(--on-ink); }
-    .nav.is-dark .lang-pill[aria-pressed="true"] { background: var(--ink-raise-2); color: var(--on-ink); box-shadow: none; }
+    .lang-seg, .mode-seg { display: inline-flex; align-items: center; padding: 3px; gap: 2px; height: 36px; border-radius: var(--r-pill); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+    .lang-pill, .mode-pill { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--text-small); font-weight: 500; color: var(--muted); transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+    .lang-pill:hover, .mode-pill:hover { color: var(--ink); }
+    .lang-pill[aria-pressed="true"], .mode-pill[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
+    .mode-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .nav.is-dark .lang-seg, .nav.is-dark .mode-seg { background: var(--ink-raise); box-shadow: inset 0 0 0 1px var(--on-ink-line); }
+    .nav.is-dark .lang-pill, .nav.is-dark .mode-pill { color: var(--on-ink-muted); }
+    .nav.is-dark .lang-pill:hover, .nav.is-dark .mode-pill:hover { color: var(--on-ink); }
+    .nav.is-dark .lang-pill[aria-pressed="true"], .nav.is-dark .mode-pill[aria-pressed="true"] { background: var(--ink-raise-2); color: var(--on-ink); box-shadow: none; }
     .hero__for a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; transition: text-decoration-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
     .hero__for a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+    @media (max-width: 900px) {
+      .mode-pill__label { display: none; }
+      .mode-pill { padding: 0 8px; }
+    }
     @media (max-width: 680px) {
-      .gh__label { display: none; }
-      .theme-pill-select { max-width: 132px; font-size: 0.75rem; }
+      .theme-pill-select { max-width: 126px; font-size: 0.75rem; }
     }
   </style>
   <script>
@@ -197,28 +283,74 @@ if (existsSync(indexPath)) {
     window.__G9K_THEMES__ = PRESETS;
     window.__G9K_THEME_MAP__ = MAP;
 
-    function buildCss(p) {
-      var isDark = p.band === 'dark';
-      var paper2 = p.paper2 || 'color-mix(in oklab, var(--paper) 93%, var(--ink) 7%)';
-      var paper3 = p.paper3 || 'color-mix(in oklab, var(--paper) 86%, var(--ink) 14%)';
-      var surface = isDark
+    var DEFAULT_DARK_DECLS =
+      'color-scheme:dark;' +
+      '--paper:#111110;' +
+      '--paper-2:#191917;' +
+      '--paper-3:#232320;' +
+      '--surface:#181816;' +
+      '--ink:#F4F4F0;' +
+      '--ink-2:#C7C7C0;' +
+      '--muted:#9A9A92;' +
+      '--line:#2B2B28;' +
+      '--line-2:#3D3D38;' +
+      '--accent:#FF5D1A;' +
+      '--accent-soft:color-mix(in oklab, var(--accent) 16%, transparent);' +
+      '--accent-10:color-mix(in oklab, var(--accent) 12%, transparent);' +
+      '--accent-14:color-mix(in oklab, var(--accent) 16%, transparent);' +
+      '--accent-55:color-mix(in oklab, var(--accent) 55%, transparent);' +
+      '--paper-glass:color-mix(in oklab, var(--paper) 84%, transparent);' +
+      '--paper-88:color-mix(in oklab, var(--paper) 88%, transparent);' +
+      '--paper-90:color-mix(in oklab, var(--paper) 90%, transparent);' +
+      '--white:#1C1C19;';
+
+    function parseL(c, fb) {
+      if (!c) return fb;
+      var m = /oklch\\(\\s*([\\d.]+)%/i.exec(c);
+      return m ? parseFloat(m[1]) : fb;
+    }
+
+    function buildPresetDecls(p, wantDark) {
+      var lPaper = parseL(p.paper, p.band === 'dark' ? 15 : 95);
+      var lInk = parseL(p.ink, p.band === 'dark' ? 95 : 18);
+      var nativeDark = lPaper < lInk;
+      var paper, paper2, paper3, ink, ink2, muted, line;
+      if (wantDark === nativeDark) {
+        paper = p.paper;
+        ink = p.ink;
+        paper2 = p.paper2 || 'color-mix(in oklab, var(--paper) 93%, var(--ink) 7%)';
+        paper3 = p.paper3 || 'color-mix(in oklab, var(--paper) 86%, var(--ink) 14%)';
+        ink2 = p.ink2 || 'color-mix(in oklab, var(--ink) 78%, var(--paper) 22%)';
+        muted = p.muted || 'color-mix(in oklab, var(--ink) 58%, var(--paper) 42%)';
+        line = p.rule || 'color-mix(in oklab, var(--ink) 14%, var(--paper) 86%)';
+      } else {
+        if (wantDark) {
+          paper = lInk > 26 ? 'color-mix(in oklab, ' + p.ink + ' 58%, #0d0d0e 42%)' : p.ink;
+          ink = p.paper;
+        } else {
+          paper = p.ink;
+          ink = lPaper > 28 ? 'color-mix(in oklab, ' + p.paper + ' 68%, #0d0d0e 32%)' : p.paper;
+        }
+        paper2 = 'color-mix(in oklab, var(--paper) 93%, var(--ink) 7%)';
+        paper3 = 'color-mix(in oklab, var(--paper) 86%, var(--ink) 14%)';
+        ink2 = 'color-mix(in oklab, var(--ink) 78%, var(--paper) 22%)';
+        muted = 'color-mix(in oklab, var(--ink) 58%, var(--paper) 42%)';
+        line = 'color-mix(in oklab, var(--ink) 14%, var(--paper) 86%)';
+      }
+      var surface = wantDark
         ? 'color-mix(in oklab, var(--paper) 92%, var(--ink) 8%)'
         : 'color-mix(in oklab, var(--paper) 72%, #ffffff 28%)';
-      var ink2 = p.ink2 || 'color-mix(in oklab, var(--ink) 78%, var(--paper) 22%)';
-      var muted = p.muted || 'color-mix(in oklab, var(--ink) 58%, var(--paper) 42%)';
-      var line = p.rule || 'color-mix(in oklab, var(--ink) 14%, var(--paper) 86%)';
-      var whiteVal = isDark ? 'color-mix(in oklab, var(--paper) 88%, var(--ink) 12%)' : '#FFFFFF';
+      var whiteVal = wantDark ? 'color-mix(in oklab, var(--paper) 88%, var(--ink) 12%)' : '#FFFFFF';
       var fonts = '';
       if (p.fontDisplay) fonts += '--font-display:' + p.fontDisplay + ';--font-brand:' + p.fontDisplay + ';';
       if (p.fontBody) fonts += '--font-body:' + p.fontBody + ';';
       if (p.fontMono) fonts += '--font-mono:' + p.fontMono + ';';
-      return ':root[data-site-theme="' + p.slug + '"]{' +
-        'color-scheme:' + (isDark ? 'dark' : 'light') + ';' +
-        '--paper:' + p.paper + ';' +
+      return 'color-scheme:' + (wantDark ? 'dark' : 'light') + ';' +
+        '--paper:' + paper + ';' +
         '--paper-2:' + paper2 + ';' +
         '--paper-3:' + paper3 + ';' +
         '--surface:' + surface + ';' +
-        '--ink:' + p.ink + ';' +
+        '--ink:' + ink + ';' +
         '--ink-2:' + ink2 + ';' +
         '--muted:' + muted + ';' +
         '--line:' + line + ';' +
@@ -232,51 +364,78 @@ if (existsSync(indexPath)) {
         '--paper-88:color-mix(in oklab, var(--paper) 88%, transparent);' +
         '--paper-90:color-mix(in oklab, var(--paper) 90%, transparent);' +
         '--white:' + whiteVal + ';' +
-        fonts +
-      '}';
+        fonts;
     }
 
-    function applySiteTheme(slug, persist) {
-      var clean = slug && MAP[slug] ? slug : '';
-      if (persist) {
-        document.cookie = 'g9k_theme=' + clean + '; path=/; max-age=31536000; SameSite=Lax';
-        try { localStorage.setItem('g9k_theme', clean); } catch (e) {}
+    function buildAppearanceCss(slug, mode) {
+      var p = slug && MAP[slug] ? MAP[slug] : null;
+      if (!p) {
+        if (mode === 'light') return ':root{color-scheme:light;}';
+        if (mode === 'dark') return ':root{' + DEFAULT_DARK_DECLS + '}';
+        return ':root{color-scheme:light;}@media (prefers-color-scheme: dark){:root{' + DEFAULT_DARK_DECLS + '}}';
       }
+      var sel = ':root[data-site-theme="' + p.slug + '"]';
+      if (mode === 'light') return sel + '{' + buildPresetDecls(p, false) + '}';
+      if (mode === 'dark') return sel + '{' + buildPresetDecls(p, true) + '}';
+      return sel + '{' + buildPresetDecls(p, false) + '}@media (prefers-color-scheme: dark){' + sel + '{' + buildPresetDecls(p, true) + '}}';
+    }
+
+    var curSlug = '';
+    var curMode = 'system';
+    try {
+      var mT = /(?:^|; )g9k_theme=([a-z0-9-]*)(?:;|$)/.exec(document.cookie);
+      var sT = mT ? mT[1] : (localStorage.getItem('g9k_theme') || '');
+      curSlug = sT && MAP[sT] ? sT : '';
+      var mM = /(?:^|; )g9k_mode=(light|dark|system)(?:;|$)/.exec(document.cookie);
+      var sM = mM ? mM[1] : (localStorage.getItem('g9k_mode') || 'system');
+      curMode = (sM === 'light' || sM === 'dark' || sM === 'system') ? sM : 'system';
+    } catch (e) {}
+
+    function syncAppearance() {
       var styleEl = document.getElementById('g9k-site-theme-css');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'g9k-site-theme-css';
+        document.head.appendChild(styleEl);
+      }
       document.querySelectorAll('link[data-g9k-theme-font]').forEach(function (l) { l.remove(); });
-      if (!clean) {
+      document.documentElement.setAttribute('data-color-mode', curMode);
+      if (!curSlug) {
         document.documentElement.removeAttribute('data-site-theme');
-        document.documentElement.removeAttribute('data-site-band');
-        if (styleEl) styleEl.textContent = '';
       } else {
-        var p = MAP[clean];
-        document.documentElement.setAttribute('data-site-theme', clean);
-        document.documentElement.setAttribute('data-site-band', p.band);
-        if (!styleEl) {
-          styleEl = document.createElement('style');
-          styleEl.id = 'g9k-site-theme-css';
-          document.head.appendChild(styleEl);
-        }
-        styleEl.textContent = buildCss(p);
+        var p = MAP[curSlug];
+        document.documentElement.setAttribute('data-site-theme', curSlug);
         (p.fontUrls || []).forEach(function (u) {
           var link = document.createElement('link');
           link.rel = 'stylesheet';
           link.href = u;
-          link.setAttribute('data-g9k-theme-font', clean);
+          link.setAttribute('data-g9k-theme-font', curSlug);
           document.head.appendChild(link);
         });
       }
-      window.dispatchEvent(new CustomEvent('g9k-theme-change', { detail: { slug: clean } }));
+      styleEl.textContent = buildAppearanceCss(curSlug, curMode);
+      window.dispatchEvent(new CustomEvent('g9k-theme-change', { detail: { slug: curSlug, mode: curMode } }));
     }
 
-    window.__applyG9KTheme__ = applySiteTheme;
+    window.__applyG9KTheme__ = function (slug, persist) {
+      curSlug = slug && MAP[slug] ? slug : '';
+      if (persist) {
+        document.cookie = 'g9k_theme=' + curSlug + '; path=/; max-age=31536000; SameSite=Lax';
+        try { localStorage.setItem('g9k_theme', curSlug); } catch (e) {}
+      }
+      syncAppearance();
+    };
 
-    var initSlug = '';
-    try {
-      var m = /(?:^|; )g9k_theme=([a-z0-9-]*)(?:;|$)/.exec(document.cookie);
-      initSlug = m ? m[1] : (localStorage.getItem('g9k_theme') || '');
-    } catch (e) {}
-    if (initSlug && MAP[initSlug]) applySiteTheme(initSlug, false);
+    window.__applyG9KMode__ = function (mode, persist) {
+      curMode = (mode === 'light' || mode === 'dark' || mode === 'system') ? mode : 'system';
+      if (persist) {
+        document.cookie = 'g9k_mode=' + curMode + '; path=/; max-age=31536000; SameSite=Lax';
+        try { localStorage.setItem('g9k_mode', curMode); } catch (e) {}
+      }
+      syncAppearance();
+    };
+
+    syncAppearance();
   })();
   </script>
 </head>`;
@@ -298,20 +457,33 @@ if (existsSync(indexPath)) {
     })
     .join('');
 
-  // 3. Add Site Theme selector + VI / EN toggle + Studio pill next to GitHub button in .nav__in
+  // 3. Replace header action with Theme selector + Light/Dark/System toggle + VI/EN toggle + Studio pill (no GitHub link)
   html = html.replace(
-    /<a class="gh" href="https:\/\/github\.com\/khanhlx6\/hallmark-designai"([\s\S]*?)<\/a>/,
-    (ghMatch) => `<div class="nav__right">
+    /<a class="gh studio-pill" href="\/studio" data-nav-studio>Studio<\/a>/,
+    `<div class="nav__right">
         <select class="theme-pill-select" data-site-theme-select aria-label="Site theme">
           <option value="" data-i18n-default-theme>Theme: Default</option>
           ${optgroupsHtml}
         </select>
+        <div class="mode-seg" role="group" aria-label="Appearance mode" data-mode-group>
+          <button class="mode-pill" type="button" data-mode-btn="light" aria-pressed="false" title="Light">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.58 3.58l1.06 1.06M11.36 11.36l1.06 1.06M12.42 3.58l-1.06 1.06M4.64 11.36l-1.06 1.06"/></svg>
+            <span class="mode-pill__label" data-i18n-mode="light">Light</span>
+          </button>
+          <button class="mode-pill" type="button" data-mode-btn="dark" aria-pressed="false" title="Dark">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z"/></svg>
+            <span class="mode-pill__label" data-i18n-mode="dark">Dark</span>
+          </button>
+          <button class="mode-pill" type="button" data-mode-btn="system" aria-pressed="true" title="System">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="8.25" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/></svg>
+            <span class="mode-pill__label" data-i18n-mode="system">System</span>
+          </button>
+        </div>
         <div class="lang-seg" role="group" aria-label="Language / Ngôn ngữ">
           <button class="lang-pill" type="button" data-lang-btn="vi" aria-pressed="false" title="Tiếng Việt">VI</button>
           <button class="lang-pill" type="button" data-lang-btn="en" aria-pressed="true" title="English">EN</button>
         </div>
         <a class="gh studio-pill" href="/studio" data-i18n-studio>Studio</a>
-        ${ghMatch}
       </div>`
   );
 
@@ -328,23 +500,14 @@ if (existsSync(indexPath)) {
     `<button class="btn" type="button" data-th-dlg-apply data-slug="cobalt">Apply to site</button>\n              <a class="btn btn--line" href="/studio?tab=generate&amp;theme=cobalt" data-th-dlg-studio>Use in Studio</a>\n              $1`
   );
 
-  // 6. Add Footer Studio links alongside GitHub & Licence
-  html = html.replace(
-    '<a href="https://github.com/khanhlx6">GitHub</a>',
-    '<a href="/studio" data-i18n-foot-studio>Web Studio</a>\n        <a href="/dashboard" data-i18n-foot-saved>Saved Pages</a>\n        <a href="https://github.com/khanhlx6/hallmark-designai">GitHub</a>'
-  );
-  html = html.replace(
-    '<a href="https://github.com/khanhlx6/hallmark-designai">GitHub</a>',
-    '<a href="/studio" data-i18n-foot-studio>Web Studio</a>\n        <a href="/dashboard" data-i18n-foot-saved>Saved Pages</a>\n        <a href="https://github.com/khanhlx6/hallmark-designai">GitHub</a>'
-  );
-
-  // 7. Inject Studio modal sync + instantaneous VI / EN homepage translator + live Theme switcher
+  // 6. Inject Studio modal sync + instantaneous VI / EN homepage translator + live Theme & ColorMode switcher
   const syncAndI18nScript = `<script>
   (function () {
     var openBtn = document.querySelector('[data-th-dlg-open]');
     var studioBtn = document.querySelector('[data-th-dlg-studio]');
     var applyBtn = document.querySelector('[data-th-dlg-apply]');
     var themeSelect = document.querySelector('[data-site-theme-select]');
+    var modeBtns = document.querySelectorAll('[data-mode-btn]');
     var currentLang = 'en';
 
     function currentModalSlug() {
@@ -354,9 +517,13 @@ if (existsSync(indexPath)) {
 
     function refreshApplyUi() {
       var active = document.documentElement.getAttribute('data-site-theme') || '';
+      var activeMode = document.documentElement.getAttribute('data-color-mode') || 'system';
       if (themeSelect && themeSelect.value !== active) {
         themeSelect.value = active;
       }
+      modeBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-mode-btn') === activeMode ? 'true' : 'false');
+      });
       if (applyBtn) {
         var slug = currentModalSlug();
         applyBtn.setAttribute('data-slug', slug || '');
@@ -389,6 +556,13 @@ if (existsSync(indexPath)) {
       });
     }
 
+    modeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var m = btn.getAttribute('data-mode-btn');
+        if (window.__applyG9KMode__) window.__applyG9KMode__(m, true);
+      });
+    });
+
     if (applyBtn) {
       applyBtn.addEventListener('click', function () {
         var slug = currentModalSlug();
@@ -399,6 +573,12 @@ if (existsSync(indexPath)) {
     }
 
     window.addEventListener('g9k-theme-change', refreshApplyUi);
+
+    var MODE_LABELS = {
+      light: ['Light', 'Sáng'],
+      dark: ['Dark', 'Tối'],
+      system: ['System', 'Hệ thống']
+    };
 
     var TEXT_MAP = [
       ['.skip', 'Skip to the page', 'Chuyển tới nội dung chính'],
@@ -429,9 +609,10 @@ if (existsSync(indexPath)) {
       ['#faq-title', 'Questions', 'Câu hỏi thường gặp'],
       ['#ex-title', 'Made with Game9K', 'Dựng bằng Game9K'],
       ['#examples .head__sub', 'Builds and theme pages, each from a one-line prompt. Drag the wheel to look\\u00a0around.', 'Các trang thực tế khởi tạo từ một câu mô tả ngắn. Kéo vòng xoay để khám\\u00a0phá.'],
-      ['.foot__line', 'Free and open source, MIT.', 'Mã nguồn mở miễn phí, giấy phép MIT.'],
-      ['[data-i18n-foot-studio]', 'Web Studio', 'Web Studio'],
-      ['[data-i18n-foot-saved]', 'Saved Pages', 'Trang đã lưu']
+      ['.foot__line', 'Fifty themes. Zero templates.', 'Năm mươi chất liệu. Không khuôn mẫu rập khuôn.'],
+      ['[data-i18n-foot-studio]', 'Studio', 'Studio'],
+      ['[data-i18n-foot-themes]', '50 Themes', '50 Themes'],
+      ['[data-i18n-foot-saved]', 'Saved', 'Đã lưu']
     ];
 
     var FAQ_VI = [
@@ -508,6 +689,21 @@ if (existsSync(indexPath)) {
 
       document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-btn') === currentLang ? 'true' : 'false');
+      });
+
+      var modeGroup = document.querySelector('[data-mode-group]');
+      if (modeGroup) {
+        modeGroup.setAttribute('aria-label', currentLang === 'vi' ? 'Chế độ sáng tối' : 'Appearance mode');
+      }
+      modeBtns.forEach(function (btn) {
+        var k = btn.getAttribute('data-mode-btn');
+        if (k && MODE_LABELS[k]) {
+          var lbl = currentLang === 'vi' ? MODE_LABELS[k][1] : MODE_LABELS[k][0];
+          btn.setAttribute('title', lbl);
+          btn.setAttribute('aria-label', lbl);
+          var sp = btn.querySelector('[data-i18n-mode]');
+          if (sp) sp.textContent = lbl;
+        }
       });
 
       var defOpt = document.querySelector('[data-i18n-default-theme]');
@@ -613,4 +809,6 @@ if (existsSync(indexPath)) {
   writeFileSync(join(PUBLIC_DIR, 'landing.html'), html, 'utf8');
 }
 
-console.log(`[sync-public] Prepared public/ from site/ (${COPY_MODE ? 'copy' : 'symlink'} mode, ${THEME_PRESETS.length} theme presets)`);
+console.log(
+  `[sync-public] Prepared public/ from site/ (${THEME_PRESETS.length} theme presets, injected unified footer into ${injectedThemes} themes + ${injectedMade} made pages)`
+);

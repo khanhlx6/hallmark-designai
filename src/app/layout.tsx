@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getServerDictionary } from '@/lib/i18n/server';
-import { getServerSiteTheme } from '@/lib/theme/server';
-import { buildSiteThemeOverrideCss } from '@/lib/theme/site-theme';
+import { getServerColorMode, getServerSiteTheme } from '@/lib/theme/server';
+import { buildSiteAppearanceCss } from '@/lib/theme/site-theme';
 import { I18nProvider } from '@/components/I18nProvider';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteThemeProvider } from '@/components/SiteThemeProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hallmark-designai.vercel.app'),
+  metadataBase: new URL('https://game9k-theme.vercel.app'),
   title: 'Game9K: Design taste for coding agents & web builders',
   description:
     'Fifty themes, an anti-slop linter, and an interactive page studio built on real design tokens.',
@@ -33,16 +33,17 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [{ lang, t }, activeTheme] = await Promise.all([
+  const [{ lang, t }, activeTheme, colorMode] = await Promise.all([
     getServerDictionary(),
     getServerSiteTheme(),
+    getServerColorMode(),
   ]);
 
   return (
     <html
       lang={lang}
       data-site-theme={activeTheme?.slug}
-      data-site-band={activeTheme?.band}
+      data-color-mode={colorMode}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,18 +62,19 @@ export default async function RootLayout({
             data-g9k-theme-font={activeTheme.slug}
           />
         ))}
-        {activeTheme && (
-          <style
-            id="g9k-site-theme-css"
-            dangerouslySetInnerHTML={{
-              __html: buildSiteThemeOverrideCss(activeTheme),
-            }}
-          />
-        )}
+        <style
+          id="g9k-site-theme-css"
+          dangerouslySetInnerHTML={{
+            __html: buildSiteAppearanceCss(activeTheme, colorMode),
+          }}
+        />
       </head>
       <body>
         <I18nProvider initialLang={lang}>
-          <SiteThemeProvider initialSlug={activeTheme?.slug ?? ''}>
+          <SiteThemeProvider
+            initialSlug={activeTheme?.slug ?? ''}
+            initialMode={colorMode}
+          >
             <SiteHeader />
             {children}
             <footer className="foot">
@@ -88,13 +90,16 @@ export default async function RootLayout({
                   <Link href="/studio">{t.footer.studio}</Link>
                   <Link href="/gallery">{t.footer.themes}</Link>
                   <Link href="/dashboard">{t.footer.saved}</Link>
-                  <a
-                    href="https://github.com/khanhlx6/hallmark-designai"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t.footer.github}
-                  </a>
+                  <span className="foot__by">
+                    Built by{' '}
+                    <a
+                      href="https://khanhxl.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Lê Xuân Khánh
+                    </a>
+                  </span>
                 </nav>
               </div>
             </footer>
