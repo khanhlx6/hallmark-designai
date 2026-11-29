@@ -301,9 +301,14 @@ code, pre, .mono {
   transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
 
-.nav__link:hover {
+.nav__link:hover,
+.nav__link[aria-current="page"] {
   color: var(--ink);
   background: var(--paper-2);
+}
+
+.nav__link[aria-current="page"] {
+  font-weight: 500;
 }
 
 .nav__right {
@@ -456,9 +461,9 @@ code, pre, .mono {
 
 .pill[aria-selected="true"],
 .pill.is-active {
-  background: var(--pill-active);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--pill-active-ring), var(--shadow-1);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-1);
 }
 
 .lang-seg {

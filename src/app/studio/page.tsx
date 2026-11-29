@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { AI_PROVIDERS, configuredProviders, getConfiguredModels } from '@/lib/ai/providers';
 import { getAllThemes } from '@/lib/hallmark/catalog';
 import { StudioClient } from '@/components/StudioClient';
@@ -20,15 +21,17 @@ export default async function StudioPage({
 
   return (
     <main>
-      <StudioClient
-        themes={themes}
-        initialModels={initialModels}
-        initialProviderLabels={initialProviderLabels}
-        initialTab={params.tab}
-        initialTheme={params.theme}
-        initialFont={params.font}
-        initialPrompt={params.prompt}
-      />
+      <Suspense fallback={null}>
+        <StudioClient
+          themes={themes}
+          initialModels={initialModels}
+          initialProviderLabels={initialProviderLabels}
+          initialTab={params.tab}
+          initialTheme={params.theme}
+          initialFont={params.font}
+          initialPrompt={params.prompt}
+        />
+      </Suspense>
     </main>
   );
 }
