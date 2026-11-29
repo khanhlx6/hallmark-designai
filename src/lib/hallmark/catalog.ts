@@ -21,7 +21,7 @@ export interface ThemeDetail extends ThemeIndexItem {
   rawMarkdown: string;
 }
 
-const SKILL_ROOT = join(process.cwd(), 'skills', 'Game9K');
+const SKILL_ROOT = join(process.cwd(), 'skills', 'hallmark');
 const INDEX_PATH = join(SKILL_ROOT, 'references', 'themes', 'index.json');
 
 let cachedThemes: ThemeIndexItem[] | null = null;

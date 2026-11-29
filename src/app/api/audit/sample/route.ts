@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const kind = searchParams.get('kind') || 'slopped';
 
-  const fixturesDir = join(process.cwd(), 'skills', 'Game9K', 'scripts', 'fixtures');
+  const fixturesDir = join(process.cwd(), 'skills', 'hallmark', 'scripts', 'fixtures');
 
   if (kind === 'clean') {
     const exDir = join(fixturesDir, 'exemplars');

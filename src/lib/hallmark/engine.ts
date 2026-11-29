@@ -85,7 +85,7 @@ export interface AuditResult {
   htmlSnapshot: string;
 }
 
-const SKILL_ROOT = join(process.cwd(), 'skills', 'Game9K');
+const SKILL_ROOT = join(process.cwd(), 'skills', 'hallmark');
 const THEME_SCRIPT = join(SKILL_ROOT, 'scripts', 'theme.mjs');
 const SLOPLINT_SCRIPT = join(SKILL_ROOT, 'scripts', 'sloplint.mjs');
 
