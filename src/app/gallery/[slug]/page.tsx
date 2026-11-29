@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ApplyThemeButton } from '@/components/ApplyThemeButton';
 import { getThemeBySlug } from '@/lib/hallmark/catalog';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -92,6 +93,7 @@ export default async function ThemeDetailPage({
             </div>
 
             <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
+              <ApplyThemeButton slug={theme.slug} />
               <a href={`/themes/${theme.slug}/`} target="_blank" rel="noreferrer" className="btn btn--line">
                 {g.openPage}
               </a>

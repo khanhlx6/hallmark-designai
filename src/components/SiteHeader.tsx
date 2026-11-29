@@ -3,6 +3,7 @@ import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { LanguageToggle } from './LanguageToggle';
 import { SignOutButton } from './SignOutButton';
+import { SiteThemeSelect } from './SiteThemeSelect';
 
 export async function SiteHeader() {
   const [{ t }, supabase] = await Promise.all([
@@ -49,6 +50,7 @@ export async function SiteHeader() {
         </div>
 
         <div className="nav__right">
+          <SiteThemeSelect />
           <LanguageToggle />
           {userEmail ? (
             <>
