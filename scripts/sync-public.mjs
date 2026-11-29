@@ -655,11 +655,11 @@ if (existsSync(indexPath)) {
       </div>`
   );
 
-  // 4. Add quiet .hero__for browser studio line right below .install
+  // 4. Add quiet .hero__for browser studio line right below .install + zero-FOUC VI hero swap
   const installBlockRe = /(<div class="install" data-copy-root>[\s\S]*?<\/div>)/;
   html = html.replace(
     installBlockRe,
-    `$1\n        <p class="hero__for" data-i18n-hero-for>Or try it in the browser: <a href="/studio">deal a theme</a>, <a href="/studio?tab=audit">lint a URL</a>, or <a href="/studio?tab=generate">build &amp; save a page</a>.</p>`
+    `$1\n        <p class="hero__for" data-i18n-hero-for>Or try it in the browser: <a href="/studio">deal a theme</a>, <a href="/studio?tab=audit">lint a URL</a>, or <a href="/studio?tab=generate">build &amp; save a page</a>.</p>\n        <script>(function(){try{var v=(/(?:^|;\\s*)hm_lang=([^;]*)/.exec(document.cookie)||[])[1]||localStorage.getItem('hm_lang');if(v==='vi'){var t=document.getElementById('hero-title'),vs=document.querySelector('.hero__verse'),sb=document.querySelector('.hero__sub');if(t)t.textContent='Ban đầu Đức Chúa Trời dựng nên trời\\u00a0đất.';if(vs)vs.textContent='Đức Chúa Trời dựng nên loài người như hình Ngài; Ngài dựng nên người nam cùng người\\u00a0nữ.';if(sb)sb.textContent='Bây giờ chúng ta tạo ra AI. Hãy tạo ra AI có gu thẩm mỹ như chúng ta. Cài đặt chỉ với một dòng\\u00a0lệnh.';}}catch(e){}})();</script>`
   );
 
   // 5. Add "Apply to site" + "Use in Studio" buttons inside the 50-theme dialog controls
@@ -761,6 +761,8 @@ if (existsSync(indexPath)) {
 
     var TEXT_MAP = [
       ['.skip', 'Skip to the page', 'Chuyển tới nội dung chính'],
+      ['#hero-title', 'In the beginning, God created the heavens and the\\u00a0earth.', 'Ban đầu Đức Chúa Trời dựng nên trời\\u00a0đất.'],
+      ['.hero__verse', 'God created man in his own image; male and female he created\\u00a0them.', 'Đức Chúa Trời dựng nên loài người như hình Ngài; Ngài dựng nên người nam cùng người\\u00a0nữ.'],
       ['.hero__sub', 'Now we create AI. Let us create AI with aesthetic taste like ours. One line to\\u00a0install.', 'Bây giờ chúng ta tạo ra AI. Hãy tạo ra AI có gu thẩm mỹ như chúng ta. Cài đặt chỉ với một dòng\\u00a0lệnh.'],
       ['[data-fan-deal] span', 'Deal again', 'Rút bộ khác'],
       ['#cmp-title', 'One prompt, two pages', 'Cùng một câu lệnh, hai thế giới'],
