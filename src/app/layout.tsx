@@ -95,10 +95,10 @@ export default async function RootLayout({
             <footer className="foot">
               <div className="wrap foot__in">
                 <div className="foot__brand">
-                  <Link className="lockup lockup--on-ink" href="/">
+                  <a className="lockup lockup--on-ink" href="/">
                     <span className="lockup__slash" aria-hidden="true">/</span>
                     Game9K
-                  </Link>
+                  </a>
                   <span>{t.footer.tagline}</span>
                 </div>
                 <nav className="foot__links" aria-label="Footer">

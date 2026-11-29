@@ -30,10 +30,10 @@ export async function SiteHeader() {
     <header className="nav">
       <div className="wrap nav__in">
         <div className="nav__left">
-          <Link href="/" className="lockup" aria-label={t.nav.homeLabel}>
+          <a href="/" className="lockup" aria-label={t.nav.homeLabel}>
             <span className="lockup__slash" aria-hidden="true">/</span>
             Game9K
-          </Link>
+          </a>
 
           <nav className="nav__links" aria-label="Primary">
             <Link href="/studio" className="nav__link">

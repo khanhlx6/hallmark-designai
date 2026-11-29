@@ -11,6 +11,8 @@
   --muted:       #63635E;
   --line:        #E4E4E0;
   --line-2:      #D4D4CF;
+  --pill-active: #FDFDFB;
+  --pill-active-ring: #D4D4CF;
   --accent:      #FC4C02;
   --accent-soft: #FC4C0212;
   --mask-solid:  #000000;
@@ -454,9 +456,9 @@ code, pre, .mono {
 
 .pill[aria-selected="true"],
 .pill.is-active {
-  background: var(--paper);
+  background: var(--pill-active);
   color: var(--ink);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--pill-active-ring), var(--shadow-1);
 }
 
 .lang-seg {
@@ -490,9 +492,9 @@ code, pre, .mono {
 }
 
 .lang-pill[aria-pressed="true"] {
-  background: var(--paper);
+  background: var(--pill-active);
   color: var(--ink);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--pill-active-ring), var(--shadow-1);
 }
 
 .mode-seg {
@@ -527,9 +529,9 @@ code, pre, .mono {
 }
 
 .mode-pill[aria-pressed="true"] {
-  background: var(--paper);
+  background: var(--pill-active);
   color: var(--ink);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--pill-active-ring), var(--shadow-1);
 }
 
 .mode-pill__icon {
