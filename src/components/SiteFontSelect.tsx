@@ -1,0 +1,44 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useI18n } from './I18nProvider';
+import { useSiteTheme } from './SiteThemeProvider';
+
+export function SiteFontSelect() {
+  const { t } = useI18n();
+  const { siteFontSlug, fontzzFonts, setSiteFont } = useSiteTheme();
+
+  const groups = useMemo(() => {
+    const defs = [
+      { key: 'sans' as const, label: 'Sans · Fontzz MCP' },
+      { key: 'serif' as const, label: 'Serif · Fontzz MCP' },
+      { key: 'display' as const, label: 'Display · Fontzz MCP' },
+      { key: 'mono' as const, label: 'Mono · Fontzz MCP' },
+    ];
+    return defs.map((d) => ({
+      ...d,
+      items: fontzzFonts.filter((f) => f.group === d.key),
+    }));
+  }, [fontzzFonts]);
+
+  return (
+    <select
+      className="theme-pill-select"
+      value={siteFontSlug}
+      onChange={(e) => setSiteFont(e.target.value)}
+      aria-label={t.nav.siteFontAria}
+      title={t.nav.siteFontAria}
+    >
+      <option value="">{t.nav.siteFontDefault}</option>
+      {groups.map((g) => (
+        <optgroup key={g.key} label={g.label}>
+          {g.items.map((f) => (
+            <option key={f.slug} value={f.slug}>
+              {f.name} ({f.style})
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  );
+}

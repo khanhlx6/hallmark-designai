@@ -12,6 +12,7 @@ export async function POST(request: Request) {
       prompt?: string;
       brandName?: string;
       themeSlug?: string;
+      fontSlug?: string;
       job?: string;
       modelKey?: string;
       apiKey?: string;
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
       prompt: body.prompt,
       brandName: body.brandName,
       themeSlug: body.themeSlug,
+      fontSlug: body.fontSlug,
       job: body.job,
       modelKey: body.modelKey,
       apiKey: body.apiKey,

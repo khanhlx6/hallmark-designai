@@ -1,3 +1,7 @@
+import {
+  fetchFontzzCatalogViaMcp,
+  FONTZZ_MCP_URL,
+} from '@/lib/fontzz/mcp-client';
 import { getAllThemes, getThemeBySlug } from '@/lib/hallmark/catalog';
 import {
   auditTarget,
@@ -211,6 +215,31 @@ export const MCP_TOOLS = [
     annotations: {
       readOnlyHint: true,
       openWorldHint: false,
+    },
+  },
+  {
+    name: 'list_fontzz_fonts',
+    title: 'List Game9K-Fontzz variable fonts (via Fontzz MCP)',
+    description:
+      'Query the online Game9K-Fontzz MCP server (https://game9k-fontzz.vercel.app/mcp) for variable WOFF2 font families (sans, serif, display, mono) and ready-to-paste @font-face CSS.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        group: {
+          type: 'string',
+          enum: ['sans', 'serif', 'display', 'mono'],
+          description: 'Optional typeface category filter.',
+        },
+        query: {
+          type: 'string',
+          description: 'Optional search keyword across name, style, or description.',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: true,
     },
   },
 ];
@@ -576,6 +605,34 @@ async function handleAuditSlop(args: Record<string, unknown>) {
   });
 }
 
+async function handleListFontzzFonts(args: Record<string, unknown>) {
+  const group = typeof args.group === 'string' ? args.group : '';
+  const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : '';
+  const catalog = await fetchFontzzCatalogViaMcp(FONTZZ_MCP_URL);
+  const filtered = catalog.fonts.filter((f) => {
+    if (group && f.group !== group) return false;
+    if (query) {
+      const hay = `${f.name} ${f.slug} ${f.style} ${f.description}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  const summary = [
+    `Game9K-Fontzz MCP (${catalog.endpoint}) — ${filtered.length} variable WOFF2 families:`,
+    ...filtered.map(
+      (f) => `- ${f.name} (${f.slug}) [${f.group} · ${f.style}]: ${f.fontUrl}`
+    ),
+  ].join('\n');
+
+  return toolTextResult(summary, {
+    endpoint: catalog.endpoint,
+    live: catalog.live,
+    count: filtered.length,
+    fonts: filtered,
+  });
+}
+
 function handleResourceRead(uri: string, originHint?: string) {
   const mcpUrl = `${getBaseOrigin(originHint)}/mcp`;
 
@@ -755,6 +812,7 @@ async function processRpcMessage(
         }
         if (name === 'deal_themes') return ok(handleDealThemes(toolArgs));
         if (name === 'audit_slop') return ok(await handleAuditSlop(toolArgs));
+        if (name === 'list_fontzz_fonts') return ok(await handleListFontzzFonts(toolArgs));
         return err(-32602, `Unknown tool: ${name}`);
       } catch (e) {
         return ok(

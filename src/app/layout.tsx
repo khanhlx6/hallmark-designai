@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { buildSiteFontOverrideCss } from '@/lib/fontzz/mcp-client';
 import { getServerDictionary } from '@/lib/i18n/server';
-import { getServerColorMode, getServerSiteTheme } from '@/lib/theme/server';
+import {
+  getServerColorMode,
+  getServerSiteFont,
+  getServerSiteTheme,
+} from '@/lib/theme/server';
 import { buildSiteAppearanceCss } from '@/lib/theme/site-theme';
 import { I18nProvider } from '@/components/I18nProvider';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -33,16 +38,18 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [{ lang, t }, activeTheme, colorMode] = await Promise.all([
+  const [{ lang, t }, activeTheme, colorMode, activeFont] = await Promise.all([
     getServerDictionary(),
     getServerSiteTheme(),
     getServerColorMode(),
+    getServerSiteFont(),
   ]);
 
   return (
     <html
       lang={lang}
       data-site-theme={activeTheme?.slug}
+      data-site-font={activeFont?.slug}
       data-color-mode={colorMode}
     >
       <head>
@@ -50,6 +57,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://game9k-fontzz.vercel.app" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
@@ -68,12 +76,19 @@ export default async function RootLayout({
             __html: buildSiteAppearanceCss(activeTheme, colorMode),
           }}
         />
+        <style
+          id="g9k-site-font-css"
+          dangerouslySetInnerHTML={{
+            __html: buildSiteFontOverrideCss(activeFont),
+          }}
+        />
       </head>
       <body>
         <I18nProvider initialLang={lang}>
           <SiteThemeProvider
             initialSlug={activeTheme?.slug ?? ''}
             initialMode={colorMode}
+            initialFontSlug={activeFont?.slug ?? ''}
           >
             <SiteHeader />
             {children}
@@ -89,6 +104,7 @@ export default async function RootLayout({
                 <nav className="foot__links" aria-label="Footer">
                   <Link href="/studio">{t.footer.studio}</Link>
                   <Link href="/gallery">{t.footer.themes}</Link>
+                  <Link href="/mcp">{t.nav.mcp}</Link>
                   <Link href="/dashboard">{t.footer.saved}</Link>
                   <span className="foot__by">
                     Built by{' '}

@@ -311,7 +311,7 @@ export function getAllHighlightsPacks(mode: PolarityMode = 'native'): Highlights
 
 export function buildHighlightsRuntimeBridgeCode(mcpUrl: string): string {
   return `/**
- * Game9K MCP Theme Bridge for 9K-Highlights (https://github.com/khanhlegood2/9K-Highlights)
+ * Game9K MCP Theme Bridge for 9K-Highlights
  * Drop this file into \`lib/game9k-themes.ts\` in 9K-Highlights to fetch & apply
  * all 50 Game9K themes directly over Model Context Protocol (Streamable HTTP).
  */

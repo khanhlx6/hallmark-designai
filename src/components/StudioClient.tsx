@@ -7,6 +7,7 @@ import { DICTIONARY } from '@/lib/i18n/dictionary';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
 import { ApplyThemeButton } from './ApplyThemeButton';
 import { useI18n } from './I18nProvider';
+import { useSiteTheme } from './SiteThemeProvider';
 
 interface DealtTheme extends ThemeIndexItem {
   fit: number;
@@ -38,6 +39,7 @@ export function StudioClient({
   initialProviderLabels = [],
   initialTab,
   initialTheme,
+  initialFont,
   initialPrompt,
 }: {
   themes: ThemeIndexItem[];
@@ -45,9 +47,11 @@ export function StudioClient({
   initialProviderLabels?: string[];
   initialTab?: string;
   initialTheme?: string;
+  initialFont?: string;
   initialPrompt?: string;
 }) {
   const { lang, t } = useI18n();
+  const { fontzzFonts, siteFontSlug } = useSiteTheme();
   const s = t.studio;
 
   const validTab =
@@ -99,6 +103,7 @@ export function StudioClient({
   const [genBrand, setGenBrand] = useState('');
   const [genPrompt, setGenPrompt] = useState(initialPrompt || s.defaultGenPrompt);
   const [genTheme, setGenTheme] = useState(initialTheme || 'atelier');
+  const [genFont, setGenFont] = useState(initialFont || siteFontSlug || '');
   const [genJob, setGenJob] = useState('visit');
   const [genProvider, setGenProvider] = useState<FreeAiProvider>('mistral');
   const [genApiKey, setGenApiKey] = useState('');
@@ -255,6 +260,7 @@ export function StudioClient({
           brandName: genBrand,
           prompt: genPrompt,
           themeSlug: genTheme,
+          fontSlug: genFont || undefined,
           job: genJob,
           modelKey: genModelKey,
           provider: genApiKey.trim() ? genProvider : undefined,
@@ -802,6 +808,28 @@ export function StudioClient({
                   {activeThemeMeta.material}
                 </p>
               )}
+
+              <label className="field">
+                <span className="field__label">{s.fontSelectLabel}</span>
+                <select
+                  className="select"
+                  value={genFont}
+                  onChange={(e) => setGenFont(e.target.value)}
+                >
+                  <option value="">{s.fontThemeDefault}</option>
+                  {(['sans', 'serif', 'display', 'mono'] as const).map((group) => (
+                    <optgroup key={group} label={`${group.toUpperCase()} · Fontzz MCP`}>
+                      {fontzzFonts
+                        .filter((f) => f.group === group)
+                        .map((f) => (
+                          <option key={f.slug} value={f.slug}>
+                            {f.name} ({f.style})
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
 
               <label className="field">
                 <span className="field__label">{s.brandLabel}</span>

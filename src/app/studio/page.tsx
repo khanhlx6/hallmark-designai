@@ -11,7 +11,7 @@ export const metadata = {
 export default async function StudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; theme?: string; prompt?: string }>;
+  searchParams: Promise<{ tab?: string; theme?: string; font?: string; prompt?: string }>;
 }) {
   const params = await searchParams;
   const themes = getAllThemes();
@@ -26,6 +26,7 @@ export default async function StudioPage({
         initialProviderLabels={initialProviderLabels}
         initialTab={params.tab}
         initialTheme={params.theme}
+        initialFont={params.font}
         initialPrompt={params.prompt}
       />
     </main>

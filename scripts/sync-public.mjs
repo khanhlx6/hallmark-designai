@@ -218,9 +218,49 @@ if (existsSync(indexPath)) {
     'var savedVi=false;try{savedVi=(/(?:^|; )hm_lang=vi(?:;|$)/.test(document.cookie)||localStorage.getItem("hm_lang")==="vi");}catch(e){}if(savedVi||!h||!h.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
   );
 
-  // 2. Native CSS + synchronous zero-FOUC site theme & Light/Dark/System bootstrapper in <head>
+  // 2. Native CSS + synchronous zero-FOUC site theme, Fontzz MCP font & Light/Dark/System bootstrapper in <head>
+  const FONTZZ_PRESETS = [
+    ['halden', 'Halden', 'sans', 'Neo-grotesque'],
+    ['rondel', 'Rondel', 'sans', 'Geometric'],
+    ['tessera', 'Tessera', 'sans', 'Squared grotesque'],
+    ['alder', 'Alder', 'sans', 'Humanist'],
+    ['mallow', 'Mallow', 'sans', 'Rounded'],
+    ['strata', 'Strata', 'sans', 'Condensed grotesque'],
+    ['plaza', 'Plaza', 'sans', 'Extended grotesque'],
+    ['beacon', 'Beacon', 'sans', 'Legible sans'],
+    ['pebble', 'Pebble', 'sans', 'Soft square'],
+    ['aurelia', 'Aurelia', 'sans', 'Flared sans'],
+    ['tempo', 'Tempo', 'sans', 'Slanted grotesque'],
+    ['cove', 'Cove', 'sans', 'Rounded geometric'],
+    ['ledger', 'Ledger', 'serif', 'Slab serif'],
+    ['folio', 'Folio', 'serif', 'Text serif'],
+    ['opaline', 'Opaline', 'serif', 'Didone'],
+    ['cleft', 'Cleft', 'serif', 'Wedge serif'],
+    ['brioche', 'Brioche', 'serif', 'Soft serif'],
+    ['anvil', 'Anvil', 'serif', 'Geometric slab'],
+    ['frontier', 'Frontier', 'serif', 'Condensed Clarendon'],
+    ['quill', 'Quill', 'serif', 'Semi-serif'],
+    ['vellum', 'Vellum', 'serif', 'Old-style serif'],
+    ['lustre', 'Lustre', 'serif', 'Condensed didone'],
+    ['hearth', 'Hearth', 'serif', 'Wide warm serif'],
+    ['meridian', 'Meridian', 'serif', 'Transitional serif'],
+    ['vesper', 'Vesper', 'display', 'Contrast sans'],
+    ['topsy', 'Topsy', 'display', 'Reverse contrast'],
+    ['orbit', 'Orbit', 'display', 'Extended square'],
+    ['marquee', 'Marquee', 'display', 'Art Deco'],
+    ['gravure', 'Gravure', 'display', "Engraver's gothic"],
+    ['rewind', 'Rewind', 'display', 'Rounded condensed'],
+    ['spire', 'Spire', 'display', 'Compressed'],
+    ['vector', 'Vector', 'display', 'Angular square'],
+    ['diode', 'Diode', 'display', 'Dot matrix'],
+    ['signal', 'Signal', 'mono', 'Monospace'],
+    ['tally', 'Tally', 'mono', 'Slab monospace'],
+    ['fathom', 'Fathom', 'mono', 'Geometric monospace'],
+  ];
   const presetsJson = JSON.stringify(THEME_PRESETS).replace(/<\//g, '<\\/');
-  const headEnhancements = `<style>
+  const fontzzJson = JSON.stringify(FONTZZ_PRESETS).replace(/<\//g, '<\\/');
+  const headEnhancements = `<link rel="preconnect" href="https://game9k-fontzz.vercel.app" crossorigin />
+  <style>
     html[lang="vi"] .hl { line-height: 1.08; letter-spacing: -0.022em; }
     html[lang="vi"] h2 { line-height: 1.12; letter-spacing: -0.018em; }
     .nav__right { display: inline-flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; justify-content: flex-end; }
@@ -382,6 +422,21 @@ if (existsSync(indexPath)) {
 
     var curSlug = '';
     var curMode = 'system';
+    var curFont = '';
+    var FONT_LIST = ${fontzzJson};
+    var FONT_MAP = {};
+    for (var j = 0; j < FONT_LIST.length; j++) {
+      var fr = FONT_LIST[j];
+      FONT_MAP[fr[0]] = {
+        slug: fr[0],
+        name: fr[1],
+        group: fr[2],
+        style: fr[3],
+        fontUrl: 'https://game9k-fontzz.vercel.app/fonts/' + fr[0] + '.woff2',
+        fallback: fr[2] === 'mono' ? 'ui-monospace, monospace' : (fr[2] === 'serif' ? 'ui-serif, Georgia, serif' : 'system-ui, -apple-system, sans-serif')
+      };
+    }
+
     try {
       var mT = /(?:^|; )g9k_theme=([a-z0-9-]*)(?:;|$)/.exec(document.cookie);
       var sT = mT ? mT[1] : (localStorage.getItem('g9k_theme') || '');
@@ -389,14 +444,31 @@ if (existsSync(indexPath)) {
       var mM = /(?:^|; )g9k_mode=(light|dark|system)(?:;|$)/.exec(document.cookie);
       var sM = mM ? mM[1] : (localStorage.getItem('g9k_mode') || 'system');
       curMode = (sM === 'light' || sM === 'dark' || sM === 'system') ? sM : 'system';
+      var mF = /(?:^|; )g9k_font=([a-z0-9-]*)(?:;|$)/.exec(document.cookie);
+      var sF = mF ? mF[1] : (localStorage.getItem('g9k_font') || '');
+      curFont = sF ? sF.trim().toLowerCase() : '';
     } catch (e) {}
+
+    function buildFontCss(f) {
+      if (!f) return '';
+      var face = '@font-face{font-family:"' + f.name + '";src:url("' + f.fontUrl + '") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}';
+      var stack = '"' + f.name + '", ' + f.fallback;
+      var vars = f.group === 'mono'
+        ? '--font-mono:' + stack + ';--font-display:' + stack + ';--font-brand:' + stack + ';'
+        : (f.group === 'display'
+          ? '--font-display:' + stack + ';--font-brand:' + stack + ';'
+          : '--font-display:' + stack + ';--font-brand:' + stack + ';--font-body:' + stack + ';');
+      return face + ':root,:root[data-site-theme]{' + vars + '}';
+    }
 
     function syncAppearance() {
       var styleEl = document.getElementById('g9k-site-theme-css');
       if (!styleEl) {
         styleEl = document.createElement('style');
         styleEl.id = 'g9k-site-theme-css';
-        document.head.appendChild(styleEl);
+        var fEl = document.getElementById('g9k-site-font-css');
+        if (fEl && fEl.parentNode === document.head) document.head.insertBefore(styleEl, fEl);
+        else document.head.appendChild(styleEl);
       }
       document.querySelectorAll('link[data-g9k-theme-font]').forEach(function (l) { l.remove(); });
       document.documentElement.setAttribute('data-color-mode', curMode);
@@ -414,7 +486,25 @@ if (existsSync(indexPath)) {
         });
       }
       styleEl.textContent = buildAppearanceCss(curSlug, curMode);
-      window.dispatchEvent(new CustomEvent('g9k-theme-change', { detail: { slug: curSlug, mode: curMode } }));
+      window.dispatchEvent(new CustomEvent('g9k-theme-change', { detail: { slug: curSlug, mode: curMode, font: curFont } }));
+    }
+
+    function syncSiteFont() {
+      var fontEl = document.getElementById('g9k-site-font-css');
+      var f = curFont && FONT_MAP[curFont] ? FONT_MAP[curFont] : null;
+      if (!f) {
+        document.documentElement.removeAttribute('data-site-font');
+        if (fontEl) fontEl.textContent = '';
+      } else {
+        document.documentElement.setAttribute('data-site-font', f.slug);
+        if (!fontEl) {
+          fontEl = document.createElement('style');
+          fontEl.id = 'g9k-site-font-css';
+          document.head.appendChild(fontEl);
+        }
+        fontEl.textContent = buildFontCss(f);
+      }
+      window.dispatchEvent(new CustomEvent('g9k-theme-change', { detail: { slug: curSlug, mode: curMode, font: curFont } }));
     }
 
     window.__applyG9KTheme__ = function (slug, persist) {
@@ -435,7 +525,53 @@ if (existsSync(indexPath)) {
       syncAppearance();
     };
 
+    window.__applyG9KFont__ = function (fontSlug, persist) {
+      var clean = fontSlug && FONT_MAP[fontSlug] ? fontSlug : '';
+      curFont = clean;
+      if (persist) {
+        document.cookie = 'g9k_font=' + clean + '; path=/; max-age=31536000; SameSite=Lax';
+        try { localStorage.setItem('g9k_font', clean); } catch (e) {}
+      }
+      syncSiteFont();
+    };
+
     syncAppearance();
+    syncSiteFont();
+
+    // Sync live catalog from online Game9K-Fontzz MCP (https://game9k-fontzz.vercel.app/mcp)
+    if (typeof fetch === 'function') {
+      fetch('https://game9k-fontzz.vercel.app/mcp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'list_font_families', arguments: { limit: 100 } }
+        })
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var txt = d && d.result && d.result.content && d.result.content[0] && d.result.content[0].text;
+          if (!txt) return;
+          var parsed = JSON.parse(txt);
+          if (!parsed || !Array.isArray(parsed.fonts)) return;
+          parsed.fonts.forEach(function (rf) {
+            if (rf && rf.slug && rf.name) {
+              FONT_MAP[rf.slug] = {
+                slug: rf.slug,
+                name: rf.name,
+                group: rf.group || 'sans',
+                style: rf.style || '',
+                fontUrl: rf.fontUrl || ('https://game9k-fontzz.vercel.app/fonts/' + rf.slug + '.woff2'),
+                fallback: rf.fallback || 'system-ui, sans-serif'
+              };
+            }
+          });
+          if (curFont && FONT_MAP[curFont]) syncSiteFont();
+        })
+        .catch(function () {});
+    }
   })();
   </script>
 </head>`;
@@ -457,13 +593,33 @@ if (existsSync(indexPath)) {
     })
     .join('');
 
-  // 3. Replace header action with Theme selector + Light/Dark/System toggle + VI/EN toggle + Studio pill (no GitHub link)
+  const fontGroupsOrder = [
+    ['sans', 'Sans · Fontzz MCP'],
+    ['serif', 'Serif · Fontzz MCP'],
+    ['display', 'Display · Fontzz MCP'],
+    ['mono', 'Mono · Fontzz MCP'],
+  ];
+  const fontOptgroupsHtml = fontGroupsOrder
+    .map(([gKey, gLabel]) => {
+      const items = FONTZZ_PRESETS.filter((f) => f[2] === gKey);
+      const opts = items
+        .map(([slug, name, , style]) => `<option value="${slug}">${name} (${style})</option>`)
+        .join('');
+      return `<optgroup label="${gLabel}">${opts}</optgroup>`;
+    })
+    .join('');
+
+  // 3. Replace header action with Theme selector + Fontzz MCP selector + Light/Dark/System toggle + VI/EN toggle + Studio pill (no GitHub link)
   html = html.replace(
     /<a class="gh studio-pill" href="\/studio" data-nav-studio>Studio<\/a>/,
     `<div class="nav__right">
         <select class="theme-pill-select" data-site-theme-select aria-label="Site theme">
           <option value="" data-i18n-default-theme>Theme: Default</option>
           ${optgroupsHtml}
+        </select>
+        <select class="theme-pill-select" data-site-font-select aria-label="Site typeface (Game9K Fontzz MCP)">
+          <option value="" data-i18n-default-font>Font: Default</option>
+          ${fontOptgroupsHtml}
         </select>
         <div class="mode-seg" role="group" aria-label="Appearance mode" data-mode-group>
           <button class="mode-pill" type="button" data-mode-btn="light" aria-pressed="false" title="Light">
@@ -508,6 +664,7 @@ if (existsSync(indexPath)) {
     var studioBtn = document.querySelector('[data-th-dlg-studio]');
     var applyBtn = document.querySelector('[data-th-dlg-apply]');
     var themeSelect = document.querySelector('[data-site-theme-select]');
+    var fontSelect = document.querySelector('[data-site-font-select]');
     var modeBtns = document.querySelectorAll('[data-mode-btn]');
     var currentLang = 'en';
 
@@ -518,9 +675,13 @@ if (existsSync(indexPath)) {
 
     function refreshApplyUi() {
       var active = document.documentElement.getAttribute('data-site-theme') || '';
+      var activeFont = document.documentElement.getAttribute('data-site-font') || '';
       var activeMode = document.documentElement.getAttribute('data-color-mode') || 'system';
       if (themeSelect && themeSelect.value !== active) {
         themeSelect.value = active;
+      }
+      if (fontSelect && fontSelect.value !== activeFont) {
+        fontSelect.value = activeFont;
       }
       modeBtns.forEach(function (btn) {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-mode-btn') === activeMode ? 'true' : 'false');
@@ -554,6 +715,13 @@ if (existsSync(indexPath)) {
       themeSelect.value = document.documentElement.getAttribute('data-site-theme') || '';
       themeSelect.addEventListener('change', function () {
         if (window.__applyG9KTheme__) window.__applyG9KTheme__(themeSelect.value, true);
+      });
+    }
+
+    if (fontSelect) {
+      fontSelect.value = document.documentElement.getAttribute('data-site-font') || '';
+      fontSelect.addEventListener('change', function () {
+        if (window.__applyG9KFont__) window.__applyG9KFont__(fontSelect.value, true);
       });
     }
 
@@ -710,6 +878,10 @@ if (existsSync(indexPath)) {
       var defOpt = document.querySelector('[data-i18n-default-theme]');
       if (defOpt) {
         defOpt.textContent = currentLang === 'vi' ? 'Giao diện: Mặc định' : 'Theme: Default';
+      }
+      var defFontOpt = document.querySelector('[data-i18n-default-font]');
+      if (defFontOpt) {
+        defFontOpt.textContent = currentLang === 'vi' ? 'Font: Mặc định' : 'Font: Default';
       }
       document.querySelectorAll('[data-theme-group]').forEach(function (grp) {
         var k = grp.getAttribute('data-theme-group');

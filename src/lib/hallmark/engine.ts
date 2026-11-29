@@ -18,6 +18,10 @@ import {
   type FreeAiProvider,
   type FreeModelOption,
 } from '@/lib/ai/providers';
+import {
+  fetchFontzzFamilyViaMcp,
+  type FontzzFamilyRecord,
+} from '@/lib/fontzz/mcp-client';
 import { getAllThemes, getThemeBySlug, type ThemeIndexItem } from './catalog';
 
 export type Game9KGenre = 'editorial' | 'modern-minimal' | 'atmospheric' | 'playful';
@@ -1027,10 +1031,22 @@ Return the complete standalone <!doctype html> page now.`;
   return null;
 }
 
+function applyFontzzToTokensCss(tokensCss: string, font: FontzzFamilyRecord): string {
+  const stack = `'${font.name.replace(/'/g, "\\'")}', ${font.fallback}`;
+  let updated = tokensCss.replace(/--font-display\s*:\s*[^;]+;/, `--font-display: ${stack};`);
+  if (font.group === 'mono') {
+    updated = updated.replace(/--font-mono\s*:\s*[^;]+;/, `--font-mono: ${stack};`);
+  } else if (font.group === 'sans' || font.group === 'serif') {
+    updated = updated.replace(/--font-body\s*:\s*[^;]+;/, `--font-body: ${stack};`);
+  }
+  return `${font.css}\n\n${updated}`;
+}
+
 export async function generateGame9KPage(opts: {
   prompt: string;
   brandName?: string;
   themeSlug?: string;
+  fontSlug?: string;
   job?: string;
   modelKey?: string;
   apiKey?: string;
@@ -1050,6 +1066,10 @@ export async function generateGame9KPage(opts: {
     throw new Error(`Unknown Game9K theme: ${chosenSlug}`);
   }
 
+  const chosenFont = opts.fontSlug?.trim()
+    ? await fetchFontzzFamilyViaMcp(opts.fontSlug)
+    : null;
+
   const tmp = mkdtempSync(join(tmpdir(), 'Game9K-scaffold-'));
   let tokensCss = themeDetail.tokensCss;
   let baseCss = '';
@@ -1064,6 +1084,12 @@ export async function generateGame9KPage(opts: {
     // fallback to themeDetail.tokensCss
   } finally {
     rmSync(tmp, { recursive: true, force: true });
+  }
+
+  let fontLinksHtml = themeDetail.fontLinksHtml;
+  if (chosenFont) {
+    tokensCss = applyFontzzToTokensCss(tokensCss, chosenFont);
+    fontLinksHtml = `<link rel="preconnect" href="https://game9k-fontzz.vercel.app" crossorigin />\n${fontLinksHtml}`;
   }
 
   const subjects = extractPhotoSubjects(cleanPrompt);
@@ -1105,12 +1131,12 @@ export async function generateGame9KPage(opts: {
     job: dealt.job,
     tokensCss,
     baseCss,
-    fontLinksHtml: themeDetail.fontLinksHtml,
+    fontLinksHtml,
     themeMarkdown: themeDetail.rawMarkdown,
     photos,
   });
 
-  const htmlCode =
+  let htmlCode =
     llmResult?.htmlCode ||
     composeDeterministicGame9KPage({
       brandTitle,
@@ -1121,9 +1147,16 @@ export async function generateGame9KPage(opts: {
       job: dealt.job,
       tokensCss,
       baseCss,
-      fontLinksHtml: themeDetail.fontLinksHtml,
+      fontLinksHtml,
       photos,
     });
+
+  if (chosenFont && !htmlCode.includes(chosenFont.fontUrl) && htmlCode.includes('<style')) {
+    htmlCode = htmlCode.replace(
+      /<style([^>]*)>/i,
+      `<style$1>\n${chosenFont.css}\n`
+    );
+  }
 
   const engine = llmResult?.engineLabel || 'Game9K Composer';
 
@@ -1143,6 +1176,14 @@ export async function generateGame9KPage(opts: {
       genre: themeDetail.genre,
       material: themeDetail.material,
     },
+    font: chosenFont
+      ? {
+          slug: chosenFont.slug,
+          name: chosenFont.name,
+          group: chosenFont.group,
+          fontUrl: chosenFont.fontUrl,
+        }
+      : null,
     job: dealt.job,
     engine,
     htmlCode,
