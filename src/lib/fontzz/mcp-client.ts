@@ -16,6 +16,8 @@ export interface FontzzFamilyRecord {
   suggestedHeadline: string;
   accent: string;
   accentDark: string;
+  glyphCount: number;
+  axes: string[];
   weights: number[];
   fontUrl: string;
   downloadUrl: string;
@@ -26,7 +28,10 @@ export interface FontzzFamilyRecord {
 
 export const FONTZZ_SITE_URL = 'https://game9k-fontzz.vercel.app';
 export const FONTZZ_MCP_URL = 'https://game9k-fontzz.vercel.app/mcp';
-export const FONTZZ_ALL_ZIP_URL = `${FONTZZ_SITE_URL}/downloads/fontzz-all.zip`;
+export const FONTZZ_ASSET_VERSION = '2';
+export const FONTZZ_GLYPH_COUNT = 386;
+export const FONTZZ_AXES = ['wght 100-900', 'ital 0-1', 'opsz 8-72'] as const;
+export const FONTZZ_ALL_ZIP_URL = `${FONTZZ_SITE_URL}/downloads/fontzz-all.zip?v=${FONTZZ_ASSET_VERSION}`;
 export const FONTZZ_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900] as const;
 export const SITE_FONT_COOKIE = 'g9k_font';
 
@@ -34,6 +39,37 @@ export function normalizeFontzzMcpUrl(raw?: string | null): string {
   const base = (raw || FONTZZ_MCP_URL).trim();
   if (!base) return FONTZZ_MCP_URL;
   return base.replace(/\/mcp\/?$/i, '/mcp');
+}
+
+export function withFontzzAssetVersion(rawUrl: string): string {
+  if (!rawUrl) return rawUrl;
+  if (rawUrl.includes('?')) return rawUrl;
+  return `${rawUrl}?v=${FONTZZ_ASSET_VERSION}`;
+}
+
+/**
+ * Generates dual @font-face declarations (normal + italic) for the 3-axis
+ * [wght, ital, opsz] variable WOFF2 font plus optical sizing support.
+ */
+export function buildDualFontFaceCss(name: string, fontUrl: string): string {
+  const safeName = name.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const versionedUrl = withFontzzAssetVersion(fontUrl);
+  return [
+    '@font-face {',
+    `  font-family: "${safeName}";`,
+    `  src: url("${versionedUrl}") format("woff2");`,
+    '  font-weight: 100 900;',
+    '  font-style: normal;',
+    '  font-display: swap;',
+    '}',
+    '@font-face {',
+    `  font-family: "${safeName}";`,
+    `  src: url("${versionedUrl}") format("woff2");`,
+    '  font-weight: 100 900;',
+    '  font-style: italic;',
+    '  font-display: swap;',
+    '}',
+  ].join('\n');
 }
 
 const VI_COPY_MAP: Record<string, FontzzViCopy> = {
@@ -57,9 +93,9 @@ const VI_COPY_MAP: Record<string, FontzzViCopy> = {
   },
   alder: {
     style: 'Nhân văn',
-    headline: 'Những câu chuyện đáng đọc chậm',
+    headline: 'Những câu chuyện đáng đọc chậm giữa chiều mưa ước mơ',
     description:
-      'Đầu nét gợi nét bút, độ tương phản nhẹ và hình dáng hẹp, thoáng, dễ đọc ở mọi cỡ chữ.',
+      'Đầu nét gợi nét bút, độ tương phản nhẹ và hình dáng thoáng, nay hỗ trợ trọn vẹn tiếng Việt có dấu (ơ, ư, đ) để đọc dài ở mọi cỡ chữ.',
   },
   mallow: {
     style: 'Bo tròn',
@@ -272,17 +308,11 @@ function makeSeed(
       : group === 'serif'
         ? 'ui-serif, serif'
         : 'system-ui, sans-serif';
-  const fontUrl = `${FONTZZ_SITE_URL}/fonts/${slug}.woff2`;
-  const downloadUrl = `${FONTZZ_SITE_URL}/downloads/${encodeURIComponent(name)}.zip`;
-  const css = [
-    '@font-face {',
-    `  font-family: "${name}";`,
-    `  src: url("${fontUrl}") format("woff2");`,
-    '  font-style: normal;',
-    '  font-weight: 100 900;',
-    '  font-display: swap;',
-    '}',
-  ].join('\n');
+  const fontUrl = withFontzzAssetVersion(`${FONTZZ_SITE_URL}/fonts/${slug}.woff2`);
+  const downloadUrl = withFontzzAssetVersion(
+    `${FONTZZ_SITE_URL}/downloads/${encodeURIComponent(name)}.zip`
+  );
+  const css = buildDualFontFaceCss(name, fontUrl);
 
   const vi = VI_COPY_MAP[slug] ?? {
     style,
@@ -300,6 +330,8 @@ function makeSeed(
     suggestedHeadline,
     accent,
     accentDark,
+    glyphCount: FONTZZ_GLYPH_COUNT,
+    axes: [...FONTZZ_AXES],
     weights: [...FONTZZ_WEIGHTS],
     fontUrl,
     downloadUrl,
@@ -365,32 +397,30 @@ export function getSeedFontzzBySlug(slug?: string | null): FontzzFamilyRecord | 
 }
 
 /**
- * Harmonized Vietnamese fallback stack so missing Vietnamese diacritics (ơ, ư, ạ, ậ)
- * blend cleanly with Game9K's loaded Vietnamese-complete web fonts before OS fallbacks.
+ * Native Fontzz stack — all 36 families now carry 386 glyphs (100% Vietnamese
+ * including ă â đ ê ô ơ ư + all 5 tones) plus wght/ital/opsz variable axes.
  */
 export function buildHarmonizedStack(font: FontzzFamilyRecord): string {
   const esc = font.name.replace(/"/g, '\\"');
-  if (font.group === 'mono') {
-    return `"${esc}", "Geist Mono", ${font.fallback}`;
-  }
-  if (font.group === 'serif') {
-    return `"${esc}", "Newsreader", ${font.fallback}`;
-  }
-  return `"${esc}", "Geist", ${font.fallback}`;
+  return `"${esc}", ${font.fallback}`;
 }
 
 export function buildSiteFontOverrideCss(font: FontzzFamilyRecord | null): string {
   if (!font) return '';
   const stack = buildHarmonizedStack(font);
-  let vars = '';
+  let vars = 'font-optical-sizing:auto;';
   if (font.group === 'mono') {
-    vars = `--font-mono:${stack};--font-display:${stack};--font-brand:${stack};`;
+    vars += `--font-mono:${stack};--font-display:${stack};--font-brand:${stack};`;
   } else if (font.group === 'display') {
-    vars = `--font-display:${stack};--font-brand:${stack};`;
+    vars += `--font-display:${stack};--font-brand:${stack};`;
   } else {
-    vars = `--font-display:${stack};--font-brand:${stack};--font-body:${stack};`;
+    vars += `--font-display:${stack};--font-brand:${stack};--font-body:${stack};`;
   }
-  return `${font.css}\n:root,:root[data-site-theme]{${vars}}`;
+  return [
+    font.css,
+    `:root,:root[data-site-theme]{${vars}}`,
+    'em,i{font-style:italic;font-variation-settings:"ital" 1;}',
+  ].join('\n');
 }
 
 export function buildFontzzAgentPrompt(font: FontzzFamilyRecord): string {
@@ -399,14 +429,15 @@ export function buildFontzzAgentPrompt(font: FontzzFamilyRecord): string {
       ? ''
       : ', and its figures are tabular by default, so numbers line up in tables';
   return [
-    `Install the ${font.name} typeface from Game9K Fontzz (${FONTZZ_SITE_URL}) in this project and make it the main font. It is one variable WOFF2 file with every weight from 100 to 900${tabularNote}.`,
+    `Install the ${font.name} typeface from Game9K Fontzz (${FONTZZ_SITE_URL}) in this project and make it the main reading and display font. It is one variable WOFF2 file (386 glyphs, full Vietnamese coverage) with weight (wght 100-900), italic (ital 0-1) and optical size (opsz 8-72) axes${tabularNote}.`,
     '',
     `1. Download into public/fonts/${font.slug}.woff2:`,
-    `   curl -fL --create-dirs -o public/fonts/${font.slug}.woff2 ${font.fontUrl}`,
-    '2. Add @font-face in your global stylesheet:',
-    font.css,
-    `   body { font-family: "${font.name}", ${font.fallback}; }`,
-    `3. Preload in <head>:`,
+    `   curl -fL --create-dirs -o public/fonts/${font.slug}.woff2 ${FONTZZ_SITE_URL}/fonts/${font.slug}.woff2`,
+    '2. Register both normal and italic @font-face rules with optical sizing in your global stylesheet:',
+    buildDualFontFaceCss(font.name, `/fonts/${font.slug}.woff2`),
+    `   body { font-family: "${font.name}", ${font.fallback}; font-optical-sizing: auto; }`,
+    '   em, i { font-style: italic; font-variation-settings: "ital" 1; }',
+    '3. Preload in <head>:',
     `   <link rel="preload" href="/fonts/${font.slug}.woff2" as="font" type="font/woff2" crossorigin>`,
     '',
     `Or query the online MCP server directly at ${FONTZZ_MCP_URL} (tool: get_font_family, slug: "${font.slug}"). Licensed under SIL Open Font License 1.1.`,
@@ -455,26 +486,21 @@ function normalizeRemoteFont(raw: Record<string, unknown>): FontzzFamilyRecord |
         : group === 'serif'
           ? 'ui-serif, serif'
           : 'system-ui, sans-serif';
-  const fontUrl =
+  const rawFontUrl =
     typeof raw.fontUrl === 'string' && raw.fontUrl
       ? raw.fontUrl
       : `${FONTZZ_SITE_URL}/fonts/${slug}.woff2`;
-  const downloadUrl =
+  const fontUrl = withFontzzAssetVersion(rawFontUrl);
+  const rawDownloadUrl =
     typeof raw.downloadUrl === 'string' && raw.downloadUrl
       ? raw.downloadUrl
       : `${FONTZZ_SITE_URL}/downloads/${encodeURIComponent(name)}.zip`;
-  const css =
-    typeof raw.css === 'string' && raw.css
-      ? raw.css
-      : [
-          '@font-face {',
-          `  font-family: "${name}";`,
-          `  src: url("${fontUrl}") format("woff2");`,
-          '  font-style: normal;',
-          '  font-weight: 100 900;',
-          '  font-display: swap;',
-          '}',
-        ].join('\n');
+  const downloadUrl = withFontzzAssetVersion(rawDownloadUrl);
+
+  // Always emit dual normal + italic @font-face rules so the rebuilt [wght,ital,opsz]
+  // WOFF2 activates true italics even if the remote MCP string only included normal.
+  const css = buildDualFontFaceCss(name, fontUrl);
+
   const style = typeof raw.style === 'string' ? raw.style : seed?.style || group;
   const description =
     typeof raw.description === 'string' ? raw.description : seed?.description || '';
@@ -494,6 +520,11 @@ function normalizeRemoteFont(raw: Record<string, unknown>): FontzzFamilyRecord |
     accent: typeof raw.accent === 'string' ? raw.accent : seed?.accent || '#16554C',
     accentDark:
       typeof raw.accentDark === 'string' ? raw.accentDark : seed?.accentDark || '#6FC4B6',
+    glyphCount:
+      typeof raw.glyphCount === 'number' ? raw.glyphCount : FONTZZ_GLYPH_COUNT,
+    axes: Array.isArray(raw.axes)
+      ? raw.axes.filter((a): a is string => typeof a === 'string')
+      : [...FONTZZ_AXES],
     weights: Array.isArray(raw.weights)
       ? raw.weights.filter((w): w is number => typeof w === 'number')
       : [...FONTZZ_WEIGHTS],
@@ -557,11 +588,6 @@ export async function callFontzzMcpRpc(
   });
 }
 
-/**
- * Queries the online Game9K-Fontzz MCP server (`https://game9k-fontzz.vercel.app/mcp`)
- * via JSON-RPC `tools/call` -> `list_font_families` (omitting `limit` so the remote
- * server returns its full `FAMILIES.length` default without exceeding `maximum: 36`).
- */
 export async function fetchFontzzCatalogViaMcp(
   mcpEndpoint = FONTZZ_MCP_URL
 ): Promise<{ fonts: FontzzFamilyRecord[]; live: boolean; endpoint: string }> {
@@ -596,10 +622,6 @@ export async function fetchFontzzCatalogViaMcp(
   return { fonts: FONTZZ_SEED_CATALOG, live: false, endpoint };
 }
 
-/**
- * Fetches a single font family specification & `@font-face` CSS live from
- * `https://game9k-fontzz.vercel.app/mcp` (`get_font_family`).
- */
 export async function fetchFontzzFamilyViaMcp(
   slug: string,
   mcpEndpoint = FONTZZ_MCP_URL

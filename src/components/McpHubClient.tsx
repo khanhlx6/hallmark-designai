@@ -50,6 +50,7 @@ export function McpHubClient({
   const [groundFilter, setGroundFilter] = useState<GroundFilter>('all');
   const [fontGroupFilter, setFontGroupFilter] = useState<FontGroupFilter>('all');
   const [fontWeight, setFontWeight] = useState<number>(400);
+  const [fontItalic, setFontItalic] = useState<boolean>(false);
   const [customSample, setCustomSample] = useState<string>('');
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(READER_CURATED_SLUGS);
   const [copiedKey, setCopiedKey] = useState<string>('');
@@ -645,6 +646,37 @@ export function McpHubClient({
               ))}
             </div>
 
+            <div className="seg" role="group" aria-label="Font style">
+              <button
+                type="button"
+                aria-selected={!fontItalic}
+                className="pill"
+                onClick={() => setFontItalic(false)}
+              >
+                {m.fontzzStyleRoman}
+              </button>
+              <button
+                type="button"
+                aria-selected={fontItalic}
+                className="pill"
+                onClick={() => setFontItalic(true)}
+              >
+                {m.fontzzStyleItalic}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn--line btn--sm"
+              onClick={() =>
+                setCustomSample(
+                  'Chữ Việt đủ 74 chữ: ă â đ ê ô ơ ư, ắ ằ ẳ ẵ ặ, ấ ầ ẩ ẫ ậ, ớ ờ ở ỡ ợ, ứ ừ ử ữ ự.'
+                )
+              }
+            >
+              {m.fontzzViSampleBtn}
+            </button>
+
             {siteFontSlug && (
               <button
                 type="button"
@@ -727,8 +759,11 @@ export function McpHubClient({
                       margin: 0,
                       fontFamily: buildHarmonizedStack(f),
                       fontWeight,
+                      fontStyle: fontItalic ? 'italic' : 'normal',
+                      fontOpticalSizing: 'auto',
+                      fontVariationSettings: `"wght" ${fontWeight}, "ital" ${fontItalic ? 1 : 0}`,
                       fontSize: '1.25rem',
-                      lineHeight: 1.25,
+                      lineHeight: 1.3,
                       color: 'var(--ink)',
                     }}
                   >

@@ -1039,7 +1039,7 @@ function applyFontzzToTokensCss(tokensCss: string, font: FontzzFamilyRecord): st
   } else if (font.group === 'sans' || font.group === 'serif') {
     updated = updated.replace(/--font-body\s*:\s*[^;]+;/, `--font-body: ${stack};`);
   }
-  return `${font.css}\n\n${updated}`;
+  return `${font.css}\n\n${updated}\n\nhtml, body { font-optical-sizing: auto; }\nem, i { font-style: italic; font-variation-settings: "ital" 1; }`;
 }
 
 export async function generateGame9KPage(opts: {
