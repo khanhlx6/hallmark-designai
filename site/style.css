@@ -123,7 +123,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .pill__n { font-size: var(--text-small); opacity: 0.6; font-variant-numeric: tabular-nums; }
 .pill--on-ink { color: var(--on-ink-muted); }
 .pill--on-ink:hover { background: var(--ink-raise-2); color: var(--on-ink); }
-.pill--on-ink[aria-selected="true"] { background: var(--on-ink); color: var(--ink); }
+.pill--on-ink[aria-selected="true"] { background: var(--on-ink); color: var(--ink-paper); }
 .btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-5); border: 0; border-radius: var(--r-pill); font-size: var(--text-ui); font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
 .btn:active { transform: scale(0.97); }
 .btn--line { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
@@ -147,7 +147,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 /* ---------- nav: the lockup and one button ---------- */
 .nav { position: fixed; inset: 0 0 auto; z-index: var(--z-nav); height: var(--nav-h); transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
 .nav.is-stuck { background: var(--paper); box-shadow: 0 1px 0 var(--line); }
-.nav.is-dark { color: var(--on-ink); background: var(--ink); box-shadow: 0 1px 0 var(--on-ink-line); }
+.nav.is-dark { color: var(--on-ink); background: var(--ink-paper); box-shadow: 0 1px 0 var(--on-ink-line); }
 .nav.is-dark .brand { color: var(--on-ink); }
 .nav__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
 .brand { display: inline-flex; align-items: baseline; gap: 0.14em; font-family: var(--font-brand); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1; color: var(--ink); text-decoration: none; }
@@ -333,7 +333,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-pill); background: var(--paper-2); }
 .seg .pill { min-height: 34px; }
 .seg .pill:hover { background: var(--paper); }
-.seg .pill[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
+.seg .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: var(--shadow-1); }
 .th-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); margin: 0; padding: 0; list-style: none; }
 /* ten themes first; the rest open with Show all or a genre */
 .th-grid:not(.is-all) .th:nth-child(n+11) { display: none; }
@@ -394,7 +394,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .faq details p { padding: 0 var(--s-8) var(--s-5) 0; color: var(--muted); }
 
 /* ---------- made with Game9K: the wheel ---------- */
-.made { margin-top: var(--section-gap); padding-top: var(--s-10); background: var(--ink); color: var(--on-ink); overflow: clip; }
+.made { margin-top: var(--section-gap); padding-top: var(--s-10); background: var(--ink-paper); color: var(--on-ink); border-top: 1px solid var(--on-ink-line); overflow: clip; }
 .head--on-ink .head__sub { color: var(--on-ink-muted); }
 .wheel { --cw: clamp(280px, 30vw + 80px, 600px); --n: 13; --r3d: calc((var(--cw) / 2 + 24px) / tan(180deg / var(--n))); position: relative; height: calc(var(--cw) * 0.625 + 120px); margin-top: calc(var(--s-6) * -1); perspective: 1500px; perspective-origin: 50% 35%; cursor: grab; touch-action: pan-y; outline: none; }
 .wheel::before { content: ""; position: absolute; left: 50%; top: 34%; width: min(1400px, 110vw); height: 72%; transform: translateX(-50%); background: radial-gradient(closest-side, var(--accent-14), transparent); pointer-events: none; }
@@ -407,7 +407,8 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .wheel__card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; pointer-events: none; }
 .wheel__card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .wheel__bar { display: flex; align-items: center; justify-content: center; gap: var(--s-5); margin-top: var(--s-5); }
-.wheel__bar .btn--icon { flex: none; }
+.wheel__bar .btn--icon { flex: none; background: var(--ink-raise); color: var(--on-ink); box-shadow: inset 0 0 0 1px var(--on-ink-line-2); }
+.wheel__bar .btn--icon:hover { background: var(--ink-raise-2); box-shadow: inset 0 0 0 1px var(--on-ink-2); }
 .wheel__cap { flex: 0 1 18rem; min-width: 0; text-align: center; font-size: var(--text-ui); color: var(--on-ink-muted); }
 .wheel__cap a { color: inherit; text-decoration: none; }
 .wheel__cap a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
@@ -415,7 +416,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .wheel__cap b { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; color: var(--on-ink); }
 
 /* ---------- footer, joined to the wheel ---------- */
-.foot { background: var(--ink); color: var(--on-ink); padding-top: var(--s-9); }
+.foot { background: var(--ink-paper); color: var(--on-ink); padding-top: var(--s-9); }
 .foot__top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-5); padding-top: var(--s-9); border-top: 1px solid var(--on-ink-line); }
 .foot__lead { grid-column: 1 / span 5; }
 .foot .brand { color: var(--on-ink); }
