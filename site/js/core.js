@@ -67,32 +67,4 @@
     nav.classList.toggle('is-dark', dark.some((d) => { const r = d.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
   };
   addEventListener('scroll', stuck, { passive: true }); stuck();
-
-  // the GitHub button: a light that follows the pointer, and the live star count (or nothing)
-  const gh = document.querySelector('[data-gh]');
-  if (gh) {
-    const box = gh.querySelector('[data-gh-count]');
-    const out = gh.querySelector('[data-gh-n]');
-    if (window.fetch) fetch('https://api.github.com/repos/khanhlx6/hallmark-designai', { headers: { Accept: 'application/vnd.github+json' } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d) => {
-        const n = d && d.stargazers_count;
-        if (typeof n !== 'number') return;
-        const txt = n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n);
-        box.hidden = false;
-        gh.setAttribute('aria-label', `Game9K on GitHub, ${n.toLocaleString('en-GB')} stars`);
-        // an odometer: each digit rolls up to its place once
-        out.textContent = '';
-        [...txt].forEach((ch, k) => {
-          if (!/\d/.test(ch)) { const s = document.createElement('span'); s.textContent = ch; out.append(s); return; }
-          const w = document.createElement('span'); w.className = 'odo';
-          const col = document.createElement('span'); col.className = 'odo__col';
-          for (let d = 0; d <= 9; d++) { const s = document.createElement('span'); s.textContent = d; col.append(s); }
-          w.append(col); out.append(w);
-          if (reduce.matches) col.style.transform = `translateY(${-+ch * 1.2}em)`;
-          else { col.style.transitionDelay = `${k * 90}ms`; requestAnimationFrame(() => requestAnimationFrame(() => { col.style.transform = `translateY(${-+ch * 1.2}em)`; })); }
-        });
-      })
-      .catch(() => {});
-  }
 })();

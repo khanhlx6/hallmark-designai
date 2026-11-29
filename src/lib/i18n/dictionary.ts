@@ -20,12 +20,17 @@ export const DICTIONARY = {
       siteThemeDefault: 'Theme: Default',
       siteThemeAria: 'Site theme',
     },
+    colorMode: {
+      light: 'Light',
+      dark: 'Dark',
+      system: 'System',
+      aria: 'Appearance mode',
+    },
     footer: {
       tagline: 'Fifty themes. Zero templates.',
       studio: 'Studio',
-      themes: 'Themes',
+      themes: '50 Themes',
       saved: 'Saved',
-      github: 'GitHub',
     },
     jobs: [
       { value: 'visit', label: 'Visit: cafe, shop, gallery, studio' },
@@ -205,12 +210,17 @@ export const DICTIONARY = {
       siteThemeDefault: 'Giao diện: Mặc định',
       siteThemeAria: 'Giao diện trang chính',
     },
+    colorMode: {
+      light: 'Sáng',
+      dark: 'Tối',
+      system: 'Hệ thống',
+      aria: 'Chế độ sáng tối',
+    },
     footer: {
       tagline: 'Năm mươi chất liệu. Không khuôn mẫu rập khuôn.',
       studio: 'Studio',
       themes: '50 Themes',
       saved: 'Đã lưu',
-      github: 'GitHub',
     },
     jobs: [
       { value: 'visit', label: 'Visit: quán cà phê, cửa hàng, phòng trưng bày, xưởng' },
