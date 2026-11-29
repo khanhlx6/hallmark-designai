@@ -37,7 +37,7 @@ if (has("--help") || has("-h") || unknown.length) {
   if (unknown.length) console.log(`Unknown option: ${unknown.join(" ")}\n`);
   console.log(`node install.mjs [--claude] [--codex] [--cursor] [--opencode] [--copy] [--dry-run] [--force] [--remove]
 
-  Installs Hallmark for every harness it finds (or only the ones named), after checking every theme and reference.
+  Installs Game9K for every harness it finds (or only the ones named), after checking every theme and reference.
   --dry-run  print what would be copied and change nothing
   --copy     give OpenCode its own copy instead of reading the Claude Code or Codex one
   --force    install even if the checks find a problem
@@ -84,7 +84,7 @@ function removeAt(dir) {
 }
 
 if (has("--remove")) {
-  console.log("Removing Hallmark from every known install location:");
+  console.log("Removing Game9K from every known install location:");
   for (const t of Object.values(TARGETS)) removeAt(t.dir);
   removeAt(TARGETS.codex.legacy);
   process.exit(0);
@@ -115,7 +115,7 @@ if (!clean && !has("--force")) {
   console.log("\nNothing installed. Fix the findings above, or pass --force to install anyway.");
   process.exit(1);
 }
-console.log(`Hallmark installer${DRY ? " (dry run)" : ""} · payload: ${PAYLOAD.join(", ")}`);
+console.log(`Game9K installer${DRY ? " (dry run)" : ""} · payload: ${PAYLOAD.join(", ")}`);
 
 for (const key of picked) {
   const t = TARGETS[key];
@@ -134,8 +134,8 @@ for (const key of picked) {
   installTo(t.dir);
 
   if (key === "codex" && fs.existsSync(t.legacy)) {
-    console.log(`  an older copy sits at ${t.legacy}; Codex may list Hallmark twice. Remove it with: node install.mjs --remove, then install again.`);
+    console.log(`  an older copy sits at ${t.legacy}; Codex may list Game9K twice. Remove it with: node install.mjs --remove, then install again.`);
   }
 }
 
-console.log(`\nDone. Invoke as: /hallmark (Claude Code) · $hallmark (Codex) · /hallmark (Cursor, OpenCode).`);
+console.log(`\nDone. Invoke as: /Game9K (Claude Code) · $Game9K (Codex) · /Game9K (Cursor, OpenCode).`);

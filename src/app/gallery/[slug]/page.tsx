@@ -15,7 +15,7 @@ export async function generateMetadata({
   const theme = getThemeBySlug(slug);
   if (!theme) return { title: 'Theme not found' };
   return {
-    title: `${theme.name}: Hallmark`,
+    title: `${theme.name}: Game9K`,
     description: theme.material,
   };
 }

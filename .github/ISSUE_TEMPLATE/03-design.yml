@@ -1,11 +1,11 @@
 name: A page still looks generated
-description: Hallmark built a page that still has a tell of AI-made design.
+description: Game9K built a page that still has a tell of AI-made design.
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Hallmark is meant to build pages that look designed. If one of yours still gives itself away, show us what it was asked for and where it slipped.
+        Game9K is meant to build pages that look designed. If one of yours still gives itself away, show us what it was asked for and where it slipped.
   - type: textarea
     id: prompt
     attributes:
@@ -17,7 +17,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      description: The theme Hallmark dealt, or "custom". The stamp at the top of the page's stylesheet names it.
+      description: The theme Game9K dealt, or "custom". The stamp at the top of the page's stylesheet names it.
     validations:
       required: true
   - type: textarea
@@ -38,6 +38,6 @@ body:
     id: setup
     attributes:
       label: Agent and model
-      description: The agent you ran Hallmark in, its version, and the model.
+      description: The agent you ran Game9K in, its version, and the model.
     validations:
       required: true

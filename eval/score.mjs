@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// score.mjs: run the Hallmark sloplint gate checker over every eval artifact.
+// score.mjs: run the Game9K sloplint gate checker over every eval artifact.
 //
 // For each eval/runs/<briefId>/<armId>-<pack>/index.html, runs:
 //   node skills/hallmark/scripts/sloplint.mjs <index.html> --json [--scope component]

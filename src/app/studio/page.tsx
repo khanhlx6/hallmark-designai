@@ -5,7 +5,7 @@ import { StudioClient } from '@/components/StudioClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Studio — Hallmark',
+  title: 'Studio — Game9K',
 };
 
 export default async function StudioPage({

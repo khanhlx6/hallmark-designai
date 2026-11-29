@@ -75,7 +75,7 @@ export function StudioClient({
 
   // --- AUDIT STATE ---
   const [auditMode, setAuditMode] = useState<'code' | 'url'>('code');
-  const [auditUrl, setAuditUrl] = useState('https://www.usehallmark.com');
+  const [auditUrl, setAuditUrl] = useState('https://hallmark-designai.vercel.app');
   const [auditCode, setAuditCode] = useState('');
   const [auditScope, setAuditScope] = useState<'page' | 'component' | 'app'>('page');
   const [auditing, setAuditing] = useState(false);

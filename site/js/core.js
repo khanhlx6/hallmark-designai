@@ -73,14 +73,14 @@
   if (gh) {
     const box = gh.querySelector('[data-gh-count]');
     const out = gh.querySelector('[data-gh-n]');
-    if (window.fetch) fetch('https://api.github.com/repos/Nutlope/hallmark', { headers: { Accept: 'application/vnd.github+json' } })
+    if (window.fetch) fetch('https://api.github.com/repos/khanhlx6/hallmark-designai', { headers: { Accept: 'application/vnd.github+json' } })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d) => {
         const n = d && d.stargazers_count;
         if (typeof n !== 'number') return;
         const txt = n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n);
         box.hidden = false;
-        gh.setAttribute('aria-label', `Hallmark on GitHub, ${n.toLocaleString('en-GB')} stars`);
+        gh.setAttribute('aria-label', `Game9K on GitHub, ${n.toLocaleString('en-GB')} stars`);
         // an odometer: each digit rolls up to its place once
         out.textContent = '';
         [...txt].forEach((ch, k) => {

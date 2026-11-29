@@ -1,6 +1,6 @@
 # Code of conduct
 
-Hallmark follows the [Contributor Covenant, version 3.0](https://www.contributor-covenant.org/version/3/0/code_of_conduct/). It applies to every issue, pull request, review and comment in this repository, and anywhere you speak for the project.
+Game9K follows the [Contributor Covenant, version 3.0](https://www.contributor-covenant.org/version/3/0/code_of_conduct/). It applies to every issue, pull request, review and comment in this repository, and anywhere you speak for the project.
 
 In practice, be patient and kind, especially with someone opening their first issue. Keep criticism about the code and the design. Harassment, insults, personal attacks and unwelcome sexual attention are never acceptable here.
 

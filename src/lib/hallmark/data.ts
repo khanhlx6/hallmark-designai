@@ -41,7 +41,7 @@ export const COMPARISON_PAIRS = [
     theme: 'dusk',
     themeName: 'Dusk',
     bareImage: '/assets/cmp/closewise-bare-full.webp',
-    hallmarkImage: '/assets/cmp/closewise-hallmark-full.webp',
+    Game9KImage: '/assets/cmp/closewise-hallmark-full.webp',
     thumb: '/assets/cmp/closewise-thumb.webp',
   },
   {
@@ -51,7 +51,7 @@ export const COMPARISON_PAIRS = [
     theme: 'cobalt',
     themeName: 'Cobalt',
     bareImage: '/assets/cmp/relay-bare-full.webp',
-    hallmarkImage: '/assets/cmp/relay-hallmark-full.webp',
+    Game9KImage: '/assets/cmp/relay-hallmark-full.webp',
     thumb: '/assets/cmp/relay-thumb.webp',
   },
   {
@@ -61,7 +61,7 @@ export const COMPARISON_PAIRS = [
     theme: 'furrow',
     themeName: 'Furrow',
     bareImage: '/assets/cmp/fieldbook-bare-full.webp',
-    hallmarkImage: '/assets/cmp/fieldbook-hallmark-full.webp',
+    Game9KImage: '/assets/cmp/fieldbook-hallmark-full.webp',
     thumb: '/assets/cmp/fieldbook-thumb.webp',
   },
 ];

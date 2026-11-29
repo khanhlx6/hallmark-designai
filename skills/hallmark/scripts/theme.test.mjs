@@ -9,7 +9,7 @@ import test from 'node:test';
 test('validate accepts a theme with either LF or CRLF line endings', () => {
   const source = readFileSync(new URL('../references/themes/hum.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const cli = fileURLToPath(new URL('./theme.mjs', import.meta.url));
-  const dir = mkdtempSync(join(tmpdir(), 'hallmark-theme-'));
+  const dir = mkdtempSync(join(tmpdir(), 'Game9K-theme-'));
   try {
     for (const [name, text] of [['lf', source], ['crlf', source.replace(/\n/g, '\r\n')]]) {
       assert.ok(Buffer.byteLength(text) < 8000, 'fixture must stay below the independent size limit');
@@ -29,7 +29,7 @@ test('validate rejects an invalid Build hint in a CRLF file, like it does in LF'
   const at = source.indexOf('```css', source.indexOf('## Build hint')) + '```css\n'.length;
   const bad = `${source.slice(0, at)}  color: black;\n${source.slice(at)}`;
   const cli = fileURLToPath(new URL('./theme.mjs', import.meta.url));
-  const dir = mkdtempSync(join(tmpdir(), 'hallmark-theme-crlf-'));
+  const dir = mkdtempSync(join(tmpdir(), 'Game9K-theme-crlf-'));
   try {
     for (const [name, text] of [['lf', bad], ['crlf', bad.replace(/\n/g, '\r\n')]]) {
       const file = join(dir, `${name}.md`);

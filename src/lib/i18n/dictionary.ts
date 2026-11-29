@@ -9,7 +9,7 @@ export function normalizeLang(raw?: string | null): Lang {
 export const DICTIONARY = {
   en: {
     nav: {
-      homeLabel: 'Hallmark home',
+      homeLabel: 'Game9K home',
       studio: 'Studio',
       lint: 'Slop lint',
       themes: '50 Themes',
@@ -42,7 +42,7 @@ export const DICTIONARY = {
       tabGenerate: 'Build a page',
       dealTitle: 'Deal a hand.',
       dealLead:
-        'Describe what you are building. Hallmark deals three fitting themes, a layout plan, and real open-licensed photography.',
+        'Describe what you are building. Game9K deals three fitting themes, a layout plan, and real open-licensed photography.',
       auditTitle: 'Check the floor.',
       auditLead:
         'Run sloplint against any URL or markup to catch stock AI tells, weak contrast, and spacing drift.',
@@ -100,7 +100,7 @@ export const DICTIONARY = {
       primaryAction: 'Primary action',
       modelSelectLabel: 'AI model',
       modelAuto: 'Auto (rotate configured free models)',
-      modelComposer: 'Hallmark Composer (built-in, zero-key)',
+      modelComposer: 'Game9K Composer (built-in, zero-key)',
       activeProvidersHint: 'Configured on server:',
       noServerKeysHint:
         'Add MISTRAL_API_KEY, OPENROUTER_API_KEY, CLOUDFLARE_API_KEY + CLOUDFLARE_ACCOUNT_ID, GROQ_API_KEY, or GEMINI_API_KEY on Vercel to auto-enable free models.',
@@ -188,7 +188,7 @@ export const DICTIONARY = {
   },
   vi: {
     nav: {
-      homeLabel: 'Trang chủ Hallmark',
+      homeLabel: 'Trang chủ Game9K',
       studio: 'Studio',
       lint: 'Chấm Slop',
       themes: '50 Themes',
@@ -221,7 +221,7 @@ export const DICTIONARY = {
       tabGenerate: 'Dựng trang',
       dealTitle: 'Rút ba chất liệu.',
       dealLead:
-        'Mô tả sản phẩm hoặc không gian bạn đang làm. Hallmark chọn ra ba chất liệu hợp nhất, phác đồ bố cục và ảnh tư liệu bản quyền mở.',
+        'Mô tả sản phẩm hoặc không gian bạn đang làm. Game9K chọn ra ba chất liệu hợp nhất, phác đồ bố cục và ảnh tư liệu bản quyền mở.',
       auditTitle: 'Kiểm định chuẩn mực.',
       auditLead:
         'Chạy sloplint trực tiếp trên URL hoặc mã nguồn để bắt lỗi rập khuôn AI, độ tương phản yếu và lệch nhịp khoảng cách.',
@@ -279,7 +279,7 @@ export const DICTIONARY = {
       primaryAction: 'Hành động trọng tâm',
       modelSelectLabel: 'Mô hình AI',
       modelAuto: 'Tự động (xoay vòng model miễn phí)',
-      modelComposer: 'Hallmark Composer (tích hợp sẵn, không cần khóa)',
+      modelComposer: 'Game9K Composer (tích hợp sẵn, không cần khóa)',
       activeProvidersHint: 'Đã cấu hình trên máy chủ:',
       noServerKeysHint:
         'Thêm MISTRAL_API_KEY, OPENROUTER_API_KEY, CLOUDFLARE_API_KEY + CLOUDFLARE_ACCOUNT_ID, GROQ_API_KEY hoặc GEMINI_API_KEY trên Vercel để tự động hiện model miễn phí.',

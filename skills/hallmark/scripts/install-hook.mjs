@@ -28,7 +28,7 @@ function readSettings() {
   }
 }
 
-const ourHook = (h) => typeof h?.command === "string" && /hallmark[\\/]scripts[\\/]lint-hook\.mjs/.test(h.command);
+const ourHook = (h) => typeof h?.command === "string" && /Game9K[\\/]scripts[\\/]lint-hook\.mjs/.test(h.command);
 const withoutOurs = (list) => list.flatMap((e) => {
   if (!Array.isArray(e?.hooks) || !e.hooks.some(ourHook)) return [e];
   const rest = e.hooks.filter((h) => !ourHook(h));
@@ -59,12 +59,12 @@ settings.hooks.PostToolUse = withoutOurs(settings.hooks.PostToolUse);
 
 if (has("--remove")) {
   save();
-  console.log(`removed the Hallmark lint hook from ${settingsPath}`);
+  console.log(`removed the Game9K lint hook from ${settingsPath}`);
   process.exit(0);
 }
 
 settings.hooks.PostToolUse.push(hookEntry);
 mkdirSync(dirname(settingsPath), { recursive: true });
 save();
-console.log(`installed the Hallmark edit-time lint hook into ${settingsPath}`);
-console.log(`it lints Hallmark .html and .css files, and .jsx, .tsx, .vue, .svelte and .astro files inside a project with a .hallmark folder, on write; it advises and never blocks. Remove with --remove.`);
+console.log(`installed the Game9K edit-time lint hook into ${settingsPath}`);
+console.log(`it lints Game9K .html and .css files, and .jsx, .tsx, .vue, .svelte and .astro files inside a project with a .hallmark folder, on write; it advises and never blocks. Remove with --remove.`);

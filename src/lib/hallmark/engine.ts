@@ -20,8 +20,8 @@ import {
 } from '@/lib/ai/providers';
 import { getAllThemes, getThemeBySlug, type ThemeIndexItem } from './catalog';
 
-export type HallmarkGenre = 'editorial' | 'modern-minimal' | 'atmospheric' | 'playful';
-export type HallmarkJob =
+export type Game9KGenre = 'editorial' | 'modern-minimal' | 'atmospheric' | 'playful';
+export type Game9KJob =
   | 'visit'
   | 'buy'
   | 'book'
@@ -54,8 +54,8 @@ export interface DealtTheme extends ThemeIndexItem {
 
 export interface DealResult {
   seed: string;
-  genre: HallmarkGenre;
-  job: HallmarkJob;
+  genre: Game9KGenre;
+  job: Game9KJob;
   deal: DealtTheme[];
   drawPlan: string;
   photos: PhotoPick[];
@@ -112,7 +112,7 @@ function enrichPromptForMatching(prompt: string): string {
   return extras.length ? `${prompt} (${extras.join(' ')})` : prompt;
 }
 
-export function inferGenre(prompt: string): HallmarkGenre {
+export function inferGenre(prompt: string): Game9KGenre {
   const enriched = enrichPromptForMatching(prompt).toLowerCase();
   if (/\b(game|arcade|festival|hackathon|party|kids|sticker|toy|zine|comic|playful)\b/.test(enriched)) {
     return 'playful';
@@ -170,12 +170,12 @@ export function dealThemes(opts: {
 }): DealResult {
   const cleanPrompt = opts.prompt.trim().slice(0, 600) || 'Independent craft roastery and tasting room';
   const enrichedPrompt = enrichPromptForMatching(cleanPrompt);
-  const validGenres: HallmarkGenre[] = ['editorial', 'modern-minimal', 'atmospheric', 'playful'];
-  const genre: HallmarkGenre = validGenres.includes(opts.genre as HallmarkGenre)
-    ? (opts.genre as HallmarkGenre)
+  const validGenres: Game9KGenre[] = ['editorial', 'modern-minimal', 'atmospheric', 'playful'];
+  const genre: Game9KGenre = validGenres.includes(opts.genre as Game9KGenre)
+    ? (opts.genre as Game9KGenre)
     : inferGenre(cleanPrompt);
 
-  const validJobs: HallmarkJob[] = [
+  const validJobs: Game9KJob[] = [
     'visit',
     'buy',
     'book',
@@ -187,8 +187,8 @@ export function dealThemes(opts: {
     'join',
     'listen',
   ];
-  const job: HallmarkJob = validJobs.includes(opts.job as HallmarkJob)
-    ? (opts.job as HallmarkJob)
+  const job: Game9KJob = validJobs.includes(opts.job as Game9KJob)
+    ? (opts.job as Game9KJob)
     : 'visit';
 
   const reroll = Math.max(0, Math.min(10, Number(opts.reroll) || 0));
@@ -199,7 +199,7 @@ export function dealThemes(opts: {
     { encoding: 'utf8', timeout: 10000 }
   );
 
-  let parsedDeal: { seed: string; genre: HallmarkGenre; deal: DealtTheme[] } | null = null;
+  let parsedDeal: { seed: string; genre: Game9KGenre; deal: DealtTheme[] } | null = null;
   try {
     parsedDeal = JSON.parse(dealRun.stdout);
   } catch {
@@ -285,7 +285,7 @@ export async function auditTarget(opts: {
   genre?: string;
   scope?: 'page' | 'component' | 'app';
 }): Promise<AuditResult> {
-  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-audit-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'Game9K-audit-'));
   try {
     let htmlContent = '';
     let extraCss = opts.css || '';
@@ -302,7 +302,7 @@ export async function auditTarget(opts: {
         const res = await fetch(parsedUrl.href, {
           signal: controller.signal,
           headers: {
-            'User-Agent': 'HallmarkSlopAudit/2.0 (+https://usehallmark.com)',
+            'User-Agent': 'Game9KSlopAudit/2.0 (+https://hallmark-designai.vercel.app)',
             Accept: 'text/html,application/xhtml+xml',
           },
         });
@@ -416,13 +416,13 @@ function deriveBrandTitle(prompt: string, explicitBrand?: string): string {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Atelier N° 04';
 }
 
-function composeDeterministicHallmarkPage(params: {
+function composeDeterministicGame9KPage(params: {
   brandTitle: string;
   prompt: string;
   themeSlug: string;
   themeName: string;
-  genre: HallmarkGenre;
-  job: HallmarkJob;
+  genre: Game9KGenre;
+  job: Game9KJob;
   tokensCss: string;
   baseCss: string;
   fontLinksHtml: string;
@@ -435,7 +435,7 @@ function composeDeterministicHallmarkPage(params: {
   const secondPhoto = photos[1] || photos[0];
   const thirdPhoto = photos[2] || secondPhoto;
 
-  const ctaByJob: Record<HallmarkJob, { primary: string; sectionHead: string; submitLabel: string }> = isVi
+  const ctaByJob: Record<Game9KJob, { primary: string; sectionHead: string; submitLabel: string }> = isVi
     ? {
         visit: { primary: 'Xem giờ mở cửa và địa chỉ', sectionHead: 'Ghé thăm không gian', submitLabel: 'Nhận chỉ đường' },
         book: { primary: 'Đặt lịch hẹn', sectionHead: 'Chọn khung giờ ghé thăm', submitLabel: 'Xác nhận đặt lịch' },
@@ -483,7 +483,7 @@ function composeDeterministicHallmarkPage(params: {
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   ${fontLinksHtml}
   <style>
-/* Hallmark · shape: Ledger Split · genre: ${genre} · theme: ${themeName} · job: ${job} · draw: studio
+/* Game9K · shape: Ledger Split · genre: ${genre} · theme: ${themeName} · job: ${job} · draw: studio
  * hero: Stage · nav: hairline · footer: colophon · imagery: photographs · signature: material-ledger
  * axes: theme-native · posture: committed · contrast: pass · fold: pass · v2.0.0 */
 ${tokensCss}
@@ -704,7 +704,7 @@ ${baseCss}
             <span class="num">02</span>
             <div>
               <h3>${isVi ? 'Thiết kế theo chất liệu ' + escapeHtml(themeName) : 'Set in the ' + escapeHtml(themeName) + ' material'}</h3>
-              <p>${isVi ? 'Bảng màu OKLCH, tỷ lệ chữ và khoảng thở được giữ nguyên bản theo chuẩn Hallmark.' : 'Proportioned with OKLCH ink-on-paper contrast, tabular figures, and unhurried section cadence.'}</p>
+              <p>${isVi ? 'Bảng màu OKLCH, tỷ lệ chữ và khoảng thở được giữ nguyên bản theo chuẩn Game9K.' : 'Proportioned with OKLCH ink-on-paper contrast, tabular figures, and unhurried section cadence.'}</p>
             </div>
             <span class="num">11:00</span>
           </div>
@@ -775,7 +775,7 @@ ${baseCss}
   </main>
 
   <footer class="container colophon">
-    <span>${safeBrand} · Hallmark ${escapeHtml(themeName)} (${escapeHtml(themeSlug)})</span>
+    <span>${safeBrand} · Game9K ${escapeHtml(themeName)} (${escapeHtml(themeSlug)})</span>
     ${creditsHtml ? `<span>Photographs: ${creditsHtml}</span>` : ''}
   </footer>
 
@@ -908,8 +908,8 @@ async function tryFreeModelsCompose(params: {
   prompt: string;
   themeName: string;
   themeSlug: string;
-  genre: HallmarkGenre;
-  job: HallmarkJob;
+  genre: Game9KGenre;
+  job: Game9KJob;
   tokensCss: string;
   baseCss: string;
   fontLinksHtml: string;
@@ -925,7 +925,7 @@ async function tryFreeModelsCompose(params: {
     .map((p, i) => `${i + 1}. URL: ${p.file} | Alt: ${p.subject} | Credit HTML: ${p.credit}`)
     .join('\n');
 
-  const systemPrompt = `You are Hallmark v2.0.0, an anti-AI-slop web page craftsperson.
+  const systemPrompt = `You are Game9K v2.0.0, an anti-AI-slop web page craftsperson.
 Output ONLY a single complete, valid <!doctype html> document with inline <style> and minimal vanilla <script>. Do NOT wrap in markdown code fences or reasoning prose.
 Hard Floor rules:
 - Use the exact provided :root tokensCss and baseCss inside <style>.
@@ -1026,7 +1026,7 @@ Return the complete standalone <!doctype html> page now.`;
   return null;
 }
 
-export async function generateHallmarkPage(opts: {
+export async function generateGame9KPage(opts: {
   prompt: string;
   brandName?: string;
   themeSlug?: string;
@@ -1046,10 +1046,10 @@ export async function generateHallmarkPage(opts: {
   const chosenSlug = opts.themeSlug && getThemeBySlug(opts.themeSlug) ? opts.themeSlug : dealt.deal[0]?.slug || 'atelier';
   const themeDetail = getThemeBySlug(chosenSlug);
   if (!themeDetail) {
-    throw new Error(`Unknown Hallmark theme: ${chosenSlug}`);
+    throw new Error(`Unknown Game9K theme: ${chosenSlug}`);
   }
 
-  const tmp = mkdtempSync(join(tmpdir(), 'hallmark-scaffold-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'Game9K-scaffold-'));
   let tokensCss = themeDetail.tokensCss;
   let baseCss = '';
   try {
@@ -1111,7 +1111,7 @@ export async function generateHallmarkPage(opts: {
 
   const htmlCode =
     llmResult?.htmlCode ||
-    composeDeterministicHallmarkPage({
+    composeDeterministicGame9KPage({
       brandTitle,
       prompt: cleanPrompt,
       themeSlug: themeDetail.slug,
@@ -1124,7 +1124,7 @@ export async function generateHallmarkPage(opts: {
       photos,
     });
 
-  const engine = llmResult?.engineLabel || 'Hallmark Composer';
+  const engine = llmResult?.engineLabel || 'Game9K Composer';
 
   const lintResult = await auditTarget({
     mode: 'code',

@@ -48,7 +48,7 @@ interface LocalStoreData {
 }
 
 function getStorePath(): string {
-  const dir = process.env.VERCEL ? join(tmpdir(), 'hallmark-store') : join(process.cwd(), '.hallmark');
+  const dir = process.env.VERCEL ? join(tmpdir(), 'Game9K-store') : join(process.cwd(), '.hallmark');
   if (!existsSync(dir)) {
     mkdirSync(dir, { recursive: true });
   }

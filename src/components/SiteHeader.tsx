@@ -29,7 +29,7 @@ export async function SiteHeader() {
         <div className="nav__left">
           <Link href="/" className="lockup" aria-label={t.nav.homeLabel}>
             <span className="lockup__slash" aria-hidden="true">/</span>
-            hallmark
+            Game9K
           </Link>
 
           <nav className="nav__links" aria-label="Primary">

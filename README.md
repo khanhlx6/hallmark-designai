@@ -1,16 +1,14 @@
-# Hallmark
+# Game9K
 
 **A design skill for Claude Code, Codex, Cursor and OpenCode that refuses to look AI-generated.**
 
-[usehallmark.com](https://www.usehallmark.com) &nbsp;·&nbsp; fifty themes &nbsp;·&nbsp; custom on request &nbsp;·&nbsp; redesign and audit by name
-
-Made by Together AI.
+[hallmark-designai.vercel.app](https://hallmark-designai.vercel.app) &nbsp;·&nbsp; fifty themes &nbsp;·&nbsp; custom on request &nbsp;·&nbsp; redesign and audit by name
 
 <p align="center">
-  <img src="site/OG-hallmark.png" alt="Hallmark, the design skill that ends AI slop" />
+  <img src="site/OG-hallmark.png" alt="Game9K, the design skill that ends AI slop" />
 </p>
 
-Hallmark holds a hard floor and then gets out of the way. It deals three themes from a catalog of fifty materials, builds the page around what the visitor came to do, and lints the result in a real browser against the tells that read as machine-made: the eyebrow above every heading, tracked-capital labels, one coloured word in a headline, a page of empty frames or nothing but photographs, a hero that misses its screen, an email sign-up at the end of every page, a form that says thanks without sending anything. A fresh-context reviewer gets the last word.
+Game9K holds a hard floor and then gets out of the way. It deals three themes from a catalog of fifty materials, builds the page around what the visitor came to do, and lints the result in a real browser against the tells that read as machine-made: the eyebrow above every heading, tracked-capital labels, one coloured word in a headline, a page of empty frames or nothing but photographs, a hero that misses its screen, an email sign-up at the end of every page, a form that says thanks without sending anything. A fresh-context reviewer gets the last word.
 
 The gates come in tiers. The **Floor** never ships (contrast, focus, reduced motion, invented facts, a broken phone layout). **Reflex** gates are the defaults a model falls into; a build with a reason may overrule one on the record. **Finish** checks are craft detail that never blocks a ship.
 
@@ -18,20 +16,20 @@ The gates come in tiers. The **Floor** never ships (contrast, focus, reduced mot
 
 - **Fifty themes.** Each is a material (paper, type, colour, surfaces, its own components and texture) with a picture of a finished page, and the build lays out its own page in it.
 - **Built from the job.** A booking page books, a shop sells, a newsletter subscribes: the action sits where the category puts it, and the page ends on it.
-- **Custom.** Ask for a custom page and Hallmark designs from your prompt alone, under the same rules and checks.
+- **Custom.** Ask for a custom page and Game9K designs from your prompt alone, under the same rules and checks.
 - **Your real product.** Point it at a URL, a dev server or an app and it captures the screenshots itself.
 - **Real photographs.** 755 openly licensed photos, picked per subject and credited on the page.
-- **Redesign and audit.** `/hallmark redesign <path>` rebuilds a page and keeps its content and wiring; `/hallmark audit <path>` only reports.
+- **Redesign and audit.** `/Game9K redesign <path>` rebuilds a page and keeps its content and wiring; `/Game9K audit <path>` only reports.
 
 ## Themes
 
 <table>
   <tr>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/dusk/"><img src="docs/screenshots/dusk.jpg" alt="Dusk theme: Closewise, bank reconciliation" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/cobalt/"><img src="docs/screenshots/cobalt.jpg" alt="Cobalt theme: Relay, a webhook API" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/studio/"><img src="docs/screenshots/studio.jpg" alt="Studio theme: Field Office, an identity studio" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/atelier/"><img src="docs/screenshots/atelier.jpg" alt="Atelier theme: Maison Orla, a fragrance atelier" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/ribbon/"><img src="docs/screenshots/ribbon.jpg" alt="Ribbon theme: Lull, a sleep sounds app" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/dusk/"><img src="docs/screenshots/dusk.jpg" alt="Dusk theme: Closewise, bank reconciliation" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/cobalt/"><img src="docs/screenshots/cobalt.jpg" alt="Cobalt theme: Relay, a webhook API" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/studio/"><img src="docs/screenshots/studio.jpg" alt="Studio theme: Field Office, an identity studio" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/atelier/"><img src="docs/screenshots/atelier.jpg" alt="Atelier theme: Maison Orla, a fragrance atelier" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/ribbon/"><img src="docs/screenshots/ribbon.jpg" alt="Ribbon theme: Lull, a sleep sounds app" /></a></td>
   </tr>
   <tr>
     <td><b>Dusk</b><br/><sub>Closewise, bank reconciliation</sub></td>
@@ -41,11 +39,11 @@ The gates come in tiers. The **Floor** never ships (contrast, focus, reduced mot
     <td><b>Ribbon</b><br/><sub>Lull, a sleep sounds app</sub></td>
   </tr>
   <tr>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/furrow/"><img src="docs/screenshots/furrow.jpg" alt="Furrow theme: Fieldbook, farm records" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/dose/"><img src="docs/screenshots/dose.jpg" alt="Dose theme: Tandem, a family medication app" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/refract/"><img src="docs/screenshots/refract.jpg" alt="Refract theme: Bellwater Lido, an outdoor pool" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/vantage/"><img src="docs/screenshots/vantage.jpg" alt="Vantage theme: Swath, construction site scans" /></a></td>
-    <td width="20%"><a href="https://www.usehallmark.com/themes/hedgerow/"><img src="docs/screenshots/hedgerow.jpg" alt="Hedgerow theme: Five Mile Gin, a distillery" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/furrow/"><img src="docs/screenshots/furrow.jpg" alt="Furrow theme: Fieldbook, farm records" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/dose/"><img src="docs/screenshots/dose.jpg" alt="Dose theme: Tandem, a family medication app" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/refract/"><img src="docs/screenshots/refract.jpg" alt="Refract theme: Bellwater Lido, an outdoor pool" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/vantage/"><img src="docs/screenshots/vantage.jpg" alt="Vantage theme: Swath, construction site scans" /></a></td>
+    <td width="20%"><a href="https://hallmark-designai.vercel.app/themes/hedgerow/"><img src="docs/screenshots/hedgerow.jpg" alt="Hedgerow theme: Five Mile Gin, a distillery" /></a></td>
   </tr>
   <tr>
     <td><b>Furrow</b><br/><sub>Fieldbook, farm records</sub></td>
@@ -56,11 +54,11 @@ The gates come in tiers. The **Floor** never ships (contrast, focus, reduced mot
   </tr>
 </table>
 
-Ten of the fifty. A theme is a material, not a plan: it never says what a page contains or in what order, so two prompts in one theme make two different pages. Each is one file of at most 8 KB in [`references/themes/`](skills/hallmark/references/themes/) with a picture beside it; a build reads exactly one. See them all at [usehallmark.com](https://www.usehallmark.com).
+Ten of the fifty. A theme is a material, not a plan: it never says what a page contains or in what order, so two prompts in one theme make two different pages. Each is one file of at most 8 KB in [`references/themes/`](skills/hallmark/references/themes/) with a picture beside it; a build reads exactly one. See them all at [hallmark-designai.vercel.app](https://hallmark-designai.vercel.app).
 
 ## Custom
 
-Say **custom** and Hallmark drops the themes: no plan, no components, no palette recipe, only the floor, the gates and a short direction in [`direction.md`](skills/hallmark/references/direction.md) to find one idea that only this client has and let it run the page.
+Say **custom** and Game9K drops the themes: no plan, no components, no palette recipe, only the floor, the gates and a short direction in [`direction.md`](skills/hallmark/references/direction.md) to find one idea that only this client has and let it run the page.
 
 ## How a build runs
 
@@ -73,11 +71,11 @@ Each page is self-contained HTML and CSS, stamped in its first CSS comment with 
 
 ## Redesign
 
-Hallmark never starts on a design that already exists unless you name it:
+Game9K never starts on a design that already exists unless you name it:
 
 ```
-/hallmark redesign ./src/app
-/hallmark audit ./index.html
+/Game9K redesign ./src/app
+/Game9K audit ./index.html
 ```
 
 A full redesign keeps the content and the wiring and changes the system and the layout; say *keep the layout* for a restyle or *polish* for only the tells. `sloplint --before` records every link, field, handler and heading first, `sloplint --kept` fails the redesign if one went missing, and the handoff is a side-by-side before and after.
@@ -85,23 +83,23 @@ A full redesign keeps the content and the wiring and changes the system and the 
 ## Install
 
 ```
-npx skills add nutlope/hallmark -g
+npx skills add khanhlx6/hallmark-designai -g
 ```
 
 `-g` installs for every project; leave it off to install into the current one. Needs Node 18 or later. The browser checks (`sloplint --render`, screenshots) also need `npm i -g puppeteer-core` and Chrome; without them the static checks still run.
 
 | Harness | Lands in | Invoke |
 | --- | --- | --- |
-| Claude Code | `~/.claude/skills/hallmark` | `/hallmark <prompt>` or describe a new build |
-| Codex CLI | `~/.agents/skills/hallmark` | `$hallmark <prompt>` or describe a new build |
-| Cursor | finds the copies above | `/hallmark <prompt>` or describe a new build |
-| OpenCode | finds the copies above | `/hallmark <prompt>` or describe a new build |
+| Claude Code | `~/.claude/skills/game9k` | `/Game9K <prompt>` or describe a new build |
+| Codex CLI | `~/.agents/skills/game9k` | `$Game9K <prompt>` or describe a new build |
+| Cursor | finds the copies above | `/Game9K <prompt>` or describe a new build |
+| OpenCode | finds the copies above | `/Game9K <prompt>` or describe a new build |
 
-- **One harness only:** `npx skills add nutlope/hallmark -g --agent claude-code` (or `codex`, `opencode`, `cursor`, `github-copilot`).
-- **As a Claude Code plugin:** `/plugin marketplace add nutlope/hallmark`, then `/plugin install hallmark@hallmark` (invoked as `/hallmark:hallmark`).
+- **One harness only:** `npx skills add khanhlx6/hallmark-designai -g --agent claude-code` (or `codex`, `opencode`, `cursor`, `github-copilot`).
+- **As a Claude Code plugin:** `/plugin marketplace add khanhlx6/hallmark-designai`, then `/plugin install Game9K@Game9K` (invoked as `/Game9K:Game9K`).
 - **From a clone:** `node skills/hallmark/scripts/install.mjs` validates every theme and reference before it copies; `install-hook.mjs` adds an edit-time Floor check to Claude Code.
 - **Lint any page:** `node skills/hallmark/scripts/sloplint.mjs <file-or-dir> --render`.
-- **If it does not fire on its own,** name it: *use hallmark to build ...*.
+- **If it does not fire on its own,** name it: *use Game9K to build ...*.
 
 ## Inspired by
 
@@ -111,4 +109,4 @@ npx skills add nutlope/hallmark -g
 
 MIT. Use it, fork it, ship it.
 
-The photo library (`skills/hallmark/scripts/photos.json`) lists photographs hosted on Wikimedia Commons and holds no image files. Each keeps its own licence (CC0, public domain, CC BY or CC BY-SA), and Hallmark credits every one it uses on the page. It does not use stock sites (Unsplash, Pexels, Pixabay), whose terms bar AI tools from picking their images.
+The photo library (`skills/hallmark/scripts/photos.json`) lists photographs hosted on Wikimedia Commons and holds no image files. Each keeps its own licence (CC0, public domain, CC BY or CC BY-SA), and Game9K credits every one it uses on the page. It does not use stock sites (Unsplash, Pexels, Pixabay), whose terms bar AI tools from picking their images.

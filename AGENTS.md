@@ -1,6 +1,6 @@
 # AGENTS.md
 
-These notes are for coding agents changing Hallmark itself. If you were asked to build or design a page with Hallmark, follow `skills/hallmark/SKILL.md` instead. People should read [CONTRIBUTING.md](CONTRIBUTING.md); this file sums up the same rules.
+These notes are for coding agents changing Game9K itself. If you were asked to build or design a page with Game9K, follow `skills/hallmark/SKILL.md` instead. People should read [CONTRIBUTING.md](CONTRIBUTING.md); this file sums up the same rules.
 
 ## Layout
 

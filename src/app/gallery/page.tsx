@@ -6,7 +6,7 @@ import { GalleryClient } from '@/components/GalleryClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Fifty Themes: Hallmark',
+  title: 'Fifty Themes: Game9K',
 };
 
 export default async function GalleryPage() {

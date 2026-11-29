@@ -44,7 +44,7 @@ for (const name of ENTRIES) {
   }
 }
 
-// Build public/landing.html from site/index.html (usehallmark.com)
+// Build public/landing.html from site/index.html (hallmark-designai.vercel.app)
 // with Studio navigation + synchronized VI / EN bilingual toggle.
 const indexPath = join(SITE_DIR, 'index.html');
 if (existsSync(indexPath)) {
@@ -82,7 +82,7 @@ if (existsSync(indexPath)) {
 
   // 3. Add VI / EN toggle + Studio pill next to GitHub button in .nav__in
   html = html.replace(
-    /<a class="gh" href="https:\/\/github\.com\/Nutlope\/hallmark"([\s\S]*?)<\/a>/,
+    /<a class="gh" href="https:\/\/github\.com\/khanhlx6\/hallmark-designai"([\s\S]*?)<\/a>/,
     (ghMatch) => `<div class="nav__right">
         <div class="lang-seg" role="group" aria-label="Language / Ngôn ngữ">
           <button class="lang-pill" type="button" data-lang-btn="vi" aria-pressed="false" title="Tiếng Việt">VI</button>
@@ -108,7 +108,7 @@ if (existsSync(indexPath)) {
 
   // 6. Add Footer Studio links alongside GitHub & Licence
   html = html.replace(
-    '<a href="https://github.com/Nutlope/hallmark">GitHub</a>',
+    '<a href="https://github.com/khanhlx6/hallmark-designai">GitHub</a>',
     '<a href="/studio" data-i18n-foot-studio>Web Studio</a>\n        <a href="/dashboard" data-i18n-foot-saved>Saved Pages</a>\n        <a href="https://github.com/khanhlx6/hallmark-designai">GitHub</a>'
   );
 
@@ -131,11 +131,11 @@ if (existsSync(indexPath)) {
       ['.hero__sub', 'Works in Claude Code, Codex and OpenCode. One line to\\u00a0install.', 'Hoạt động trên Claude Code, Codex và OpenCode. Cài đặt chỉ với một dòng\\u00a0lệnh.'],
       ['[data-fan-deal] span', 'Deal again', 'Rút bộ khác'],
       ['#cmp-title', 'One prompt, two pages', 'Cùng một câu lệnh, hai thế giới'],
-      ['#compare .head__sub', 'On the left, Opus 5.5 alone from the prompt. On the right, the same prompt as a Hallmark theme\\u00a0page.', 'Bên trái là trang Opus 5.5 tự dựng. Bên phải là cùng yêu cầu đó qua chất liệu của\\u00a0Hallmark.'],
+      ['#compare .head__sub', 'On the left, Opus 5.5 alone from the prompt. On the right, the same prompt as a Game9K theme\\u00a0page.', 'Bên trái là trang Opus 5.5 tự dựng. Bên phải là cùng yêu cầu đó qua chất liệu của\\u00a0Game9K.'],
       ['[data-pair="0"]', 'Farm records', 'Hồ sơ nông trại'],
       ['[data-pair="1"]', 'Bank reconciliation', 'Đối soát ngân hàng'],
       ['[data-pair="2"]', 'Webhook API', 'Webhook API'],
-      ['[data-cmp-note]', 'The issue counts come from Hallmark\\u2019s linter. Scroll to read both pages, or drag the line.', 'Số lỗi được chấm trực tiếp bởi trình kiểm định sloplint của Hallmark. Cuộn để đọc cả hai trang hoặc kéo thanh chia.'],
+      ['[data-cmp-note]', 'The issue counts come from Game9K\\u2019s linter. Scroll to read both pages, or drag the line.', 'Số lỗi được chấm trực tiếp bởi trình kiểm định sloplint của Game9K. Cuộn để đọc cả hai trang hoặc kéo thanh chia.'],
       ['#how-title', 'It designs before it\\u00a0codes', 'Thiết kế trước khi viết\\u00a0mã'],
       ['#how .head__sub', 'What happens between your sentence and the\\u00a0page.', 'Điều diễn ra giữa một câu mô tả của bạn và trang web hoàn\\u00a0chỉnh.'],
       ['.how__step:nth-child(1) h3', 'Asks for your material', 'Hỏi đúng tư liệu thật'],
@@ -153,7 +153,7 @@ if (existsSync(indexPath)) {
       ['#same-title', 'Same theme, different\\u00a0pages', 'Cùng chất liệu, diện mạo\\u00a0khác'],
       ['#same .head__sub', 'Two prompts in Kiln and two in Midnight. Each build chose its own\\u00a0structure.', 'Hai đề bài trên nền Kiln và hai đề bài trên nền Midnight. Mỗi trang tự chọn cấu trúc riêng.'],
       ['#faq-title', 'Questions', 'Câu hỏi thường gặp'],
-      ['#ex-title', 'Made with Hallmark', 'Dựng bằng Hallmark'],
+      ['#ex-title', 'Made with Game9K', 'Dựng bằng Game9K'],
       ['#examples .head__sub', 'Builds and theme pages, each from a one-line prompt. Drag the wheel to look\\u00a0around.', 'Các trang thực tế khởi tạo từ một câu mô tả ngắn. Kéo vòng xoay để khám\\u00a0phá.'],
       ['.foot__line', 'Free and open source, MIT.', 'Mã nguồn mở miễn phí, giấy phép MIT.'],
       ['[data-i18n-foot-studio]', 'Web Studio', 'Web Studio'],
@@ -162,10 +162,10 @@ if (existsSync(indexPath)) {
 
     var FAQ_VI = [
       ['Có cần khóa API riêng không?', 'Không bắt buộc. Nguồn ảnh được lấy từ thư viện ảnh bản quyền mở tích hợp sẵn; khóa tạo ảnh hoặc mô hình riêng hoàn toàn tùy chọn.'],
-      ['Có thể làm lại giao diện cho trang web sẵn có không?', 'Có, khi bạn gọi đích danh: <code>/hallmark redesign ./site</code>. Công cụ giữ nguyên nội dung, liên kết và biểu mẫu của bạn, chỉ thiết kế lại diện mạo.'],
-      ['Tôi có thể bỏ qua 50 chất liệu có sẵn không?', 'Được. Hãy yêu cầu thiết kế riêng (custom) và Hallmark sẽ xây dựng hệ token mới từ đề bài của bạn nhưng vẫn giữ nguyên kỷ luật kiểm định.'],
+      ['Có thể làm lại giao diện cho trang web sẵn có không?', 'Có, khi bạn gọi đích danh: <code>/Game9K redesign ./site</code>. Công cụ giữ nguyên nội dung, liên kết và biểu mẫu của bạn, chỉ thiết kế lại diện mạo.'],
+      ['Tôi có thể bỏ qua 50 chất liệu có sẵn không?', 'Được. Hãy yêu cầu thiết kế riêng (custom) và Game9K sẽ xây dựng hệ token mới từ đề bài của bạn nhưng vẫn giữ nguyên kỷ luật kiểm định.'],
       ['Có thể đưa giao diện ứng dụng thật của tôi vào trang không?', 'Có. Chỉ cần cung cấp URL hoặc thư mục mã nguồn, công cụ sẽ tự chạy ứng dụng và chụp màn hình thực tế.'],
-      ['Có tuân theo Design System sẵn có của tôi không?', 'Có. Hallmark đọc kỹ bộ token và tài liệu <code>design.md</code> của bạn trước khi bắt đầu thiết kế.'],
+      ['Có tuân theo Design System sẵn có của tôi không?', 'Có. Game9K đọc kỹ bộ token và tài liệu <code>design.md</code> của bạn trước khi bắt đầu thiết kế.'],
       ['Nguồn ảnh nhiếp ảnh đến từ đâu?', 'Từ kho ảnh giấy phép mở trên Wikimedia Commons, được ghi nguồn tác giả đầy đủ trên mọi trang sử dụng.'],
       ['Hai người cùng dùng có ra hai trang giống hệt nhau không?', 'Không. Mỗi lần dựng tự chọn hình thái bố cục, phần mở đầu, thanh điều hướng và chân trang riêng.']
     ];
@@ -208,12 +208,12 @@ if (existsSync(indexPath)) {
       if (lang === 'vi') {
         chipL.firstChild.nodeValue = 'Chưa dùng ';
         bL.textContent = nL + ' lỗi';
-        chipR.firstChild.nodeValue = 'Có Hallmark ';
+        chipR.firstChild.nodeValue = 'Có Game9K ';
         bR.textContent = nR + ' lỗi';
       } else {
         chipL.firstChild.nodeValue = 'Without ';
         bL.textContent = nL + (nL === 1 ? ' issue' : ' issues');
-        chipR.firstChild.nodeValue = 'With Hallmark ';
+        chipR.firstChild.nodeValue = 'With Game9K ';
         bR.textContent = nR + (nR === 1 ? ' issue' : ' issues');
       }
     }

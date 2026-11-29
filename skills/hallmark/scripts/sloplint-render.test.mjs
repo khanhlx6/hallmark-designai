@@ -6,15 +6,15 @@ import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 
 // Use the production helpers unchanged, with test-only exports in a temporary module.
-const dir = mkdtempSync(join(tmpdir(), 'hallmark-render-'));
+const dir = mkdtempSync(join(tmpdir(), 'Game9K-render-'));
 const source = readFileSync(new URL('./sloplint-render.mjs', import.meta.url), 'utf8');
 const modulePath = join(dir, 'render.mjs');
 writeFileSync(modulePath, source + '\nexport { pixelBehind, pixelsAroundRing };\n');
 const { pixelBehind, pixelsAroundRing } = await import(pathToFileURL(modulePath));
 rmSync(dir, { recursive: true, force: true });
-const puppeteerPath = process.env.HALLMARK_TEST_PUPPETEER;
-const chromePath = process.env.HALLMARK_TEST_CHROME;
-const skip = !puppeteerPath || !chromePath ? 'set HALLMARK_TEST_PUPPETEER and HALLMARK_TEST_CHROME for real-browser regressions' : false;
+const puppeteerPath = process.env.Game9K_TEST_PUPPETEER;
+const chromePath = process.env.Game9K_TEST_CHROME;
+const skip = !puppeteerPath || !chromePath ? 'set Game9K_TEST_PUPPETEER and Game9K_TEST_CHROME for real-browser regressions' : false;
 
 async function withPage(run) {
   const { default: puppeteer } = await import(pathToFileURL(puppeteerPath));

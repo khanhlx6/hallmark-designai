@@ -1,8 +1,8 @@
 # Roadmap
 
-What is next for Hallmark.
+What is next for Game9K.
 
-**Where v2 stands.** Hallmark builds new pages by itself and redesigns existing ones when asked by name. A build deals three themes from a catalog of fifty materials, each with a picture of a finished page and a range for the sections without a photograph, or designs one from scratch on request. A redesign records what the page says and does before it starts, works at one of three depths (polish, restyle, full), and fails its own sweep if a link, a form field, a handler or a test hook went missing. A Floor of hard rules and a set of Reflex defaults are enforced by a zero-dependency linter that reads HTML, CSS, framework components and Tailwind classes, and with `--render` measures the page itself: the fold at three widths, contrast against the pixels behind the text, focus rings found by tabbing, section rhythm, the share of the page in photographs, heads crowding what precedes them, text cramped against its box or painted under another element. Two fresh-context reviews, of the first screen and of the finished page, close every build.
+**Where v2 stands.** Game9K builds new pages by itself and redesigns existing ones when asked by name. A build deals three themes from a catalog of fifty materials, each with a picture of a finished page and a range for the sections without a photograph, or designs one from scratch on request. A redesign records what the page says and does before it starts, works at one of three depths (polish, restyle, full), and fails its own sweep if a link, a form field, a handler or a test hook went missing. A Floor of hard rules and a set of Reflex defaults are enforced by a zero-dependency linter that reads HTML, CSS, framework components and Tailwind classes, and with `--render` measures the page itself: the fold at three widths, contrast against the pixels behind the text, focus rings found by tabbing, section rhythm, the share of the page in photographs, heads crowding what precedes them, text cramped against its box or painted under another element. Two fresh-context reviews, of the first screen and of the finished page, close every build.
 
 ---
 
@@ -21,7 +21,7 @@ What is next for Hallmark.
 - **Theme-aware motion tokens.** Per-theme `--dur-micro`, `--dur-short` and `--dur-long` from each theme's motion character, so a severe theme moves faster than a calm one without hand-tuning.
 - **Multi-page coherence.** Lock the brand axes in a `design.md`, vary the page-voice axes: different pages of one site, not different sites.
 - **Brand-first flow.** From a short product description, a complete brand (palette, type, voice, imagery through the image hook) locked into a `design.md`, then every page built against it.
-- **The edit-time hook on by default.** `scripts/install-hook.mjs` is opt-in today; a Claude Code plugin could ship it wired, so small edits to a Hallmark page keep the Floor without calling the skill.
+- **The edit-time hook on by default.** `scripts/install-hook.mjs` is opt-in today; a Claude Code plugin could ship it wired, so small edits to a Game9K page keep the Floor without calling the skill.
 - **App screens in depth.** The app scope skips the landing-page gates and names what replaces them; next are checks of its own (the four data states, table figures, a control vocabulary that holds across screens).
 
 ---

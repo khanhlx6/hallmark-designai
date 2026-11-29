@@ -1,11 +1,11 @@
-# Contributing to Hallmark
+# Contributing to Game9K
 
-Thanks for helping. Hallmark is a design skill: Markdown that a coding agent reads, plus zero-dependency Node scripts that check the pages it builds. Small, tested fixes are the easiest to merge.
+Thanks for helping. Game9K is a design skill: Markdown that a coding agent reads, plus zero-dependency Node scripts that check the pages it builds. Small, tested fixes are the easiest to merge.
 
 ## Before you start
 
 - Search the open issues and pull requests first, since someone may already be on it.
-- For a small bug fix, open a pull request directly. Issues labelled [good first issue](https://github.com/Nutlope/hallmark/labels/good%20first%20issue) are a good place to begin.
+- For a small bug fix, open a pull request directly. Issues labelled [good first issue](https://github.com/khanhlx6/hallmark-designai/labels/good%20first%20issue) are a good place to begin.
 - For a new gate, theme, flag, or anything that changes how a build runs, open an issue first so we can agree on the shape before you write it.
 - Keep each pull request to one change. Unrelated cleanups slow the review down and can get the whole pull request closed.
 
@@ -15,8 +15,8 @@ We usually close pull requests that translate or restyle the README, add banners
 
 | Path | Who gets it |
 | --- | --- |
-| `skills/hallmark/` | Every user. `npx skills add nutlope/hallmark` copies this folder, so anything you add here lands on every user's machine and in front of their agent. |
-| `site/` | Deploys as it is to [usehallmark.com](https://www.usehallmark.com/). Keep tests and notes out of it. Preview it with `npm run serve`. |
+| `skills/hallmark/` | Every user. `npx skills add khanhlx6/hallmark-designai` copies this folder, so anything you add here lands on every user's machine and in front of their agent. |
+| `site/` | Deploys as it is to [hallmark-designai.vercel.app](https://hallmark-designai.vercel.app/). Keep tests and notes out of it. Preview it with `npm run serve`. |
 | `README.md`, `ROADMAP.md`, `docs/` | Readers on GitHub. |
 | `.github/` | CI and these templates. |
 
@@ -34,9 +34,9 @@ The browser tests skip unless these four variables are set. Point `CHROME_PATH` 
 
 ```bash
 export CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-export HALLMARK_PUPPETEER="$(npm root -g)/.."
-export HALLMARK_TEST_CHROME="$CHROME_PATH"
-export HALLMARK_TEST_PUPPETEER="$(node -p "require.resolve('puppeteer-core', { paths: [process.argv[1]] })" "$(npm root -g)")"
+export Game9K_PUPPETEER="$(npm root -g)/.."
+export Game9K_TEST_CHROME="$CHROME_PATH"
+export Game9K_TEST_PUPPETEER="$(node -p "require.resolve('puppeteer-core', { paths: [process.argv[1]] })" "$(npm root -g)")"
 ```
 
 ## Run the checks
@@ -65,7 +65,7 @@ CI runs every `*.test.mjs` file in `skills/hallmark/scripts/` and in the folders
 
 ## Changing the linter
 
-sloplint runs on every page Hallmark builds, so a false alarm costs users more than a miss does.
+sloplint runs on every page Game9K builds, so a false alarm costs users more than a miss does.
 
 - Compare the output on our own pages before and after your change. Run this from the root on `main` and on your branch, and diff the two files:
 

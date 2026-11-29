@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * make-pack.mjs - compile the Hallmark skill text into a single system prompt.
+ * make-pack.mjs - compile the Game9K skill text into a single system prompt.
  *
  * Two packs:
  *   --pack floor  SKILL.md "The Floor" + "Flow" sections only,
@@ -30,7 +30,7 @@ const REFS = resolve(SKILL_DIR, "references");
 // scripts; a bare chat completion has neither, so the output contract must be
 // restated up front. Kept to three lines by design.
 const PREAMBLE = [
-  "You are running the Hallmark design skill. Produce a complete single-file index.html with all of its CSS inline in one <style> tag and any JS inline; no build step, no external images (Google Fonts via <link> is allowed).",
+  "You are running the Game9K design skill. Produce a complete single-file index.html with all of its CSS inline in one <style> tag and any JS inline; no build step, no external images (Google Fonts via <link> is allowed).",
   "You have no file system, no scripts, and no tools: apply every rule below yourself, including the slop gates, before you emit. Real copy only, no lorem ipsum, no placeholder boxes.",
   "Output the final page as ONE fenced ```html block from <!doctype html> to </html>. Emitting that block ends the task; write nothing after it.",
 ].join("\n");
