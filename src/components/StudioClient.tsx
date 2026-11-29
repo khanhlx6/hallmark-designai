@@ -6,6 +6,7 @@ import type { FreeAiProvider, FreeModelOption } from '@/lib/ai/providers';
 import { DICTIONARY } from '@/lib/i18n/dictionary';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
 import { ApplyThemeButton } from './ApplyThemeButton';
+import { DownloadAuditJsonButton } from './DownloadAuditJsonButton';
 import { useI18n } from './I18nProvider';
 import { useSiteTheme } from './SiteThemeProvider';
 
@@ -709,8 +710,8 @@ export function StudioClient({
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-4)' }}>
-                    <div style={{ textAlign: 'right' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--s-2)' }}>
+                    <div style={{ textAlign: 'right', marginRight: 'var(--s-2)' }}>
                       <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{s.score}</div>
                       <div
                         className="num"
@@ -725,6 +726,19 @@ export function StudioClient({
                         <span style={{ fontSize: '1.1rem', color: 'var(--muted)' }}>/100</span>
                       </div>
                     </div>
+                    <DownloadAuditJsonButton
+                      size="sm"
+                      audit={{
+                        id: auditResult.id,
+                        sourceLabel: auditResult.sourceLabel,
+                        sourceType: auditMode,
+                        scope: auditScope,
+                        score: auditResult.score,
+                        summary: auditResult.summary,
+                        findings: auditResult.findings,
+                      }}
+                      label={s.downloadJson}
+                    />
                     {auditResult.shareUrl && (
                       <Link href={auditResult.shareUrl} className="btn btn--line btn--sm">
                         {s.permalink}
