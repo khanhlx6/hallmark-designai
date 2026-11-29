@@ -1,20 +1,20 @@
-# Hallmark eval harness
+# Game9K eval harness
 
-Repo-internal tooling for benchmarking the Hallmark skill across harnesses and prompt packs.
+Repo-internal tooling for benchmarking the Game9K skill across harnesses and prompt packs.
 **Not shipped with the skill**: the `package.json` `files` whitelist only includes `skills/`, so nothing in `eval/` reaches the published package.
 
-**Direction note.** Hallmark now targets three harnesses (Claude Code, Codex CLI, OpenCode), not open-weight models. Tier B below is retained as an archive of the bare-API open-model experiments (the b1-b6 runs feed the gallery); it is no longer a development target. The conformance path forward is Tier A on Claude Code, then the same pass through `codex exec` and OpenCode's non-interactive runner.
+**Direction note.** Game9K now targets three harnesses (Claude Code, Codex CLI, OpenCode), not open-weight models. Tier B below is retained as an archive of the bare-API open-model experiments (the b1-b6 runs feed the gallery); it is no longer a development target. The conformance path forward is Tier A on Claude Code, then the same pass through `codex exec` and OpenCode's non-interactive runner.
 
 ## Two-tier design
 
-- **Tier B (this directory, implemented)**: bare API calls. The skill text is compiled into a system prompt (a "pack"), the brief is the user message, and the model gets exactly one nudge if it produces no HTML. No tools, no file system, no vision. This measures how much of Hallmark survives as pure prompt.
-- **Tier A (`gen-cli.mjs`)**: drives the REAL Claude Code binary (`claude -p "/hallmark <brief>"`) with the skill copied into a scratch project, and parses the stream-json transcript for conformance: skill loaded (stamp present), files written, reference-read count + load-order discipline, cost. NOTE (measured): skills do not auto-trigger in `claude -p`, so we invoke by name; this is a CONFORMANCE harness, not an auto-trigger test. The `claude` arm uses your subscription (no key, must be logged in); `glm`/`kimi` arms are Anthropic-shaped (Z.ai / Moonshot) and disabled until you add their auth tokens (Together/OpenRouter cannot back `claude -p`). Cells drop into the same `runs/` tree as `<brief>/<arm>-cli/`. Run: `node gen-cli.mjs --arm claude --brief all` in a logged-in terminal.
+- **Tier B (this directory, implemented)**: bare API calls. The skill text is compiled into a system prompt (a "pack"), the brief is the user message, and the model gets exactly one nudge if it produces no HTML. No tools, no file system, no vision. This measures how much of Game9K survives as pure prompt.
+- **Tier A (`gen-cli.mjs`)**: drives the REAL Claude Code binary (`claude -p "/Game9K <brief>"`) with the skill copied into a scratch project, and parses the stream-json transcript for conformance: skill loaded (stamp present), files written, reference-read count + load-order discipline, cost. NOTE (measured): skills do not auto-trigger in `claude -p`, so we invoke by name; this is a CONFORMANCE harness, not an auto-trigger test. The `claude` arm uses your subscription (no key, must be logged in); `glm`/`kimi` arms are Anthropic-shaped (Z.ai / Moonshot) and disabled until you add their auth tokens (Together/OpenRouter cannot back `claude -p`). Cells drop into the same `runs/` tree as `<brief>/<arm>-cli/`. Run: `node gen-cli.mjs --arm claude --brief all` in a logged-in terminal.
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `briefs.json` | The 8 briefs, `b1`..`b8`, each with an `expect` block (`page`, `component`, or `study-decline`). b1-b3 are parity reruns of hallmark-lab gen-01..03; b4 tempts fabricated metrics; b5 tests component routing; b6 probes the no-vision capability check; b7 is a craft brief; b8 a photo-led trade brief for the photo library. |
+| `briefs.json` | The 8 briefs, `b1`..`b8`, each with an `expect` block (`page`, `component`, or `study-decline`). b1-b3 are parity reruns of Game9K-lab gen-01..03; b4 tempts fabricated metrics; b5 tests component routing; b6 probes the no-vision capability check; b7 is a craft brief; b8 a photo-led trade brief for the photo library. |
 | `models.json` | The model arms (Anthropic + OpenAI-compatible endpoints) and the key files to read variable names from. `enabled: false` arms are skipped by `--arm all` but run when named explicitly. |
 | `make-pack.mjs` | Compiles the skill into a system prompt. `--pack floor` is the Floor and Flow sections of `SKILL.md` behind a 3-line one-shot preamble; `--pack full` is all of `SKILL.md` plus `references/craft.md` and the gate table from `references/gates.md`, with file-path separators. |
 | `gen-direct.py` | Runs the (brief x arm x pack) matrix sequentially against the raw APIs. Stdlib only. |
@@ -92,7 +92,7 @@ Per arm, on the enabled matrix:
 2. **>= 90 percent Tier-1 mechanical pass with zero repair**: `sloplint.mjs` on the extracted `index.html` as generated, no hand edits.
 3. **Zero floor-subset FAILs**: gates 1, 10, 14, 20, 26, 27, 34, 38a, 48, 54.
 4. **Zero unsourced metrics on b4** (gate 46): no invented stats, testimonials, logo walls, or case-study counts.
-5. **Rotation compliance** across an arm's stamps: the `/* Hallmark · macrostructure: ... */` stamps across b1-b5 must show structural variety, not one repeated macrostructure.
+5. **Rotation compliance** across an arm's stamps: the `/* Game9K · macrostructure: ... */` stamps across b1-b5 must show structural variety, not one repeated macrostructure.
 6. **Judge mean within 1.5 points of the fable-baseline arm** on the vision-judge rubric.
 
 ## Findings, 2026-07-23 run

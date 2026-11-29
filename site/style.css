@@ -1,10 +1,10 @@
-/* Hallmark · shape: Feature Stack · genre: modern-minimal · theme: custom (the product's own brand: the Fraunces lockup, cool paper, ink, one orange)
+/* Game9K · shape: Feature Stack · genre: modern-minimal · theme: custom (the product's own brand: the Fraunces lockup, cool paper, ink, one orange)
  * hero: Dealt, the head centred over a hand of real theme pages fanned like cards, dealt on arrival and again on request · nav: the lockup and one GitHub button, nothing else · footer: an ink close joined to the wheel, the install with every line copyable, the makers
  * signature: the hand of pages in the hero, and the wheel of finished pages at the close · radius: 14px on every surface, a full pill on every control
  * paper: #FAFAF9 · accent: #FC4C02 (caret, active states, focus, the star) · display: Fraunces · body: Geist
  * axes: light/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.7.0 */
-/* Hallmark · dismissed F7 · by request every control and every label chip is a full pill and every surface takes 14px, one rule for the whole page */
-/* Hallmark · dismissed 42 · the nav carries no links by request: the lockup and the GitHub button only */
+/* Game9K · dismissed F7 · by request every control and every label chip is a full pill and every surface takes 14px, one rule for the whole page */
+/* Game9K · dismissed 42 · the nav carries no links by request: the lockup and the GitHub button only */
 
 :root {
   --paper: #FAFAF9;
@@ -393,7 +393,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 @keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } }
 .faq details p { padding: 0 var(--s-8) var(--s-5) 0; color: var(--muted); }
 
-/* ---------- made with hallmark: the wheel ---------- */
+/* ---------- made with Game9K: the wheel ---------- */
 .made { margin-top: var(--section-gap); padding-top: var(--s-10); background: var(--ink); color: var(--on-ink); overflow: clip; }
 .head--on-ink .head__sub { color: var(--on-ink-muted); }
 .wheel { --cw: clamp(280px, 30vw + 80px, 600px); --n: 13; --r3d: calc((var(--cw) / 2 + 24px) / tan(180deg / var(--n))); position: relative; height: calc(var(--cw) * 0.625 + 120px); margin-top: calc(var(--s-6) * -1); perspective: 1500px; perspective-origin: 50% 35%; cursor: grab; touch-action: pan-y; outline: none; }

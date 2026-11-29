@@ -7,10 +7,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const skip = !process.env.HALLMARK_PUPPETEER || !process.env.CHROME_PATH ? 'set HALLMARK_PUPPETEER and CHROME_PATH for real-browser regressions' : false;
+const skip = !process.env.Game9K_PUPPETEER || !process.env.CHROME_PATH ? 'set Game9K_PUPPETEER and CHROME_PATH for real-browser regressions' : false;
 const script = fileURLToPath(new URL('./capture.mjs', import.meta.url));
 async function capture(routes, prepare, check, out) {
-  const dir = mkdtempSync(join(tmpdir(), 'hallmark-capture-'));
+  const dir = mkdtempSync(join(tmpdir(), 'Game9K-capture-'));
   const server = createServer((req, res) => {
     if (req.url === '/redirect') { res.writeHead(302, { Location: '/ok' }); res.end(); return; }
     const status = ['/ok', '/', '/home', '/a/b', '/a-b', '/a-b-2'].includes(req.url) ? 200 : req.url === '/missing' ? 404 : 500;

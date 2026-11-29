@@ -1,4 +1,4 @@
-// Made with Hallmark: the finished pages on a wheel. Drag or swipe to turn it (it carries on a little and settles
+// Made with Game9K: the finished pages on a wheel. Drag or swipe to turn it (it carries on a little and settles
 // on a page), use the arrows or the keyboard, or click a page at the side to bring it round. The page in front opens
 // in a new tab. While nobody touches it, the wheel turns slowly on its own, and stops for good once it is touched.
 (function () {

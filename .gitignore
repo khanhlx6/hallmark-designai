@@ -37,7 +37,7 @@ public/
 # Generation pipeline artifacts (raw outputs before commit)
 .image-cache/
 
-# Runtime state from Hallmark's own runs (per-project log, never publish)
+# Runtime state from Game9K's own runs (per-project log, never publish)
 .hallmark/
 
 # `skills` CLI install lockfile: generated whenever 'skills add' runs in this

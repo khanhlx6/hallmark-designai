@@ -1,12 +1,12 @@
 # Gates
 
-The one list of what Hallmark refuses. § 1 to § 4 load at Step 4 (§ 1 to § 3 drive the pre-emit pass, § 4 the build); § 5, the Finish checks and the judged clauses, waits for the Step 7 walk, § 6 for the two reviews. `scripts/sloplint.mjs` implements every gate tagged M and derives its tier map from this file, which wins on any disagreement.
+The one list of what Game9K refuses. § 1 to § 4 load at Step 4 (§ 1 to § 3 drive the pre-emit pass, § 4 the build); § 5, the Finish checks and the judged clauses, waits for the Step 7 walk, § 6 for the two reviews. `scripts/sloplint.mjs` implements every gate tagged M and derives its tier map from this file, which wins on any disagreement.
 
 ## 1. How a gate binds
 
 Every gate carries a **tier**, which says whether you may disagree with it:
 
-- **Floor.** Never waivable. A gate is Floor when no admired page breaks it on purpose (correctness, access, honesty, the bans), or when it is a **house rule**, a reflex so reliably machine-made that Hallmark is stricter than the field: 54 (the eyebrow), 58 (the screen budget), 63 (template punctuation) and 67 (the tracked-caps label), and no others.
+- **Floor.** Never waivable. A gate is Floor when no admired page breaks it on purpose (correctness, access, honesty, the bans), or when it is a **house rule**, a reflex so reliably machine-made that Game9K is stricter than the field: 54 (the eyebrow), 58 (the screen budget), 63 (template punctuation) and 67 (the tracked-caps label), and no others.
 - **Reflex.** A default a language model falls into. A build with a real reason may waive one on the record; past three waivers sloplint notes a house style, which belongs in a `design.md`.
 - **Finish.** Craft detail, invisible at arm's length: the F-checks (§ 5). Reported and answered, never blocking.
 - **Ledger.** Bookkeeping about repetition (32). Reports at `NOTE`, never counts toward the verdict.
@@ -22,12 +22,12 @@ Every gate carries a **tier**, which says whether you may disagree with it:
 A Reflex gate is waived in the CSS stamp block, below the critique line:
 
 ```css
-/* Hallmark · waive 47b · one frame, a real terminal capture inside · the terminal is the product being sold */
+/* Game9K · waive 47b · one frame, a real terminal capture inside · the terminal is the product being sold */
 ```
 
 Three fields: the gate, the **guard evidence**, the reason. sloplint re-derives the guard; a build that cannot state its guard usually finds it does not hold. A waiver naming a Floor gate is rejected and the gate fires. One waiver per gate, named by its clause (`47b`, not `47`). The reason is about this page and shares a word with it; one under 24 characters, boilerplate, or reused word for word on another waiver is rejected. The log entry's `waived` field records them; the same gate waived on three consecutive builds is a house style, not an exception.
 
-A Finish finding is answered the same way, `/* Hallmark · answered F3 · the display head is one word and cannot wrap */`; a `WARN` is confirmed and fixed, or dismissed on the record, `/* Hallmark · dismissed 58 · the window holds a five-row table, counted twice across the sticky pane */`.
+A Finish finding is answered the same way, `/* Game9K · answered F3 · the display head is one word and cannot wrap */`; a `WARN` is confirmed and fixed, or dismissed on the record, `/* Game9K · dismissed 58 · the window holds a five-row table, counted twice across the sticky pane */`.
 
 Words the user insists on are material, not output: `copy: verbatim` in the stamp reports the copy gates (19, 58, 69) as notes. A redesign records what it gives up with `dropped` (`redesign.md` § After).
 
@@ -44,7 +44,7 @@ Before the sweep, score the planned page 1 to 5 on six axes; anything under 3 tr
 | **R**estraint | keeps one decoration too many | lost something you liked |
 | **V**ariety | differs from the log on three of six structural axes | shares almost nothing with the last three runs |
 
-Stamp: `/* Hallmark · pre-emit critique: P5 H4 E5 S3 R5 V4 · weakest: S, hero could be any dev tool; led with the real deploy log instead of a stock dashboard */`. Name the weakest axis and the fix taken; straight 5s name what was cut to earn them. Never invent a weakness to fill the field.
+Stamp: `/* Game9K · pre-emit critique: P5 H4 E5 S3 R5 V4 · weakest: S, hero could be any dev tool; led with the real deploy log instead of a stock dashboard */`. Name the weakest axis and the fix taken; straight 5s name what was cut to earn them. Never invent a weakness to fill the field.
 
 ## 4. The gates
 
@@ -119,7 +119,7 @@ One line each. `a`/`b` clauses share a number and carry their own tier. Genre no
 | Gate | Tier | Class | The tell | The fix |
 | --- | --- | --- | --- | --- |
 | 19 | Floor | M | Copy tells: placeholder names (Jane Doe), startup clichés (Acme, Nexus), buzzwords (seamless, robust, empower, supercharge, elevate, effortless, unlock, unleash, next-generation, world-class, best-in-class, industry-leading, mission-critical, future-proof), the rebuttal cadence three or more times ("Not a feature. A platform."), "quietly trusted by", em or en dashes, filler openers ("Built for the modern team", "In today's landscape"), a stock second action beside the primary (*Learn more*, *Get started*, *Book a demo*). A stock footer line (*All rights reserved*) is a `WARN`; the page's own name is never a cliché | say what the product does, in its own nouns |
-| 20 | Floor | M | The Hallmark stamp missing from the first lines of CSS (build form or checked form) | write it |
+| 20 | Floor | M | The Game9K stamp missing from the first lines of CSS (build form or checked form) | write it |
 | 42 | Reflex | M | Chrome by reflex: the AI nav (wordmark left, inline links, button right, hairline under) or the AI footer (four link columns, social row, copyright) without the stamp naming it | decide it and name it (`nav:`, `footer:`), or build another shape |
 | 46a | Floor | M | An invented metric, testimonial, logo wall or case-study count | the user's number, a text slot (`craft.md` § 8), or nothing |
 | 46b | Reflex | J | A bare figure as the hero's only headline. Guard: user-supplied and labelled | pair it with the line that says what it means |

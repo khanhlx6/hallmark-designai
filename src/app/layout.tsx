@@ -7,7 +7,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hallmark-designai.vercel.app'),
-  title: 'Hallmark: Design taste for coding agents & web builders',
+  title: 'Game9K: Design taste for coding agents & web builders',
   description:
     'Fifty themes, an anti-slop linter, and an interactive page studio built on real design tokens.',
   icons: {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
-    title: 'Hallmark: The design skill that ends AI slop.',
+    title: 'Game9K: The design skill that ends AI slop.',
     description:
       'Fifty themes, hard anti-slop rules, and a browser studio backed by Next.js and Supabase.',
     images: ['/OG-hallmark.png'],
@@ -51,7 +51,7 @@ export default async function RootLayout({
               <div className="foot__brand">
                 <Link className="lockup lockup--on-ink" href="/">
                   <span className="lockup__slash" aria-hidden="true">/</span>
-                  hallmark
+                  Game9K
                 </Link>
                 <span>{t.footer.tagline}</span>
               </div>

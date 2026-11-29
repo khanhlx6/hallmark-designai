@@ -20,9 +20,9 @@ function main() {
   let src = "";
   try { src = readFileSync(filePath, "utf8"); } catch { return OK(); }
   if (src.length === 0) return OK();
-  const inHallmarkProject = () => { let d = dirname(filePath); for (let i = 0; i < 8; i++) { if (existsSync(join(d, ".hallmark"))) return true; const up = dirname(d); if (up === d) break; d = up; } return false; };
-  const looksHallmark = markup ? /\/\*\s*Hallmark/.test(src) : inHallmarkProject();
-  if (!looksHallmark) return OK();
+  const inGame9KProject = () => { let d = dirname(filePath); for (let i = 0; i < 8; i++) { if (existsSync(join(d, ".hallmark"))) return true; const up = dirname(d); if (up === d) break; d = up; } return false; };
+  const looksGame9K = markup ? /\/\*\s*Game9K/.test(src) : inGame9KProject();
+  if (!looksGame9K) return OK();
   const gm = src.match(/genre:\s*(editorial|modern-minimal|atmospheric|playful)/i);
   const args = [filePath, "--json", "--tier", "floor"];
   if (gm) args.push("--genre", gm[1].toLowerCase());
@@ -42,7 +42,7 @@ function main() {
   const name = filePath.split("/").pop();
   const lines = fails.slice(0, 10).map((f) => `- gate ${f.gate} (line ${f.line}): ${f.evidence} -> ${f.fix}`);
   const more = fails.length > 10 ? `\n  (+${fails.length - 10} more)` : "";
-  const ctx = `Hallmark Floor check on ${name}: ${fails.length} FAIL${fails.length === 1 ? "" : "s"}.\n${lines.join("\n")}${more}\nFix these now; the Reflex and Finish tiers run at Step 7.`;
+  const ctx = `Game9K Floor check on ${name}: ${fails.length} FAIL${fails.length === 1 ? "" : "s"}.\n${lines.join("\n")}${more}\nFix these now; the Reflex and Finish tiers run at Step 7.`;
   return OK({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: ctx } });
 }
 

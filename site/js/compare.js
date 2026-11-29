@@ -47,7 +47,7 @@
     at = Math.max(0, Math.min(100, v));
     stage.style.setProperty('--at', at + '%');
     handle.setAttribute('aria-valuenow', String(Math.round(at)));
-    handle.setAttribute('aria-valuetext', `${Math.round(at)} percent shows the page without Hallmark`);
+    handle.setAttribute('aria-valuetext', `${Math.round(at)} percent shows the page without Game9K`);
   };
   const mine = () => { touched = true; cancelAnimationFrame(sweep); };
   const fromX = (x) => { const r = stage.getBoundingClientRect(); set(((x - r.left) / r.width) * 100); };
@@ -107,8 +107,8 @@
     const swap = (srcs) => {
       bare.src = srcs[0] || `assets/cmp/${p.id}-bare-full.webp`; bare.height = p.bareH;
       hm.src = srcs[1] || `assets/cmp/${p.id}-hallmark-full.webp`; hm.height = p.hmH;
-      bare.alt = `Without Hallmark: the whole ${p.label.toLowerCase()} page Opus 5.5 on low effort built from the prompt alone.`;
-      hm.alt = `With Hallmark: the whole ${p.label.toLowerCase()} page Opus 5.5 on low effort built from the same prompt.`;
+      bare.alt = `Without Game9K: the whole ${p.label.toLowerCase()} page Opus 5.5 on low effort built from the prompt alone.`;
+      hm.alt = `With Game9K: the whole ${p.label.toLowerCase()} page Opus 5.5 on low effort built from the same prompt.`;
       fBare.textContent = say(p.bare); fHm.textContent = say(p.hm);
       pair = p; fit();
     };

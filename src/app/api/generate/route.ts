@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { generateHallmarkPage } from '@/lib/hallmark/engine';
+import { generateGame9KPage } from '@/lib/hallmark/engine';
 import { saveLocalPage } from '@/lib/storage/fallback';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const generated = await generateHallmarkPage({
+    const generated = await generateGame9KPage({
       prompt: body.prompt,
       brandName: body.brandName,
       themeSlug: body.themeSlug,

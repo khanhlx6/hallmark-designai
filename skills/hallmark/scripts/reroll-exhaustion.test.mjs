@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 
 const script = fileURLToPath(new URL('./theme.mjs', import.meta.url));
 function fixture(fn) {
-  const dir = mkdtempSync(join(tmpdir(), 'hallmark-reroll-'));
+  const dir = mkdtempSync(join(tmpdir(), 'Game9K-reroll-'));
   try {
     const run = (reroll, n = 3) => spawnSync(process.execPath,
       [script, 'deal', '--prompt', 'neighborhood bakery', '--reroll', String(reroll),

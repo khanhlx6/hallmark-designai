@@ -49,7 +49,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Hallmark version
+      label: Game9K version
       description: The commit (`git rev-parse --short HEAD` in a clone) or the date you installed.
     validations:
       required: true

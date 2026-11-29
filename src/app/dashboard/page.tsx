@@ -7,7 +7,7 @@ import { DeleteItemButton } from '@/components/DeleteItemButton';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Saved: Hallmark',
+  title: 'Saved: Game9K',
 };
 
 export default async function DashboardPage() {

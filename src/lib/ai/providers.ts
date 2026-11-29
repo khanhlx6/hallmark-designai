@@ -30,7 +30,7 @@ export const AI_PROVIDERS: Record<FreeAiProvider, ProviderConfig> = {
     keyPageUrl: 'https://openrouter.ai/keys',
     extraHeaders: {
       'HTTP-Referer': 'https://hallmark-designai.vercel.app',
-      'X-Title': 'Hallmark DesignAI',
+      'X-Title': 'Game9K DesignAI',
     },
   },
   cloudflare: {

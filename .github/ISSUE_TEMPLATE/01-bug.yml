@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. Please check that it still happens on the latest `main` first, by running `npx skills add nutlope/hallmark -g` again.
+        Thanks for reporting. Please check that it still happens on the latest `main` first, by running `npx skills add khanhlx6/hallmark-designai -g` again.
         For a linter false alarm or miss, or a page that still looks generated, pick one of the other forms.
   - type: textarea
     id: what
@@ -46,7 +46,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Hallmark version
+      label: Game9K version
       description: The commit (`git rev-parse --short HEAD` in a clone) or the date you installed.
     validations:
       required: true

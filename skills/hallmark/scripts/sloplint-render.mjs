@@ -110,7 +110,7 @@ export async function renderCheck(htmlFiles, metaIn) {
     }
   };
   const local = [process.cwd(), dirname(fileURLToPath(import.meta.url))];
-  if (process.env.HALLMARK_PUPPETEER) local.unshift(process.env.HALLMARK_PUPPETEER);
+  if (process.env.Game9K_PUPPETEER) local.unshift(process.env.Game9K_PUPPETEER);
   await tryRoots(local);
   if (!puppeteer) {
     try {
@@ -120,7 +120,7 @@ export async function renderCheck(htmlFiles, metaIn) {
     } catch {}
   }
   if (!puppeteer) {
-    const none = []; none.failed = failed; none.notRun = 'no puppeteer-core found locally, globally or via HALLMARK_PUPPETEER';
+    const none = []; none.failed = failed; none.notRun = 'no puppeteer-core found locally, globally or via Game9K_PUPPETEER';
     return none;
   }
   let chrome = [process.env.CHROME_PATH, ...CHROMES].find((p) => p && existsSync(p)) || null;
@@ -148,7 +148,7 @@ export async function renderCheck(htmlFiles, metaIn) {
         if (nav.e && !/timeout/i.test(nav.e.message)) throw nav.e;
         if (nav.r && isUrl(file) && !nav.r.ok() && nav.r.status() !== 304) throw new Error(`HTTP ${nav.r.status()} from ${file}`);
         await page.evaluate(async () => {
-          document.documentElement.classList.add('hallmark-shot');
+          document.documentElement.classList.add('Game9K-shot');
           for (const el of [document.documentElement, document.body]) if (el) el.style.setProperty('scroll-behavior', 'auto', 'important');
           const quiet = document.createElement('style');
           quiet.textContent = 'nextjs-portal, astro-dev-toolbar { display: none !important; }';

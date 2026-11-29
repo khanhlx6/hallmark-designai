@@ -1,4 +1,4 @@
-/* Hallmark: theme=atelier · genre=editorial · posture: restrained */
+/* Game9K: theme=atelier · genre=editorial · posture: restrained */
 
 :root {
   /* Palette: light paper, deep ink, one proof-reader's accent */
@@ -53,7 +53,7 @@
   --r-in:   8px;
   --r-pill: 999px;
 
-  /* Layered shadows from usehallmark.com */
+  /* Layered shadows from hallmark-designai.vercel.app */
   --sh-a04: rgba(15, 15, 14, 0.04);
   --sh-a06: rgba(15, 15, 14, 0.06);
   --sh-a08: rgba(15, 15, 14, 0.08);
@@ -189,7 +189,7 @@ code, pre, .mono {
   padding-inline: var(--gutter);
 }
 
-/* Lockup (/hallmark) */
+/* Lockup (/Game9K) */
 .lockup {
   display: inline-flex;
   align-items: baseline;
