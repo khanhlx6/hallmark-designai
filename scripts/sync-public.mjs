@@ -483,6 +483,7 @@ if (existsSync(indexPath)) {
           <button class="lang-pill" type="button" data-lang-btn="vi" aria-pressed="false" title="Tiếng Việt">VI</button>
           <button class="lang-pill" type="button" data-lang-btn="en" aria-pressed="true" title="English">EN</button>
         </div>
+        <a class="gh" href="/mcp">MCP</a>
         <a class="gh studio-pill" href="/studio" data-i18n-studio>Studio</a>
       </div>`
   );

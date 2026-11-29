@@ -44,6 +44,9 @@ export async function SiteHeader() {
             <Link href="/gallery" className="nav__link">
               {t.nav.themes}
             </Link>
+            <Link href="/mcp" className="nav__link">
+              {t.nav.mcp}
+            </Link>
             <Link href="/dashboard" className="nav__link">
               {t.nav.saved}
             </Link>
