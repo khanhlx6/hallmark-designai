@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { DownloadAuditJsonButton } from '@/components/DownloadAuditJsonButton';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { getLocalAuditById } from '@/lib/storage/fallback';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -20,11 +21,14 @@ export default async function SharedAuditPage({
 
   let audit: {
     id: string;
+    source_type?: string | null;
     source_label: string;
+    genre?: string | null;
     scope: string;
     score: number;
     summary: unknown;
     findings: unknown;
+    created_at?: string | null;
   } | null = null;
 
   try {
@@ -87,8 +91,8 @@ export default async function SharedAuditPage({
             </h1>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-4)' }}>
-            <div style={{ textAlign: 'right' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--s-3)' }}>
+            <div style={{ textAlign: 'right', marginRight: 'var(--s-1)' }}>
               <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{t.studio.score}</div>
               <div
                 className="num"
@@ -103,6 +107,20 @@ export default async function SharedAuditPage({
                 <span style={{ fontSize: '1.1rem', color: 'var(--muted)' }}>/100</span>
               </div>
             </div>
+            <DownloadAuditJsonButton
+              audit={{
+                id: audit.id,
+                sourceLabel: audit.source_label,
+                sourceType: audit.source_type ?? null,
+                scope: audit.scope,
+                genre: audit.genre ?? null,
+                score: audit.score,
+                summary,
+                findings,
+                createdAt: audit.created_at ?? null,
+              }}
+              label={t.share.downloadJson}
+            />
             <Link href="/studio?tab=audit" className="btn">
               {t.share.runAnother}
             </Link>

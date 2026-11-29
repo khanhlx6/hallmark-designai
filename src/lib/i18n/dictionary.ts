@@ -96,6 +96,7 @@ export const DICTIONARY = {
       warnings: 'warnings',
       score: 'score',
       permalink: 'Permalink',
+      downloadJson: 'Download JSON',
       zeroFindings: 'Zero findings. Every floor gate and anti-slop check passed.',
       colGate: 'Gate',
       colGrade: 'Grade',
@@ -198,6 +199,7 @@ export const DICTIONARY = {
       chars: 'chars',
       viewSource: 'View self-contained HTML source',
       runAnother: 'Run another check',
+      downloadJson: 'Download JSON',
       scope: 'scope',
     },
     mcp: {
@@ -342,6 +344,7 @@ export const DICTIONARY = {
       warnings: 'cảnh báo',
       score: 'điểm',
       permalink: 'Liên kết cố định',
+      downloadJson: 'Tải JSON lỗi',
       zeroFindings: 'Không phát hiện lỗi nào. Toàn bộ cổng kiểm định đều vượt qua.',
       colGate: 'Cổng',
       colGrade: 'Mức độ',
@@ -444,6 +447,7 @@ export const DICTIONARY = {
       chars: 'ký tự',
       viewSource: 'Xem mã nguồn HTML độc lập',
       runAnother: 'Kiểm tra trang khác',
+      downloadJson: 'Tải JSON lỗi',
       scope: 'phạm vi',
     },
     mcp: {
