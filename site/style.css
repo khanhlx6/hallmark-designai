@@ -188,8 +188,8 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .hero { position: relative; isolation: isolate; min-height: max(100svh, 760px); display: flex; flex-direction: column; padding-top: calc(var(--nav-h) + clamp(32px, 6vh, 72px)); overflow: clip; }
 .hero::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -30%; width: 120vw; height: 80%; transform: translateX(-50%); background: radial-gradient(closest-side, var(--accent-10), var(--accent-03) 55%, transparent); pointer-events: none; }
 .hero__copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero h1 { max-width: 20ch; font-size: min(clamp(2.25rem, 1.35rem + 2.7vw, 3.875rem), 7.6vh + 0.5rem); line-height: 1.04; letter-spacing: var(--display-track-h1); font-variation-settings: "opsz" 72; }
-.hero__verse { margin-top: var(--s-4); max-width: 38ch; font-family: var(--font-display); font-style: italic; font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem); line-height: 1.32; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: balance; }
+.hero h1 { max-width: 20ch; font-size: min(clamp(2.25rem, 1.35rem + 2.7vw, 3.875rem), 7.6vh + 0.5rem); line-height: 1.08; letter-spacing: var(--display-track-h1); font-variation-settings: "opsz" 72; text-wrap: balance; }
+.hero__verse { margin-top: var(--s-4); max-width: 46ch; font-family: var(--font-display); font-style: italic; font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem); line-height: 1.36; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: balance; }
 .hero__sub { margin-top: var(--s-4); max-width: 56ch; font-size: clamp(1rem, 0.94rem + 0.28vw, 1.125rem); line-height: 1.5; color: var(--muted); text-wrap: balance; }
 .install { display: inline-flex; align-items: center; gap: var(--s-3); margin-top: var(--s-6); height: 52px; padding: 0 var(--s-2) 0 var(--s-5); border-radius: var(--r-pill); background: var(--paper); box-shadow: var(--shadow-2); font-family: var(--font-mono); font-size: 0.9375rem; }
 .install__caret { color: var(--accent); }
