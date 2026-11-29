@@ -5,7 +5,7 @@
   const items = [...grid.querySelectorAll('.th')];
   const filter = document.querySelector('[data-th-filter]');
   const more = document.querySelector('[data-th-more]');
-  if (more) more.addEventListener('click', () => { grid.classList.add('is-all'); const next = grid.querySelector('.th:nth-child(11) .th__link'); if (next) next.focus(); });
+  if (more) more.addEventListener('click', () => { grid.classList.add('is-all'); const next = grid.querySelector('.th:nth-child(11) .th__link'); if (next) next.focus({ preventScroll: true }); });
 
   filter.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -29,9 +29,10 @@
   };
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(frame);
   const dOpen = dlg.querySelector('[data-th-dlg-open]');
-  let from, cur;
+  let cur, opener = null, savedX = 0, savedY = 0, closedByPointer = false;
   const visible = () => [...grid.querySelectorAll('.th:not([hidden]) .th__link')]
     .filter((link) => link.getClientRects().length > 0);
+  const allLinks = () => [...grid.querySelectorAll('.th .th__link')];
   const fillDlg = (b) => {
     cur = b;
     dName.textContent = b.dataset.name;
@@ -41,19 +42,47 @@
     page.src = `themes/${b.dataset.slug}/`;
     page.title = `The page built in the ${b.dataset.name} theme`;
     dOpen.href = `themes/${b.dataset.slug}/`;
-
   };
-  const step = (k) => { const v = visible(); const n = v.indexOf(cur); fillDlg(v[(n + k + v.length) % v.length]); };
+  const openDlgFor = (b, triggerEl) => {
+    if (!b) return;
+    savedX = window.scrollX;
+    savedY = window.scrollY;
+    opener = triggerEl || document.activeElement;
+    closedByPointer = false;
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    fillDlg(b);
+    dlg.showModal();
+    fit();
+  };
+  window.__openThemeDlg__ = (slug, triggerEl) => {
+    const b = grid.querySelector(`.th__link[data-slug="${slug}"]`);
+    if (b) openDlgFor(b, triggerEl);
+  };
+  const step = (k) => {
+    const pool = visible();
+    const list = pool.includes(cur) ? pool : allLinks();
+    const n = list.indexOf(cur);
+    fillDlg(list[(n + k + list.length) % list.length]);
+  };
   grid.addEventListener('click', (e) => {
     const b = e.target.closest('.th__link'); if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    from = b; fillDlg(b);
-    dlg.showModal(); fit();
+    openDlgFor(b, b);
   });
   dlg.querySelector('[data-th-dlg-prev]').addEventListener('click', () => step(-1));
   dlg.querySelector('[data-th-dlg-next]').addEventListener('click', () => step(1));
   dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
-  dlg.querySelector('[data-th-dlg-close]').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { const v = visible(); (v.includes(cur) ? cur : from).focus(); });
+  dlg.querySelector('[data-th-dlg-close]').addEventListener('click', () => { closedByPointer = true; dlg.close(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) { closedByPointer = true; dlg.close(); } });
+  dlg.addEventListener('close', () => {
+    if (!closedByPointer && opener && opener.isConnected && typeof opener.focus === 'function') {
+      opener.focus({ preventScroll: true });
+    } else if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    window.scrollTo(savedX, savedY);
+    requestAnimationFrame(() => window.scrollTo(savedX, savedY));
+  });
 })();

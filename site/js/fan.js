@@ -79,9 +79,14 @@
     hand.style.transform = `translateX(${(dx * 10).toFixed(1)}px)`;
   });
 
-  // a card opens its theme in the gallery below (a modified click still opens the page itself)
+  // a card opens its theme in the preview dialog without scrolling to the gallery below
   hand.addEventListener('click', (e) => {
     const c = e.target.closest('.card'); if (!c || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (typeof window.__openThemeDlg__ === 'function') {
+      e.preventDefault();
+      window.__openThemeDlg__(c.dataset.slug, c);
+      return;
+    }
     const link = document.querySelector(`.th__link[data-slug="${c.dataset.slug}"]`);
     if (!link) return;
     e.preventDefault(); link.click();
