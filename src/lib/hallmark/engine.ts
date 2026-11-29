@@ -19,6 +19,9 @@ import {
   type FreeModelOption,
 } from '@/lib/ai/providers';
 import {
+  FONTZZ_ASSET_VERSION,
+  THEME_SITE_URL,
+  buildDualFontFaceCss,
   fetchFontzzFamilyViaMcp,
   type FontzzFamilyRecord,
 } from '@/lib/fontzz/mcp-client';
@@ -1054,7 +1057,11 @@ function applyFontzzToTokensCss(tokensCss: string, font: FontzzFamilyRecord): st
   } else if (font.group === 'sans' || font.group === 'serif') {
     updated = updated.replace(/--font-body\s*:\s*[^;]+;/, `--font-body: ${stack};`);
   }
-  return `${font.css}\n\n${updated}\n\nhtml, body { font-optical-sizing: auto; }\nem, i { font-style: italic; font-variation-settings: "ital" 1; }`;
+  const standaloneCss = buildDualFontFaceCss(
+    font.name,
+    `${THEME_SITE_URL}/fonts/${font.slug}.woff2?v=${FONTZZ_ASSET_VERSION}`
+  );
+  return `${standaloneCss}\n\n${updated}\n\nhtml, body { font-optical-sizing: auto; }\nem, i { font-style: italic; font-variation-settings: "ital" 1; }`;
 }
 
 export async function generateGame9KPage(opts: {
@@ -1104,7 +1111,7 @@ export async function generateGame9KPage(opts: {
   let fontLinksHtml = themeDetail.fontLinksHtml;
   if (chosenFont) {
     tokensCss = applyFontzzToTokensCss(tokensCss, chosenFont);
-    fontLinksHtml = `<link rel="preconnect" href="https://game9k-fontzz.vercel.app" crossorigin />\n${fontLinksHtml}`;
+    fontLinksHtml = `<link rel="preconnect" href="${THEME_SITE_URL}" crossorigin />\n${fontLinksHtml}`;
   }
 
   const subjects = extractPhotoSubjects(cleanPrompt);

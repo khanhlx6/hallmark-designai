@@ -26,9 +26,10 @@ export interface FontzzFamilyRecord {
   vi: FontzzViCopy;
 }
 
+export const THEME_SITE_URL = 'https://game9k-theme.vercel.app';
 export const FONTZZ_SITE_URL = 'https://game9k-fontzz.vercel.app';
 export const FONTZZ_MCP_URL = 'https://game9k-fontzz.vercel.app/mcp';
-export const FONTZZ_ASSET_VERSION = '2';
+export const FONTZZ_ASSET_VERSION = '3';
 export const FONTZZ_GLYPH_COUNT = 386;
 export const FONTZZ_AXES = ['wght 100-900', 'ital 0-1', 'opsz 8-72'] as const;
 export const FONTZZ_ALL_ZIP_URL = `${FONTZZ_SITE_URL}/downloads/fontzz-all.zip?v=${FONTZZ_ASSET_VERSION}`;
@@ -308,7 +309,7 @@ function makeSeed(
       : group === 'serif'
         ? 'ui-serif, serif'
         : 'system-ui, sans-serif';
-  const fontUrl = withFontzzAssetVersion(`${FONTZZ_SITE_URL}/fonts/${slug}.woff2`);
+  const fontUrl = withFontzzAssetVersion(`/fonts/${slug}.woff2`);
   const downloadUrl = withFontzzAssetVersion(
     `${FONTZZ_SITE_URL}/downloads/${encodeURIComponent(name)}.zip`
   );
@@ -432,7 +433,7 @@ export function buildFontzzAgentPrompt(font: FontzzFamilyRecord): string {
     `Install the ${font.name} typeface from Game9K Fontzz (${FONTZZ_SITE_URL}) in this project and make it the main reading and display font. It is one variable WOFF2 file (386 glyphs, full Vietnamese coverage) with weight (wght 100-900), italic (ital 0-1) and optical size (opsz 8-72) axes${tabularNote}.`,
     '',
     `1. Download into public/fonts/${font.slug}.woff2:`,
-    `   curl -fL --create-dirs -o public/fonts/${font.slug}.woff2 ${FONTZZ_SITE_URL}/fonts/${font.slug}.woff2`,
+    `   curl -fL --create-dirs -o public/fonts/${font.slug}.woff2 "${THEME_SITE_URL}/fonts/${font.slug}.woff2?v=${FONTZZ_ASSET_VERSION}"`,
     '2. Register both normal and italic @font-face rules with optical sizing in your global stylesheet:',
     buildDualFontFaceCss(font.name, `/fonts/${font.slug}.woff2`),
     `   body { font-family: "${font.name}", ${font.fallback}; font-optical-sizing: auto; }`,
@@ -486,10 +487,12 @@ function normalizeRemoteFont(raw: Record<string, unknown>): FontzzFamilyRecord |
         : group === 'serif'
           ? 'ui-serif, serif'
           : 'system-ui, sans-serif';
-  const rawFontUrl =
-    typeof raw.fontUrl === 'string' && raw.fontUrl
+  // Prefer locally rebuilt v3 Vietnamese-complete WOFF2 bundle for all 36 families
+  const rawFontUrl = seed
+    ? seed.fontUrl
+    : typeof raw.fontUrl === 'string' && raw.fontUrl
       ? raw.fontUrl
-      : `${FONTZZ_SITE_URL}/fonts/${slug}.woff2`;
+      : `/fonts/${slug}.woff2`;
   const fontUrl = withFontzzAssetVersion(rawFontUrl);
   const rawDownloadUrl =
     typeof raw.downloadUrl === 'string' && raw.downloadUrl
