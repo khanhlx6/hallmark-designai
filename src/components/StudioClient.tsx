@@ -817,13 +817,20 @@ export function StudioClient({
                   onChange={(e) => setGenFont(e.target.value)}
                 >
                   <option value="">{s.fontThemeDefault}</option>
-                  {(['sans', 'serif', 'display', 'mono'] as const).map((group) => (
-                    <optgroup key={group} label={`${group.toUpperCase()} · Fontzz MCP`}>
+                  {(
+                    [
+                      ['sans', t.mcp.fontzzGroupSans],
+                      ['serif', t.mcp.fontzzGroupSerif],
+                      ['display', t.mcp.fontzzGroupDisplay],
+                      ['mono', t.mcp.fontzzGroupMono],
+                    ] as const
+                  ).map(([group, groupLabel]) => (
+                    <optgroup key={group} label={`${groupLabel} · Fontzz MCP`}>
                       {fontzzFonts
                         .filter((f) => f.group === group)
                         .map((f) => (
                           <option key={f.slug} value={f.slug}>
-                            {f.name} ({f.style})
+                            {f.name} ({lang === 'vi' ? f.vi.style : f.style})
                           </option>
                         ))}
                     </optgroup>

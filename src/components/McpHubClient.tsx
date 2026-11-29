@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
-import { FONTZZ_MCP_URL, type FontzzGroup } from '@/lib/fontzz/mcp-client';
+import {
+  buildFontzzAgentPrompt,
+  buildHarmonizedStack,
+  callFontzzMcpRpc,
+  FONTZZ_ALL_ZIP_URL,
+  FONTZZ_MCP_URL,
+  type FontzzGroup,
+} from '@/lib/fontzz/mcp-client';
 import type { HighlightsThemePack } from '@/lib/mcp/highlights-adapter';
 import { useI18n } from './I18nProvider';
 import { useSiteTheme } from './SiteThemeProvider';
@@ -23,6 +30,8 @@ const READER_CURATED_SLUGS = [
   'darkroom',
 ];
 
+const PREVIEW_WEIGHTS = [100, 300, 400, 500, 700, 900] as const;
+
 export function McpHubClient({
   packs,
   mcpUrl,
@@ -40,10 +49,14 @@ export function McpHubClient({
   const [outputTab, setOutputTab] = useState<OutputTab>('bridge');
   const [groundFilter, setGroundFilter] = useState<GroundFilter>('all');
   const [fontGroupFilter, setFontGroupFilter] = useState<FontGroupFilter>('all');
+  const [fontWeight, setFontWeight] = useState<number>(400);
+  const [customSample, setCustomSample] = useState<string>('');
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(READER_CURATED_SLUGS);
   const [copiedKey, setCopiedKey] = useState<string>('');
   const [rpcOutput, setRpcOutput] = useState<string>('');
   const [rpcLoading, setRpcLoading] = useState<boolean>(false);
+  const [fontzzRpcOutput, setFontzzRpcOutput] = useState<string>('');
+  const [fontzzRpcLoading, setFontzzRpcLoading] = useState<boolean>(false);
 
   function copyText(key: string, value: string) {
     navigator.clipboard?.writeText(value).catch(() => {});
@@ -154,7 +167,7 @@ export function McpHubClient({
     const rows = activePacks
       .map(
         (p) =>
-          `  { key: ${JSON.stringify(p.key)}, label: ${JSON.stringify(p.label)}, bg: ${JSON.stringify(p.bg)}, fg: ${JSON.stringify(p.fg)}, dark: ${p.dark} },`
+          `  { key: ${JSON.stringify(p.key)}, label: ${JSON.stringify(p.label)}, bg: ${JSON.stringify(p.bg)}, fg: ${JSON.stringify(p.fg)}, dark: ${JSON.stringify(p.dark)} },`
       )
       .join('\n');
     return `// Paste into 9K-Highlights/lib/settings.ts\nexport const GAME9K_MCP_THEMES = [\n${rows}\n] as const;`;
@@ -201,6 +214,36 @@ export function McpHubClient({
     }
   }
 
+  async function runLiveFontzzMcpCall() {
+    setFontzzRpcLoading(true);
+    try {
+      const targetSlugs = siteFontSlug
+        ? [siteFontSlug]
+        : visibleFonts.slice(0, 3).map((f) => f.slug);
+      const data = await callFontzzMcpRpc(
+        'tools/call',
+        {
+          name: 'generate_font_css',
+          arguments: { slugs: targetSlugs },
+        },
+        FONTZZ_MCP_URL
+      );
+      setFontzzRpcOutput(JSON.stringify(data, null, 2));
+    } catch {
+      // Server-side proxy fallback when running in restricted network sandboxes
+      try {
+        const slugParam = siteFontSlug || 'vellum';
+        const res = await fetch(`/api/fontzz?slug=${encodeURIComponent(slugParam)}`);
+        const data = await res.json();
+        setFontzzRpcOutput(JSON.stringify(data, null, 2));
+      } catch (inner) {
+        setFontzzRpcOutput(String(inner));
+      }
+    } finally {
+      setFontzzRpcLoading(false);
+    }
+  }
+
   const currentCode =
     outputTab === 'bridge'
       ? bridgeCode
@@ -215,10 +258,13 @@ export function McpHubClient({
       ? [
           ['list_themes', 'Lọc & tìm kiếm 50 theme Game9K kèm mã hex bg / fg / accent cho 9K-Highlights.'],
           ['export_9k_highlights_themes', 'Xuất trọn bộ [data-theme] CSS, mảng THEMES cho lib/settings.ts và cầu nối runtime MCP.'],
-          ['list_fontzz_fonts', 'Truy vấn trực tuyến Game9K-Fontzz MCP (36 họ chữ biến thiên WOFF2 + mã @font-face).'],
+          ['list_fontzz_fonts', 'Truy vấn trực tuyến Game9K-Fontzz MCP (36 bộ font biến thiên WOFF2 + mã @font-face).'],
           ['get_theme', 'Đọc chi tiết thông số OKLCH, font chữ, quy tắc thiết kế và CSS của 1 theme bất kỳ.'],
           ['deal_themes', 'Rút 3 chất liệu phù hợp nhất cho chủ đề bài đọc hoặc sản phẩm.'],
           ['audit_slop', 'Chấm điểm chống AI slop trên HTML / CSS / JSX / TSX.'],
+          ['Fontzz: list_font_families', 'Duyệt & tìm kiếm 36 bộ font biến thiên WOFF2 trực tiếp trên game9k-fontzz.vercel.app/mcp.'],
+          ['Fontzz: get_font_family', 'Lấy chi tiết bộ font, tệp WOFF2, ZIP tải về, bản quyền SIL OFL 1.1 và @font-face.'],
+          ['Fontzz: generate_font_css', 'Xuất mã @font-face cho danh sách font đã chọn hoặc toàn bộ ["all"].'],
         ]
       : [
           ['list_themes', 'Search & filter all 50 Game9K themes with hex bg / fg / accent swatches for 9K-Highlights.'],
@@ -227,6 +273,9 @@ export function McpHubClient({
           ['get_theme', 'Inspect full OKLCH & hex tokens, font stylesheets, voice, and do-nots for one theme.'],
           ['deal_themes', 'Deal 3 curated themes tailored to an article topic or product prompt.'],
           ['audit_slop', 'Run sloplint anti-slop checks on HTML, CSS, JSX, or TSX markup.'],
+          ['Fontzz: list_font_families', 'Browse & filter all 36 variable WOFF2 font families on game9k-fontzz.vercel.app/mcp.'],
+          ['Fontzz: get_font_family', 'Fetch full family metadata, WOFF2 asset URL, ZIP download, weights, and @font-face CSS.'],
+          ['Fontzz: generate_font_css', 'Generate hosted @font-face CSS for selected slugs or ["all"].'],
         ];
 
   return (
@@ -512,34 +561,57 @@ export function McpHubClient({
             gap: 'var(--s-3)',
           }}
         >
-          <div>
+          <div style={{ display: 'grid', gap: 'var(--s-1)' }}>
             <h2 style={{ fontSize: 'var(--text-h3)', margin: 0 }}>{m.fontzzTitle}</h2>
-            <p style={{ margin: 'var(--s-1) 0 0', color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
+            <p style={{ margin: 0, color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
               {m.fontzzSub}
             </p>
+            <p style={{ margin: 0, color: 'var(--muted)', fontSize: 'var(--text-micro)' }}>
+              {m.fontzzCoverageNote}
+            </p>
           </div>
-          <span className="meta-tag">
-            {fontzzLive ? m.fontzzLiveBadge : m.fontzzSeedBadge}
-          </span>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-2)', alignItems: 'center' }}>
+            <span className="meta-tag">
+              {fontzzLive ? m.fontzzLiveBadge : m.fontzzSeedBadge}
+            </span>
+            <a
+              href={FONTZZ_ALL_ZIP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--line btn--sm"
+            >
+              {m.fontzzDownloadAll}
+            </a>
+            <button
+              type="button"
+              className="btn btn--sm"
+              disabled={fontzzRpcLoading}
+              onClick={runLiveFontzzMcpCall}
+            >
+              {fontzzRpcLoading ? m.fontzzTestingRpcBtn : m.fontzzTestRpcBtn}
+            </button>
+          </div>
         </div>
 
+        {/* Filter Groups + Variable Weight Selector */}
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 'var(--s-2)',
+            gap: 'var(--s-3)',
           }}
         >
           <div className="seg" role="tablist" aria-label="Fontzz groups">
             {(
               [
                 ['all', m.fontzzAllGroups],
-                ['sans', 'Sans (12)'],
-                ['serif', 'Serif (12)'],
-                ['display', 'Display (9)'],
-                ['mono', 'Mono (3)'],
+                ['sans', `${m.fontzzGroupSans} (12)`],
+                ['serif', `${m.fontzzGroupSerif} (12)`],
+                ['display', `${m.fontzzGroupDisplay} (9)`],
+                ['mono', `${m.fontzzGroupMono} (3)`],
               ] as Array<[FontGroupFilter, string]>
             ).map(([val, label]) => (
               <button
@@ -555,20 +627,67 @@ export function McpHubClient({
             ))}
           </div>
 
-          {siteFontSlug && (
-            <button
-              type="button"
-              className="btn btn--line btn--sm"
-              onClick={() => setSiteFont('')}
-            >
-              {m.fontzzResetSite}
-            </button>
-          )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--s-2)' }}>
+            <span style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)' }}>
+              {m.fontzzWeightLabel}:
+            </span>
+            <div className="seg" role="group" aria-label={m.fontzzWeightLabel}>
+              {PREVIEW_WEIGHTS.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  aria-selected={fontWeight === w}
+                  className="pill"
+                  onClick={() => setFontWeight(w)}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+
+            {siteFontSlug && (
+              <button
+                type="button"
+                className="btn btn--line btn--sm"
+                onClick={() => setSiteFont('')}
+              >
+                {m.fontzzResetSite}
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Live Editable Specimen Input */}
+        <input
+          type="text"
+          className="input"
+          value={customSample}
+          onChange={(e) => setCustomSample(e.target.value)}
+          placeholder={m.fontzzPreviewPlaceholder}
+          aria-label={m.fontzzPreviewPlaceholder}
+        />
+
+        {fontzzRpcOutput && (
+          <pre className="mcp-pre">{fontzzRpcOutput}</pre>
+        )}
 
         <div className="mcp-font-grid">
           {visibleFonts.map((f) => {
             const isActive = siteFontSlug === f.slug;
+            const styleLabel = lang === 'vi' ? f.vi.style : f.style;
+            const descLabel = lang === 'vi' ? f.vi.description : f.description;
+            const specimenText =
+              customSample.trim() ||
+              (lang === 'vi' ? f.vi.headline : f.sample);
+            const groupLabel =
+              f.group === 'sans'
+                ? m.fontzzGroupSans
+                : f.group === 'serif'
+                  ? m.fontzzGroupSerif
+                  : f.group === 'display'
+                    ? m.fontzzGroupDisplay
+                    : m.fontzzGroupMono;
+
             return (
               <article
                 key={f.slug}
@@ -584,28 +703,40 @@ export function McpHubClient({
                       gap: 'var(--s-2)',
                     }}
                   >
-                    <strong style={{ fontSize: 'var(--text-small)', color: 'var(--ink)' }}>
-                      {f.name}
-                    </strong>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          width: 8,
+                          height: 8,
+                          background: f.accent,
+                          display: 'inline-block',
+                        }}
+                      />
+                      <strong style={{ fontSize: 'var(--text-small)', color: 'var(--ink)' }}>
+                        {f.name}
+                      </strong>
+                    </span>
                     <span className="mono" style={{ fontSize: '0.6875rem', color: 'var(--muted)' }}>
-                      {f.group} · {f.style}
+                      {groupLabel} · {styleLabel}
                     </span>
                   </div>
 
                   <p
                     style={{
                       margin: 0,
-                      fontFamily: `"${f.name}", ${f.fallback}`,
+                      fontFamily: buildHarmonizedStack(f),
+                      fontWeight,
                       fontSize: '1.25rem',
                       lineHeight: 1.25,
                       color: 'var(--ink)',
                     }}
                   >
-                    {f.sample}
+                    {specimenText}
                   </p>
 
                   <p style={{ margin: 0, fontSize: 'var(--text-micro)', color: 'var(--muted)' }}>
-                    {f.description}
+                    {descLabel}
                   </p>
                 </div>
 
@@ -630,6 +761,21 @@ export function McpHubClient({
                   >
                     {copiedKey === `font-${f.slug}` ? m.copiedBtn : m.fontzzCopyCss}
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn--line btn--sm"
+                    onClick={() => copyText(`agent-${f.slug}`, buildFontzzAgentPrompt(f))}
+                  >
+                    {copiedKey === `agent-${f.slug}` ? m.copiedBtn : m.fontzzGiveAgent}
+                  </button>
+                  <a
+                    href={f.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn--line btn--sm"
+                  >
+                    .zip
+                  </a>
                 </div>
               </article>
             );

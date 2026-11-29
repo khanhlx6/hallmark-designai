@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
 export async function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname === '/mcp') {
+  const pathname = request.nextUrl.pathname;
+  if (pathname.toLowerCase() === '/mcp') {
     const accept = request.headers.get('accept') || '';
     const isRpcCall =
       request.method === 'POST' ||
@@ -14,6 +15,12 @@ export async function middleware(request: NextRequest) {
       const target = request.nextUrl.clone();
       target.pathname = '/api/mcp';
       return NextResponse.rewrite(target);
+    }
+
+    if (pathname !== '/mcp') {
+      const target = request.nextUrl.clone();
+      target.pathname = '/mcp';
+      return NextResponse.redirect(target, 308);
     }
   }
 

@@ -452,7 +452,8 @@ if (existsSync(indexPath)) {
     function buildFontCss(f) {
       if (!f) return '';
       var face = '@font-face{font-family:"' + f.name + '";src:url("' + f.fontUrl + '") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}';
-      var stack = '"' + f.name + '", ' + f.fallback;
+      var harmon = f.group === 'mono' ? '"Geist Mono", ' : (f.group === 'serif' ? '"Newsreader", ' : '"Geist", ');
+      var stack = '"' + f.name + '", ' + harmon + f.fallback;
       var vars = f.group === 'mono'
         ? '--font-mono:' + stack + ';--font-display:' + stack + ';--font-brand:' + stack + ';'
         : (f.group === 'display'
@@ -547,7 +548,7 @@ if (existsSync(indexPath)) {
           jsonrpc: '2.0',
           id: 1,
           method: 'tools/call',
-          params: { name: 'list_font_families', arguments: { limit: 100 } }
+          params: { name: 'list_font_families', arguments: {} }
         })
       })
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -605,7 +606,7 @@ if (existsSync(indexPath)) {
       const opts = items
         .map(([slug, name, , style]) => `<option value="${slug}">${name} (${style})</option>`)
         .join('');
-      return `<optgroup label="${gLabel}">${opts}</optgroup>`;
+      return `<optgroup label="${gLabel}" data-font-group="${gKey}">${opts}</optgroup>`;
     })
     .join('');
 
@@ -887,6 +888,18 @@ if (existsSync(indexPath)) {
         var k = grp.getAttribute('data-theme-group');
         if (k && GROUP_LABELS[k]) {
           grp.setAttribute('label', currentLang === 'vi' ? GROUP_LABELS[k][1] : GROUP_LABELS[k][0]);
+        }
+      });
+      var FONT_GROUP_LABELS = {
+        sans: ['Sans · Fontzz MCP', 'Không chân · Fontzz MCP'],
+        serif: ['Serif · Fontzz MCP', 'Có chân · Fontzz MCP'],
+        display: ['Display · Fontzz MCP', 'Trưng bày · Fontzz MCP'],
+        mono: ['Mono · Fontzz MCP', 'Đơn cách · Fontzz MCP']
+      };
+      document.querySelectorAll('[data-font-group]').forEach(function (grp) {
+        var k = grp.getAttribute('data-font-group');
+        if (k && FONT_GROUP_LABELS[k]) {
+          grp.setAttribute('label', currentLang === 'vi' ? FONT_GROUP_LABELS[k][1] : FONT_GROUP_LABELS[k][0]);
         }
       });
 
