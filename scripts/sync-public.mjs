@@ -299,7 +299,7 @@ if (existsSync(indexPath)) {
     .lang-seg, .mode-seg { display: inline-flex; align-items: center; padding: 3px; gap: 2px; height: 36px; border-radius: var(--r-pill); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
     .lang-pill, .mode-pill { appearance: none; -webkit-appearance: none; border: 0; background: transparent; cursor: pointer; font-family: var(--font-body); display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--text-small); font-weight: 500; color: var(--muted); transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
     .lang-pill:hover, .mode-pill:hover { color: var(--ink); }
-    .lang-pill[aria-pressed="true"], .mode-pill[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
+    .lang-pill[aria-pressed="true"], .mode-pill[aria-pressed="true"] { background: var(--pill-active, var(--paper)); color: var(--ink); box-shadow: inset 0 0 0 1px var(--pill-active-ring, var(--line)), var(--shadow-1); }
     .mode-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
     .nav.is-dark .lang-seg, .nav.is-dark .mode-seg { background: var(--ink-raise); box-shadow: inset 0 0 0 1px var(--on-ink-line); }
     .nav.is-dark .lang-pill, .nav.is-dark .mode-pill { color: var(--on-ink-muted); }
@@ -334,6 +334,8 @@ if (existsSync(indexPath)) {
       '--muted:#9A9A92;' +
       '--line:#2B2B28;' +
       '--line-2:#3D3D38;' +
+      '--pill-active:#2F2F2B;' +
+      '--pill-active-ring:#4A4A43;' +
       '--accent:#FF5D1A;' +
       '--accent-soft:color-mix(in oklab, var(--accent) 16%, transparent);' +
       '--accent-10:color-mix(in oklab, var(--accent) 12%, transparent);' +
@@ -381,6 +383,8 @@ if (existsSync(indexPath)) {
         ? 'color-mix(in oklab, var(--paper) 92%, var(--ink) 8%)'
         : 'color-mix(in oklab, var(--paper) 72%, #ffffff 28%)';
       var whiteVal = wantDark ? 'color-mix(in oklab, var(--paper) 88%, var(--ink) 12%)' : '#FFFFFF';
+      var pillActive = wantDark ? 'color-mix(in oklab, var(--paper-2) 80%, var(--ink) 20%)' : 'color-mix(in oklab, var(--paper) 65%, #ffffff 35%)';
+      var pillActiveRing = wantDark ? 'color-mix(in oklab, var(--ink) 28%, var(--paper) 72%)' : 'color-mix(in oklab, var(--ink) 18%, var(--paper) 82%)';
       var fonts = '';
       if (p.fontDisplay) fonts += '--font-display:' + p.fontDisplay + ';--font-brand:' + p.fontDisplay + ';';
       if (p.fontBody) fonts += '--font-body:' + p.fontBody + ';';
@@ -395,6 +399,8 @@ if (existsSync(indexPath)) {
         '--muted:' + muted + ';' +
         '--line:' + line + ';' +
         '--line-2:color-mix(in oklab, var(--ink) 24%, var(--paper) 76%);' +
+        '--pill-active:' + pillActive + ';' +
+        '--pill-active-ring:' + pillActiveRing + ';' +
         '--accent:' + p.accent + ';' +
         '--accent-soft:color-mix(in oklab, var(--accent) 14%, transparent);' +
         '--accent-10:color-mix(in oklab, var(--accent) 10%, transparent);' +

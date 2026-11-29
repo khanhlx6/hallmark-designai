@@ -81,7 +81,7 @@ export function StudioClient({
 
   // --- AUDIT STATE ---
   const [auditMode, setAuditMode] = useState<'code' | 'url'>('code');
-  const [auditUrl, setAuditUrl] = useState('https://hallmark-designai.vercel.app');
+  const [auditUrl, setAuditUrl] = useState('https://9k-highlights.vercel.app/');
   const [auditCode, setAuditCode] = useState('');
   const [auditScope, setAuditScope] = useState<'page' | 'component' | 'app'>('page');
   const [auditing, setAuditing] = useState(false);
@@ -642,8 +642,11 @@ export function StudioClient({
                     type="url"
                     className="input mono"
                     value={auditUrl}
-                    onChange={(e) => setAuditUrl(e.target.value)}
-                    placeholder="https://example.com"
+                    onChange={(e) => {
+                      setAuditUrl(e.target.value);
+                      if (auditError) setAuditError(null);
+                    }}
+                    placeholder="https://9k-highlights.vercel.app/"
                     required
                   />
                 </label>

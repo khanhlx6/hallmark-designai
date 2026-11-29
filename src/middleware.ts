@@ -3,6 +3,10 @@ import { updateSession } from '@/lib/supabase/middleware';
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  if (pathname === '/' && request.nextUrl.searchParams.has('_rsc')) {
+    return new NextResponse(null, { status: 204 });
+  }
+
   if (pathname.toLowerCase() === '/mcp') {
     const accept = request.headers.get('accept') || '';
     const isRpcCall =

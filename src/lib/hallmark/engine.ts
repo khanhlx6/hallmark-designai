@@ -296,29 +296,44 @@ export async function auditTarget(opts: {
     let sourceLabel = 'Pasted markup';
 
     if (opts.mode === 'url') {
-      if (!opts.url) throw new Error('Please provide a valid URL to audit.');
-      const parsedUrl = isSafeExternalUrl(opts.url.trim());
+      if (!opts.url || !opts.url.trim()) {
+        throw new Error('Please provide a valid URL to audit.');
+      }
+      const normalizedInput = /^https?:\/\//i.test(opts.url.trim())
+        ? opts.url.trim()
+        : `https://${opts.url.trim()}`;
+      const parsedUrl = isSafeExternalUrl(normalizedInput);
       sourceLabel = parsedUrl.href;
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
+      const timer = setTimeout(() => controller.abort(), 14000);
       try {
         const res = await fetch(parsedUrl.href, {
           signal: controller.signal,
+          redirect: 'follow',
           headers: {
-            'User-Agent': 'Game9KSlopAudit/2.0 (+https://hallmark-designai.vercel.app)',
-            Accept: 'text/html,application/xhtml+xml',
+            'User-Agent': 'Game9KSlopAudit/2.0 (+https://game9k-theme.vercel.app)',
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           },
         });
         if (!res.ok) {
-          throw new Error(`Remote page responded with HTTP ${res.status}.`);
+          throw new Error(`Remote page (${parsedUrl.hostname}) responded with HTTP ${res.status}.`);
         }
         htmlContent = (await res.text()).slice(0, 350_000);
 
-        const cssHrefs = [...htmlContent.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/gi)]
-          .map((m) => m[1])
-          .filter((href) => !href.includes('fonts.googleapis.com') && !href.includes('api.fontshare.com'))
-          .slice(0, 3);
+        const cssHrefs = [...htmlContent.matchAll(/<link\b[^>]*>/gi)]
+          .filter((m) => /\brel=["'][^"']*stylesheet[^"']*["']/i.test(m[0]))
+          .map((m) => {
+            const hm = /\bhref=["']([^"']+)["']/i.exec(m[0]);
+            return hm ? hm[1] : '';
+          })
+          .filter(
+            (href) =>
+              Boolean(href) &&
+              !href.includes('fonts.googleapis.com') &&
+              !href.includes('api.fontshare.com')
+          )
+          .slice(0, 4);
 
         for (const href of cssHrefs) {
           try {

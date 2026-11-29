@@ -38,6 +38,8 @@ const DEFAULT_DARK_DECLS =
   '--muted:#9A9A92;' +
   '--line:#2B2B28;' +
   '--line-2:#3D3D38;' +
+  '--pill-active:#2F2F2B;' +
+  '--pill-active-ring:#4A4A43;' +
   '--accent:#FF5D1A;' +
   '--accent-soft:color-mix(in oklab, var(--accent) 16%, transparent);' +
   '--accent-10:color-mix(in oklab, var(--accent) 12%, transparent);' +
@@ -99,6 +101,12 @@ function buildPresetDecls(p: SiteThemePreset, wantDark: boolean): string {
   const whiteVal = wantDark
     ? 'color-mix(in oklab, var(--paper) 88%, var(--ink) 12%)'
     : '#FFFFFF';
+  const pillActive = wantDark
+    ? 'color-mix(in oklab, var(--paper-2) 80%, var(--ink) 20%)'
+    : 'color-mix(in oklab, var(--paper) 65%, #ffffff 35%)';
+  const pillActiveRing = wantDark
+    ? 'color-mix(in oklab, var(--ink) 28%, var(--paper) 72%)'
+    : 'color-mix(in oklab, var(--ink) 18%, var(--paper) 82%)';
   const semantic = wantDark
     ? '--pass:#4ADE80;--warn:#FBBF24;--fail:#F87171;'
     : '';
@@ -122,6 +130,8 @@ function buildPresetDecls(p: SiteThemePreset, wantDark: boolean): string {
     `--muted:${muted};` +
     `--line:${line};` +
     `--line-2:color-mix(in oklab, var(--ink) 24%, var(--paper) 76%);` +
+    `--pill-active:${pillActive};` +
+    `--pill-active-ring:${pillActiveRing};` +
     `--accent:${p.accent};` +
     `--accent-soft:color-mix(in oklab, var(--accent) 14%, transparent);` +
     `--white:${whiteVal};` +
