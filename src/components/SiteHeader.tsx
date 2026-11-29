@@ -4,6 +4,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { ColorModeToggle } from './ColorModeToggle';
 import { LanguageToggle } from './LanguageToggle';
 import { SignOutButton } from './SignOutButton';
+import { SiteFontSelect } from './SiteFontSelect';
 import { SiteThemeSelect } from './SiteThemeSelect';
 
 export async function SiteHeader() {
@@ -55,6 +56,7 @@ export async function SiteHeader() {
 
         <div className="nav__right">
           <SiteThemeSelect />
+          <SiteFontSelect />
           <ColorModeToggle />
           <LanguageToggle />
           {userEmail ? (

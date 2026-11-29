@@ -1,5 +1,11 @@
 import { cookies } from 'next/headers';
 import {
+  fetchFontzzFamilyViaMcp,
+  type FontzzFamilyRecord,
+  getSeedFontzzBySlug,
+  SITE_FONT_COOKIE,
+} from '@/lib/fontzz/mcp-client';
+import {
   type ColorMode,
   getSiteThemePreset,
   normalizeColorMode,
@@ -18,4 +24,11 @@ export async function getServerColorMode(): Promise<ColorMode> {
   const store = await cookies();
   const raw = store.get(SITE_COLOR_MODE_COOKIE)?.value;
   return normalizeColorMode(raw);
+}
+
+export async function getServerSiteFont(): Promise<FontzzFamilyRecord | null> {
+  const store = await cookies();
+  const raw = store.get(SITE_FONT_COOKIE)?.value?.trim();
+  if (!raw) return null;
+  return getSeedFontzzBySlug(raw) ?? (await fetchFontzzFamilyViaMcp(raw));
 }
