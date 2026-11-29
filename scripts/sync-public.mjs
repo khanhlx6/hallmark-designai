@@ -430,8 +430,8 @@ if (existsSync(indexPath)) {
         name: fr[1],
         group: fr[2],
         style: fr[3],
-        fontUrl: 'https://game9k-fontzz.vercel.app/fonts/' + fr[0] + '.woff2',
-        fallback: fr[2] === 'mono' ? 'ui-monospace, monospace' : (fr[2] === 'serif' ? 'ui-serif, Georgia, serif' : 'system-ui, -apple-system, sans-serif')
+        fontUrl: 'https://game9k-fontzz.vercel.app/fonts/' + fr[0] + '.woff2?v=2',
+        fallback: fr[2] === 'mono' ? 'ui-monospace, monospace' : (fr[2] === 'serif' ? 'ui-serif, serif' : 'system-ui, sans-serif')
       };
     }
 
@@ -449,15 +449,16 @@ if (existsSync(indexPath)) {
 
     function buildFontCss(f) {
       if (!f) return '';
-      var face = '@font-face{font-family:"' + f.name + '";src:url("' + f.fontUrl + '") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}';
-      var harmon = f.group === 'mono' ? '"Geist Mono", ' : (f.group === 'serif' ? '"Newsreader", ' : '"Geist", ');
-      var stack = '"' + f.name + '", ' + harmon + f.fallback;
-      var vars = f.group === 'mono'
+      var u = f.fontUrl.indexOf('?') === -1 ? (f.fontUrl + '?v=2') : f.fontUrl;
+      var faceNormal = '@font-face{font-family:"' + f.name + '";src:url("' + u + '") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}';
+      var faceItalic = '@font-face{font-family:"' + f.name + '";src:url("' + u + '") format("woff2");font-style:italic;font-weight:100 900;font-display:swap;}';
+      var stack = '"' + f.name + '", ' + f.fallback;
+      var vars = 'font-optical-sizing:auto;' + (f.group === 'mono'
         ? '--font-mono:' + stack + ';--font-display:' + stack + ';--font-brand:' + stack + ';'
         : (f.group === 'display'
           ? '--font-display:' + stack + ';--font-brand:' + stack + ';'
-          : '--font-display:' + stack + ';--font-brand:' + stack + ';--font-body:' + stack + ';');
-      return face + ':root,:root[data-site-theme]{' + vars + '}';
+          : '--font-display:' + stack + ';--font-brand:' + stack + ';--font-body:' + stack + ';'));
+      return faceNormal + faceItalic + ':root,:root[data-site-theme]{' + vars + '}em,i{font-style:italic;font-variation-settings:"ital" 1;}';
     }
 
     function syncAppearance() {
