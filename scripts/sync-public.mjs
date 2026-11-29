@@ -143,7 +143,7 @@ const UNIFIED_FOOTER_SNIPPET = `
     '<footer>' +
       '<div class="in">' +
         '<div class="brand">' +
-          '<a class="lockup is-pre" href="/" target="_top" aria-label="Theme9K"><span class="slash" aria-hidden="true">/</span><span class="name" aria-hidden="true"><span class="w from">Game</span><span class="w to">Theme</span><span class="w tail">9K</span></span></a>' +
+          '<a class="lockup is-pre" href="/" target="_top" aria-label="Theme9K"><span class="slash" aria-hidden="true">/</span><span class="name" aria-hidden="true"><span class="w from">Ga</span><span class="w to">The</span><span class="w tail">me9K</span></span></a>' +
           '<span>' + tagline + '</span>' +
         '</div>' +
         '<nav class="links" aria-label="Game9K Footer">' +
@@ -156,7 +156,7 @@ const UNIFIED_FOOTER_SNIPPET = `
     '</footer>';
   var lk = root.querySelector('.lockup');
   if (lk && lk.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var nm = lk.querySelector('.name'), fr = lk.querySelector('.from'), to = lk.querySelector('.to'), tl = lk.querySelector('.tail'), sl = lk.querySelector('.slash');
+    var nm = lk.querySelector('.name'), fr = lk.querySelector('.from'), to = lk.querySelector('.to'), tl = lk.querySelector('.tail');
     var busy = false;
     var play = function () {
       if (busy) return; busy = true;
@@ -170,8 +170,7 @@ const UNIFIED_FOOTER_SNIPPET = `
       lk.classList.remove('is-pre'); lk.classList.add('is-run');
       var fT = box(to), bOff = baseOf(to) - fT.y, fTl = box(tl);
       var mkG = function (txt, b) { var g = document.createElement('span'); g.className = 'ghost'; g.innerHTML = '<span class="gt"><span>' + txt + '</span></span>'; g.style.left = b.x + 'px'; g.style.top = b.y + 'px'; nm.append(g); ghosts.push(g); return g; };
-      if (sl) tr(sl, 'transform', [[0, 'none'], [110, 'rotate(-9deg) scale(1.08)', 'cubic-bezier(.2,.7,.2,1)'], [360, 'none']]);
-      var gF = mkG('Game', bF), gFi = gF.firstChild.firstChild;
+      var gF = mkG('Ga', bF), gFi = gF.firstChild.firstChild;
       var apex = baseF - 0.72 * E, ext = 0.08 * E, sw = 1.8, y0 = baseF - bF.y + ext, y1 = apex - bF.y - ext, x0 = bF.w * 0.05, x1 = bF.w * 0.95, L = x0 - sw, Tp = y1 - sw, W = x1 - x0 + 2 * sw, H = y0 - y1 + 2 * sw;
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'strike'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.left = L + 'px'; svg.style.top = Tp + 'px';
       var pth = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pth.setAttribute('d', 'M' + (x0 - L).toFixed(2) + ' ' + (y0 - Tp).toFixed(2) + ' L' + (x1 - L).toFixed(2) + ' ' + (y1 - Tp).toFixed(2)); pth.setAttribute('pathLength', '1'); pth.style.strokeWidth = sw + 'px'; svg.append(pth); gF.append(svg);
@@ -179,13 +178,13 @@ const UNIFIED_FOOTER_SNIPPET = `
       tr(gFi, 'opacity', [[0, 1], [115, 1], [335, 0.28]]);
       tr(gF, 'transform', [[0, 'none'], [630, 'none', 'cubic-bezier(.5,0,.75,0)'], [940, 'translateY(' + (0.46 * E) + 'px) rotate(-5deg)']]);
       tr(gF, 'opacity', [[0, 1], [630, 1], [870, 0]]);
-      var gT = mkG('Theme', fT), gTm = gT.firstChild, gTi = gTm.firstChild; gTi.style.color = '#FC4C02';
+      var gT = mkG('The', fT), gTm = gT.firstChild, gTi = gTm.firstChild; gTi.style.color = '#FC4C02';
       var sc = 0.44, tx = bF.x + bF.w / 2 - sc * fT.w / 2 - fT.x, ty = apex - 0.14 * E - fT.y - sc * bOff;
       tr(gT, 'transform', [[0, 'translateX(' + tx + 'px)'], [750, 'translateX(' + tx + 'px)', 'cubic-bezier(.32,0,.12,1)'], [1320, 'none']]);
       tr(gTm, 'transform', [[0, 'translateY(' + ty + 'px) scale(' + sc + ')'], [750, 'translateY(' + ty + 'px) scale(' + sc + ')', 'cubic-bezier(.5,0,.16,1)'], [1320, 'none']]);
       tr(gTi, 'clipPath', [[0, 'inset(-40% 104% -40% -6%)'], [280, 'inset(-40% 104% -40% -6%)', 'cubic-bezier(.35,.4,.2,1)'], [600, 'inset(-40% -6% -40% -6%)']]);
       tr(gTi, 'opacity', [[0, 0], [280, 0], [350, 1], [1839, 1], [1840, 0]]);
-      var ink = document.createElement('span'); ink.className = 'ink'; ink.textContent = 'Theme'; gTm.append(ink);
+      var ink = document.createElement('span'); ink.className = 'ink'; ink.textContent = 'The'; gTm.append(ink);
       ['maskPosition', 'webkitMaskPosition'].forEach(function (mp) { tr(ink, mp, [[0, '100% 0'], [1420, '100% 0', 'cubic-bezier(.45,0,.2,1)'], [1840, '0% 0']]); });
       var dx = bTl.x - fTl.x; if (Math.abs(dx) >= 0.3) tr(tl, 'transform', [[0, 'translate(' + dx.toFixed(2) + 'px,0)'], [750, 'translate(' + dx.toFixed(2) + 'px,0)', 'cubic-bezier(.32,0,.12,1)'], [1320, 'none']]);
       setTimeout(function () { lk.classList.remove('is-pre', 'is-run'); ghosts.forEach(function (g) { g.remove(); }); anims.forEach(function (a) { a.cancel(); }); busy = false; }, 1880);
