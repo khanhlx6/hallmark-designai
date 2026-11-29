@@ -360,7 +360,7 @@
         const ACC = getAccent();
         const E = parseFloat(getComputedStyle(brand).fontSize) || 24;
 
-        // Measure "Game9K" state and "Theme9K" state in one synchronous layout pass
+        // Measure "Ga" + "me9K" state and "The" + "me9K" state in one synchronous layout pass
         brand.classList.remove('is-run');
         brand.classList.add('is-pre');
         const bFrom = box(fromEl);
@@ -373,15 +373,7 @@
         const bOff = baseOf(toEl) - fTo.y;
         const fTail = box(tailEl);
 
-        if (slashMark) {
-          track(slashMark, 'transform', [
-            [0, 'translateY(0.02em)'],
-            [110, 'translateY(0.02em) rotate(-9deg) scale(1.08)', HIT],
-            [360, 'translateY(0.02em)'],
-          ]);
-        }
-
-        const gFrom = ghost('Game', bFrom);
+        const gFrom = ghost('Ga', bFrom);
         const gFromInner = gFrom.firstChild.firstChild;
         const s = buildStrike(gFrom, bFrom, baseFrom, E);
         gFrom.style.transformOrigin = `${bFrom.w / 2}px ${baseFrom - bFrom.y}px`;
@@ -401,7 +393,7 @@
         ]);
         track(gFrom, 'opacity', [[0, 1], [T.out - 50, 1, 'cubic-bezier(.3,0,.7,.4)'], [T.out + 190, 0]]);
 
-        const gTo = ghost('Theme', fTo);
+        const gTo = ghost('The', fTo);
         const gToMid = gTo.firstChild;
         const gToInner = gToMid.firstChild;
         gToInner.style.color = ACC;
@@ -428,7 +420,7 @@
 
         const ink = document.createElement('span');
         ink.className = 'hl__ink';
-        ink.textContent = 'Theme';
+        ink.textContent = 'The';
         gToMid.append(ink);
         ['maskPosition', 'webkitMaskPosition'].forEach((prop) =>
           track(ink, prop, [[0, '100% 0'], [T.ink, '100% 0', 'cubic-bezier(.45,0,.2,1)'], [T.inked, '0% 0']])

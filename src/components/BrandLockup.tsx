@@ -18,7 +18,6 @@ export function BrandLockup({ className = 'lockup', ariaLabel }: BrandLockupProp
   const fromRef = useRef<HTMLSpanElement | null>(null);
   const toRef = useRef<HTMLSpanElement | null>(null);
   const tailRef = useRef<HTMLSpanElement | null>(null);
-  const slashRef = useRef<HTMLSpanElement | null>(null);
   const runningRef = useRef(false);
   const finishTimerRef = useRef<number | null>(null);
   const cleanupRef = useRef<(() => void) | null>(null);
@@ -29,7 +28,6 @@ export function BrandLockup({ className = 'lockup', ariaLabel }: BrandLockupProp
     const fromEl = fromRef.current;
     const toEl = toRef.current;
     const tailEl = tailRef.current;
-    const slashMark = slashRef.current;
 
     if (!brand || !nameEl || !fromEl || !toEl || !tailEl || !brand.animate) return;
     if (runningRef.current) return;
@@ -131,7 +129,7 @@ export function BrandLockup({ className = 'lockup', ariaLabel }: BrandLockupProp
 
     cleanupRef.current = () => finish(false);
 
-    // Measure "Game9K" and "Theme9K" in one synchronous layout pass
+    // Measure "Ga" + "me9K" and "The" + "me9K" in one synchronous layout pass
     brand.classList.remove('is-run');
     brand.classList.add('is-pre');
     const bFrom = box(fromEl);
@@ -144,15 +142,7 @@ export function BrandLockup({ className = 'lockup', ariaLabel }: BrandLockupProp
     const bOff = baseOf(toEl) - fTo.y;
     const fTail = box(tailEl);
 
-    if (slashMark) {
-      track(slashMark, 'transform', [
-        [0, 'none'],
-        [110, 'rotate(-9deg) scale(1.08)', HIT_EASE],
-        [360, 'none'],
-      ]);
-    }
-
-    const gFrom = makeGhost('Game', bFrom);
+    const gFrom = makeGhost('Ga', bFrom);
     const apex = baseFrom - 0.72 * E;
     const ext = 0.08 * E;
     const sw = Math.max(1.6, 0.072 * E);
@@ -198,7 +188,7 @@ export function BrandLockup({ className = 'lockup', ariaLabel }: BrandLockupProp
     ]);
     track(gFrom.g, 'opacity', [[0, 1], [T.out - 50, 1, 'cubic-bezier(.3,0,.7,.4)'], [T.out + 190, 0]]);
 
-    const gTo = makeGhost('Theme', fTo);
+    const gTo = makeGhost('The', fTo);
     gTo.inner.style.color = accent;
     const sc = 0.44;
     const tx = bFrom.x + bFrom.w / 2 - (sc * fTo.w) / 2 - fTo.x;
@@ -233,7 +223,7 @@ export function BrandLockup({ className = 'lockup', ariaLabel }: BrandLockupProp
 
     const ink = document.createElement('span');
     ink.className = 'lockup__ink';
-    ink.textContent = 'Theme';
+    ink.textContent = 'The';
     gTo.mid.append(ink);
     (['maskPosition', 'webkitMaskPosition'] as const).forEach((mp) =>
       track(ink, mp, [[0, '100% 0'], [T.ink, '100% 0', 'cubic-bezier(.45,0,.2,1)'], [T.inked, '0% 0']])
@@ -307,18 +297,18 @@ export function BrandLockup({ className = 'lockup', ariaLabel }: BrandLockupProp
       onMouseEnter={playEdit}
       onFocus={playEdit}
     >
-      <span ref={slashRef} className="lockup__slash" aria-hidden="true">
+      <span className="lockup__slash" aria-hidden="true">
         /
       </span>
       <span ref={nameRef} className="lockup__name" aria-hidden="true">
         <span ref={fromRef} className="lockup__w lockup__from">
-          Game
+          Ga
         </span>
         <span ref={toRef} className="lockup__w lockup__to">
-          Theme
+          The
         </span>
         <span ref={tailRef} className="lockup__w lockup__tail">
-          9K
+          me9K
         </span>
       </span>
     </a>
