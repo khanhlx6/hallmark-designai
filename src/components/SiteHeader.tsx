@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { ColorModeToggle } from './ColorModeToggle';
+import { HeaderNewPageButton, HeaderPrimaryLinks } from './HeaderNavLinks';
 import { LanguageToggle } from './LanguageToggle';
 import { SignOutButton } from './SignOutButton';
 import { SiteFontSelect } from './SiteFontSelect';
@@ -35,23 +36,7 @@ export async function SiteHeader() {
             Game9K
           </a>
 
-          <nav className="nav__links" aria-label="Primary">
-            <Link href="/studio" className="nav__link">
-              {t.nav.studio}
-            </Link>
-            <Link href="/studio?tab=audit" className="nav__link">
-              {t.nav.lint}
-            </Link>
-            <Link href="/gallery" className="nav__link">
-              {t.nav.themes}
-            </Link>
-            <Link href="/mcp" className="nav__link">
-              {t.nav.mcp}
-            </Link>
-            <Link href="/dashboard" className="nav__link">
-              {t.nav.saved}
-            </Link>
-          </nav>
+          <HeaderPrimaryLinks />
         </div>
 
         <div className="nav__right">
@@ -75,9 +60,7 @@ export async function SiteHeader() {
               {t.nav.signIn}
             </Link>
           )}
-          <Link href="/studio?tab=generate" className="btn btn--sm">
-            {t.nav.newPage}
-          </Link>
+          <HeaderNewPageButton />
         </div>
       </div>
     </header>

@@ -9,6 +9,7 @@ import {
 } from '@/lib/theme/server';
 import { buildSiteAppearanceCss } from '@/lib/theme/site-theme';
 import { I18nProvider } from '@/components/I18nProvider';
+import { FooterStudioLink } from '@/components/HeaderNavLinks';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteThemeProvider } from '@/components/SiteThemeProvider';
 import './globals.css';
@@ -102,7 +103,7 @@ export default async function RootLayout({
                   <span>{t.footer.tagline}</span>
                 </div>
                 <nav className="foot__links" aria-label="Footer">
-                  <Link href="/studio">{t.footer.studio}</Link>
+                  <FooterStudioLink label={t.footer.studio} />
                   <Link href="/gallery">{t.footer.themes}</Link>
                   <Link href="/mcp">{t.nav.mcp}</Link>
                   <Link href="/dashboard">{t.footer.saved}</Link>

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import type { FreeAiProvider, FreeModelOption } from '@/lib/ai/providers';
 import { DICTIONARY } from '@/lib/i18n/dictionary';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
@@ -53,11 +54,18 @@ export function StudioClient({
 }) {
   const { lang, t } = useI18n();
   const { fontzzFonts, siteFontSlug } = useSiteTheme();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const s = t.studio;
 
-  const validTab =
-    initialTab === 'audit' || initialTab === 'generate' || initialTab === 'deal'
-      ? initialTab
+  const tabDealRef = useRef<HTMLButtonElement>(null);
+  const tabAuditRef = useRef<HTMLButtonElement>(null);
+  const tabGenRef = useRef<HTMLButtonElement>(null);
+
+  const rawTabParam = searchParams.get('tab') ?? initialTab;
+  const validTab: 'deal' | 'audit' | 'generate' =
+    rawTabParam === 'audit' || rawTabParam === 'generate' || rawTabParam === 'deal'
+      ? rawTabParam
       : 'deal';
 
   const [tab, setTab] = useState<'deal' | 'audit' | 'generate'>(validTab);
@@ -204,12 +212,73 @@ export function StudioClient({
     }
   }
 
+  const urlTheme = searchParams.get('theme');
+  const urlFont = searchParams.get('font');
+  const urlPrompt = searchParams.get('prompt');
+
   useEffect(() => {
-    if (validTab === 'deal') {
+    setTab(validTab);
+  }, [validTab]);
+
+  useEffect(() => {
+    if (urlTheme) setGenTheme(urlTheme);
+  }, [urlTheme]);
+
+  useEffect(() => {
+    if (urlFont !== null) setGenFont(urlFont);
+  }, [urlFont]);
+
+  useEffect(() => {
+    if (urlPrompt) {
+      setDealPrompt(urlPrompt);
+      setGenPrompt(urlPrompt);
+    }
+  }, [urlPrompt]);
+
+  useEffect(() => {
+    function onStudioNav(ev: Event) {
+      const custom = ev as CustomEvent<{ tab?: 'deal' | 'audit' | 'generate' }>;
+      const next = custom.detail?.tab || 'deal';
+      setTab(next);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(() => {
+        const targetRef =
+          next === 'audit'
+            ? tabAuditRef
+            : next === 'generate'
+              ? tabGenRef
+              : tabDealRef;
+        targetRef.current?.focus({ preventScroll: true });
+      });
+    }
+    window.addEventListener('g9k:studio-nav', onStudioNav);
+    return () => window.removeEventListener('g9k:studio-nav', onStudioNav);
+  }, []);
+
+  useEffect(() => {
+    if (tab === 'deal' && !dealData && !dealing) {
       void runDeal(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tab]);
+
+  function selectStudioTab(
+    nextTab: 'deal' | 'audit' | 'generate',
+    extra?: { theme?: string }
+  ) {
+    setTab(nextTab);
+    const nextParams = new URLSearchParams(searchParams.toString());
+    if (nextTab === 'deal') {
+      nextParams.delete('tab');
+    } else {
+      nextParams.set('tab', nextTab);
+    }
+    if (extra?.theme) {
+      nextParams.set('theme', extra.theme);
+    }
+    const qs = nextParams.toString();
+    router.replace(qs ? `/studio?${qs}` : '/studio', { scroll: false });
+  }
 
   async function loadSampleFixture(kind: 'slopped' | 'clean') {
     setAuditError(null);
@@ -327,28 +396,31 @@ export function StudioClient({
 
           <div className="seg" role="tablist" aria-label="Studio mode">
             <button
+              ref={tabDealRef}
               type="button"
               role="tab"
               aria-selected={tab === 'deal'}
-              onClick={() => setTab('deal')}
+              onClick={() => selectStudioTab('deal')}
               className="pill"
             >
               {s.tabDeal}
             </button>
             <button
+              ref={tabAuditRef}
               type="button"
               role="tab"
               aria-selected={tab === 'audit'}
-              onClick={() => setTab('audit')}
+              onClick={() => selectStudioTab('audit')}
               className="pill"
             >
               {s.tabAudit}
             </button>
             <button
+              ref={tabGenRef}
               type="button"
               role="tab"
               aria-selected={tab === 'generate'}
-              onClick={() => setTab('generate')}
+              onClick={() => selectStudioTab('generate')}
               className="pill"
             >
               {s.tabGenerate}
@@ -482,7 +554,7 @@ export function StudioClient({
                               setGenPrompt(dealPrompt);
                               setGenTheme(th.slug);
                               setGenJob(dealJob);
-                              setTab('generate');
+                              selectStudioTab('generate', { theme: th.slug });
                             }}
                           >
                             {s.useTheme} {th.name}
