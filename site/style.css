@@ -151,7 +151,13 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .nav.is-dark .brand { color: var(--on-ink); }
 .nav__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
 .brand { display: inline-flex; align-items: baseline; gap: 0.14em; font-family: var(--font-brand); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1; color: var(--ink); text-decoration: none; }
-.brand__slash { color: var(--accent); font-weight: 500; transform: translateY(0.02em); }
+.brand__slash { color: var(--accent); font-weight: 500; transform: translateY(0.02em); display: inline-block; transform-origin: 50% 70%; }
+.brand__name { position: relative; display: inline-flex; align-items: baseline; }
+.brand__w { display: inline-block; }
+.brand__from { display: none; }
+.brand.is-pre .brand__from { display: inline-block; }
+.brand.is-pre .brand__to { display: none; }
+.brand.is-run .brand__to { visibility: hidden; }
 .brand--lg { font-size: clamp(2.5rem, 1.8rem + 2.6vw, 4rem); }
 
 
@@ -188,9 +194,10 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .hero { position: relative; isolation: isolate; min-height: max(100svh, 760px); display: flex; flex-direction: column; padding-top: calc(var(--nav-h) + clamp(32px, 6vh, 72px)); overflow: clip; }
 .hero::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -30%; width: 120vw; height: 80%; transform: translateX(-50%); background: radial-gradient(closest-side, var(--accent-10), var(--accent-03) 55%, transparent); pointer-events: none; }
 .hero__copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero h1 { max-width: 20ch; font-size: min(clamp(2.25rem, 1.35rem + 2.7vw, 3.875rem), 7.6vh + 0.5rem); line-height: 1.08; letter-spacing: var(--display-track-h1); font-variation-settings: "opsz" 72; text-wrap: balance; }
-.hero__verse { margin-top: var(--s-4); max-width: 46ch; font-family: var(--font-display); font-style: italic; font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem); line-height: 1.36; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: balance; }
-.hero__sub { margin-top: var(--s-4); max-width: 56ch; font-size: clamp(1rem, 0.94rem + 0.28vw, 1.125rem); line-height: 1.5; color: var(--muted); text-wrap: balance; }
+.hero h1 { max-width: none; font-size: min(clamp(2.75rem, 1.65rem + 3.6vw, 4.75rem), 8.6vh + 0.4rem); line-height: 0.98; letter-spacing: var(--display-track-h1); font-variation-settings: "opsz" 72; }
+.hero__lead { margin-top: var(--s-4); max-width: 38ch; font-family: var(--font-display); font-size: clamp(1.375rem, 1.05rem + 0.9vw, 1.9375rem); line-height: 1.22; letter-spacing: -0.022em; color: var(--ink); text-wrap: balance; }
+.hero__verse { margin-top: var(--s-3); max-width: 46ch; font-family: var(--font-display); font-style: italic; font-size: clamp(1.0625rem, 0.96rem + 0.45vw, 1.3125rem); line-height: 1.36; letter-spacing: -0.012em; color: var(--ink-2); text-wrap: balance; }
+.hero__sub { margin-top: var(--s-4); max-width: 56ch; font-size: clamp(0.96875rem, 0.92rem + 0.25vw, 1.09375rem); line-height: 1.5; color: var(--muted); text-wrap: balance; }
 .install { display: inline-flex; align-items: center; gap: var(--s-3); margin-top: var(--s-6); height: 52px; padding: 0 var(--s-2) 0 var(--s-5); border-radius: var(--r-pill); background: var(--paper); box-shadow: var(--shadow-2); font-family: var(--font-mono); font-size: 0.9375rem; }
 .install__caret { color: var(--accent); }
 .install__cmd { min-width: 0; overflow-x: auto; scrollbar-width: none; font-size: inherit; color: var(--ink); white-space: nowrap; }
@@ -234,7 +241,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .hl__ghost { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; user-select: none; }
 .hl__t { position: relative; display: inline-block; transform-origin: 0 0; }
 .hl__t > span { display: inline-block; }
-.hl__ink { position: absolute; left: -0.15em; top: -0.25em; padding: 0.25em 0.15em; color: var(--ink); -webkit-mask: linear-gradient(90deg, var(--ink) 44%, transparent 56%) 100% 0 / 260% 100% no-repeat; mask: linear-gradient(90deg, var(--ink) 44%, transparent 56%) 100% 0 / 260% 100% no-repeat; }
+.hl__ink { position: absolute; left: -0.15em; top: -0.25em; padding: 0.25em 0.15em; color: currentColor; -webkit-mask: linear-gradient(90deg, #000 44%, transparent 56%) 100% 0 / 260% 100% no-repeat; mask: linear-gradient(90deg, #000 44%, transparent 56%) 100% 0 / 260% 100% no-repeat; }
 .hl__slash { position: absolute; display: block; max-width: none; overflow: visible; }
 .hl__slash path { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 1 1; vector-effect: none; }
 
@@ -448,17 +455,19 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
 .js .reveal.is-in { opacity: 1; transform: none; }
 .js .hero__copy > * { animation: rise 760ms var(--ease-out) both; }
-.js .hero__copy > .hero__verse { animation-delay: 60ms; }
-.js .hero__copy > .hero__sub { animation-delay: 120ms; }
-.js .hero__copy > .install { animation-delay: 180ms; }
-.js .hero__copy > .hero__for { animation-delay: 220ms; }
+.js .hero__copy > .hero__lead { animation-delay: 50ms; }
+.js .hero__copy > .hero__verse { animation-delay: 100ms; }
+.js .hero__copy > .hero__sub { animation-delay: 150ms; }
+.js .hero__copy > .install { animation-delay: 200ms; }
+.js .hero__copy > .hero__for { animation-delay: 240ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 
 /* ---------- smaller screens ---------- */
 @media (max-height: 820px) and (min-width: 821px) {
-  .hero { padding-top: calc(var(--nav-h) + 20px); }
-  .hero h1 { font-size: min(clamp(2rem, 1.2rem + 2.4vw, 3.25rem), 6.8vh + 0.4rem); }
-  .hero__verse { margin-top: var(--s-3); font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem); }
+  .hero { padding-top: calc(var(--nav-h) + 16px); }
+  .hero h1 { font-size: min(clamp(2.35rem, 1.45rem + 3vw, 3.875rem), 7.6vh + 0.35rem); }
+  .hero__lead { margin-top: var(--s-3); font-size: clamp(1.2rem, 1rem + 0.7vw, 1.625rem); }
+  .hero__verse { margin-top: var(--s-2); font-size: clamp(1rem, 0.92rem + 0.38vw, 1.1875rem); }
   .hero__sub { margin-top: var(--s-3); }
   .install { margin-top: var(--s-4); height: 48px; }
   .hero__for { margin-top: var(--s-3); }

@@ -191,11 +191,11 @@ code, pre, .mono {
   padding-inline: var(--gutter);
 }
 
-/* Lockup (/Game9K) */
+/* Lockup (/Game9K -> /Theme9K) */
 .lockup {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.04em;
+  gap: 0.06em;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1.5rem;
@@ -205,12 +205,84 @@ code, pre, .mono {
 }
 
 .lockup__slash {
+  display: inline-block;
   color: var(--accent);
   font-weight: 500;
   margin-right: 0.02em;
+  transform-origin: 50% 70%;
 }
 
-.lockup--on-ink {
+.lockup__name {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.lockup__w {
+  display: inline-block;
+}
+
+.lockup__from {
+  display: none;
+}
+
+.lockup.is-pre .lockup__from {
+  display: inline-block;
+}
+
+.lockup.is-pre .lockup__to {
+  display: none;
+}
+
+.lockup.is-run .lockup__to {
+  visibility: hidden;
+}
+
+.lockup__ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lockup__t {
+  position: relative;
+  display: inline-block;
+  transform-origin: 0 0;
+}
+
+.lockup__t > span {
+  display: inline-block;
+}
+
+.lockup__ink {
+  position: absolute;
+  left: -0.15em;
+  top: -0.25em;
+  padding: 0.25em 0.15em;
+  color: currentColor;
+  -webkit-mask: linear-gradient(90deg, var(--mask-solid) 44%, transparent 56%) 100% 0 / 260% 100% no-repeat;
+          mask: linear-gradient(90deg, var(--mask-solid) 44%, transparent 56%) 100% 0 / 260% 100% no-repeat;
+}
+
+.lockup__slash-edit {
+  position: absolute;
+  display: block;
+  max-width: none;
+  overflow: visible;
+}
+
+.lockup__slash-edit path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+}
+
+.lockup--on-ink,
+.foot a.lockup--on-ink {
   color: var(--on-ink);
 }
 
@@ -271,7 +343,7 @@ code, pre, .mono {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 60px;
+  min-height: 68px;
   padding-block: var(--s-2);
   flex-wrap: wrap;
   gap: var(--s-3);
