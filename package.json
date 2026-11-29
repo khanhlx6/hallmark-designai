@@ -40,7 +40,8 @@
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "serve:static": "python3 -m http.server --directory site 4173",
-    "verify": "node skills/hallmark/scripts/refcheck.mjs"
+    "verify": "node skills/hallmark/scripts/refcheck.mjs",
+    "mcp": "node mcp/game9k-mcp-stdio.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.9.0",
