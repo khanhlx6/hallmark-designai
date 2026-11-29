@@ -465,7 +465,7 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 /* ---------- smaller screens ---------- */
 @media (max-height: 820px) and (min-width: 821px) {
   .hero { padding-top: calc(var(--nav-h) + 16px); }
-  .hero h1 { font-size: min(clamp(2.35rem, 1.45rem + 3vw, 3.875rem), 7.6vh + 0.35rem); }
+  .hero h1 { font-size: min(clamp(1.125rem, 4.1vw, 3.125rem), 7.2vh + 0.3rem); }
   .hero__lead { margin-top: var(--s-3); font-size: clamp(1.2rem, 1rem + 0.7vw, 1.625rem); }
   .hero__verse { margin-top: var(--s-2); font-size: clamp(1rem, 0.92rem + 0.38vw, 1.1875rem); }
   .hero__sub { margin-top: var(--s-3); }

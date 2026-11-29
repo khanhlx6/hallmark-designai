@@ -12,19 +12,34 @@
   const getAccent = () =>
     getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FC4C02';
 
-  // ==================== 1. HERO HEADLINE ("A design skill" -> "The design skill") ====================
+  // ==================== 1. HERO HEADLINE ("In God We Trust: A design skill" -> "... The design skill") ====================
   (function initHeroHeadline() {
     const h = document.querySelector('[data-hl]');
-    if (!h || !h.classList.contains('is-a')) return;
-    const a = h.querySelector('.hl__a');
-    const the = h.querySelector('.hl__the');
-    if (!a || !the) return;
-    const words = [...h.querySelectorAll('.hl__w')].filter((w) => w !== a && w !== the);
+    if (!h) return;
     const START = 950;
     const T = { hit: 240, write: 340, out: 800, go: 880, land: 1540, ink: 1660, inked: 2140 };
-    const anims = [];
-    const ghosts = [];
-    let done = false;
+    let anims = [];
+    let ghosts = [];
+    let finishTimer = 0;
+    let startTimer = 0;
+    let running = false;
+
+    const fitHeadline = () => {
+      if (!h.parentElement) return;
+      h.style.fontSize = '';
+      const cs = getComputedStyle(h.parentElement);
+      const avail =
+        h.parentElement.clientWidth -
+        (parseFloat(cs.paddingLeft) || 0) -
+        (parseFloat(cs.paddingRight) || 0);
+      if (avail <= 0) return;
+      const needed = h.scrollWidth * (h.classList.contains('is-a') ? 1.07 : 1.0);
+      if (needed > avail) {
+        const curPx = parseFloat(getComputedStyle(h).fontSize) || 32;
+        h.style.fontSize = `${Math.max(12, curPx * (avail / needed) * 0.98).toFixed(2)}px`;
+      }
+    };
+    window.__fitHeroHeadline__ = fitHeadline;
 
     const track = (el, prop, pts) => {
       const end = pts[pts.length - 1][0];
@@ -48,7 +63,6 @@
       i.remove();
       return y;
     };
-    const measure = () => new Map(words.map((w) => [w, box(w)]));
     const ghost = (text, b) => {
       const g = document.createElement('span');
       g.className = 'hl__ghost';
@@ -62,28 +76,42 @@
     };
 
     const finish = (soft) => {
-      if (done) return;
-      done = true;
+      clearTimeout(finishTimer);
+      clearTimeout(startTimer);
       h.classList.remove('is-a', 'is-run');
-      a.remove();
-      const inGhost = (an) => ghosts.some((g) => g.contains(an.effect.target));
-      anims.forEach((an) => {
+      h.querySelectorAll('.hl__a').forEach((el) => el.remove());
+      const activeGhosts = ghosts.slice();
+      const activeAnims = anims.slice();
+      ghosts = [];
+      anims = [];
+      const inGhost = (an) => activeGhosts.some((g) => g.contains(an.effect.target));
+      activeAnims.forEach((an) => {
         if (soft !== true || !inGhost(an)) an.cancel();
       });
-      ghosts.forEach((g) => {
-        if (soft !== true) {
-          g.remove();
-          return;
-        }
-        g.animate([{ opacity: getComputedStyle(g).opacity }, { opacity: 0 }], {
-          duration: 180,
-          fill: 'forwards',
-        }).finished.then(() => {
-          g.remove();
-          if (!ghosts.some((o) => o.isConnected)) anims.forEach((an) => an.cancel());
-        });
+      if (soft !== true || !activeGhosts.length) {
+        activeGhosts.forEach((g) => g.remove());
+        activeAnims.forEach((an) => an.cancel());
+        running = false;
+        fitHeadline();
+        return;
+      }
+      Promise.all(
+        activeGhosts.map(
+          (g) =>
+            g.animate([{ opacity: getComputedStyle(g).opacity }, { opacity: 0 }], {
+              duration: 180,
+              fill: 'forwards',
+            }).finished
+        )
+      ).finally(() => {
+        activeGhosts.forEach((g) => g.remove());
+        activeAnims.forEach((an) => an.cancel());
+        running = false;
+        fitHeadline();
       });
     };
+
+    window.__cancelHeroHeadlineEdit__ = () => finish(false);
 
     function slash(gA, bA, baseA, E) {
       const apex = baseA - 0.735 * E;
@@ -120,6 +148,16 @@
     }
 
     function run() {
+      const a = h.querySelector('.hl__a');
+      const the = h.querySelector('.hl__the');
+      if (!a || !the || !h.animate) {
+        finish(false);
+        return 0;
+      }
+      fitHeadline();
+      running = true;
+      const words = [...h.querySelectorAll('.hl__w')].filter((w) => w !== a && w !== the);
+      const measure = () => new Map(words.map((w) => [w, box(w)]));
       const ACC = getAccent();
       const E = parseFloat(getComputedStyle(h).fontSize);
       const before = measure();
@@ -195,29 +233,71 @@
     }
 
     const go = () => {
-      if (done) return;
+      if (!h.classList.contains('is-a')) {
+        fitHeadline();
+        return;
+      }
       const r = h.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) {
-        finish();
+        finish(false);
         return;
       }
       const end = run();
-      setTimeout(() => finish(true), end + 40);
-      const w0 = innerWidth;
-      addEventListener('resize', () => {
-        if (innerWidth !== w0) finish();
-      });
-      document.fonts.addEventListener('loadingdone', (e) => {
-        if (e.fontfaces.some((f) => /Newsreader/.test(f.family))) finish();
-      });
+      if (end > 0) finishTimer = setTimeout(() => finish(true), end + 40);
     };
+
+    window.__playHeroHeadlineEdit__ = (delayMs) => {
+      finish(false);
+      if (!h.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        fitHeadline();
+        return;
+      }
+      const the = h.querySelector('.hl__the');
+      if (!the) {
+        fitHeadline();
+        return;
+      }
+      const a = document.createElement('span');
+      a.className = 'hl__w hl__a';
+      a.textContent = 'A';
+      a.setAttribute('aria-hidden', 'true');
+      the.before(a);
+      h.classList.add('is-a');
+      fitHeadline();
+      startTimer = setTimeout(() => requestAnimationFrame(go), typeof delayMs === 'number' ? delayMs : 140);
+    };
+
+    fitHeadline();
+    let w0 = innerWidth;
+    addEventListener('resize', () => {
+      if (innerWidth !== w0) {
+        w0 = innerWidth;
+        if (running) finish(false);
+        else fitHeadline();
+      }
+    });
+    addEventListener('g9k-theme-change', () => {
+      if (running) finish(false);
+      else fitHeadline();
+      setTimeout(() => {
+        if (!running) fitHeadline();
+      }, 180);
+    });
+    if (document.fonts) {
+      document.fonts.addEventListener('loadingdone', (e) => {
+        if (running && e.fontfaces.some((f) => /Newsreader/.test(f.family))) finish(false);
+        else if (!running) fitHeadline();
+      });
+    }
+
+    if (!h.classList.contains('is-a')) return;
     const start = () => {
       const face = document.fonts
-        .load(`400 ${getComputedStyle(h).fontSize} Newsreader`)
-        .then(() => document.fonts.ready);
-      Promise.race([face, new Promise((r) => setTimeout(r, 3000))]).then(() =>
-        setTimeout(() => requestAnimationFrame(go), Math.max(0, START - performance.now()))
-      );
+        ? document.fonts.load(`400 ${getComputedStyle(h).fontSize} Newsreader`).then(() => document.fonts.ready)
+        : Promise.resolve();
+      Promise.race([face, new Promise((r) => setTimeout(r, 3000))]).then(() => {
+        startTimer = setTimeout(() => requestAnimationFrame(go), Math.max(0, START - performance.now()));
+      });
     };
     if (document.hidden) {
       document.addEventListener('visibilitychange', function wake() {
