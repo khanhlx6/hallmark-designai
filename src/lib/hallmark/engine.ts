@@ -2,6 +2,22 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import {
+  getStickyKeyIndex,
+  isRotatableFailure,
+  loadApiKeyPool,
+  setStickyKeyIndex,
+  type PooledKey,
+} from '@/lib/ai/api-key-pool';
+import {
+  AI_PROVIDERS,
+  chatCompletionsUrl,
+  getAllKnownModels,
+  getConfiguredModels,
+  isFreeAiProvider,
+  type FreeAiProvider,
+  type FreeModelOption,
+} from '@/lib/ai/providers';
 import { getAllThemes, getThemeBySlug, type ThemeIndexItem } from './catalog';
 
 export type HallmarkGenre = 'editorial' | 'modern-minimal' | 'atmospheric' | 'playful';
@@ -778,10 +794,116 @@ ${baseCss}
 </html>`;
 }
 
-async function tryLlmGenerate(params: {
-  apiKey: string;
-  provider: 'together' | 'openai';
-  model?: string;
+function extractHtmlDocument(raw: string): string | null {
+  let content = raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+  const fenced = /```(?:html)?\s*([\s\S]*?)```/i.exec(content);
+  if (fenced && (fenced[1].toLowerCase().includes('<!doctype html') || fenced[1].toLowerCase().includes('<html'))) {
+    content = fenced[1].trim();
+  } else {
+    content = content
+      .replace(/^```html\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/\s*```$/, '')
+      .trim();
+  }
+  const doctypeIdx = content.toLowerCase().indexOf('<!doctype html');
+  if (doctypeIdx >= 0) {
+    content = content.slice(doctypeIdx).trim();
+  } else {
+    const htmlIdx = content.toLowerCase().indexOf('<html');
+    if (htmlIdx >= 0) content = content.slice(htmlIdx).trim();
+  }
+  if (!content.toLowerCase().includes('<!doctype html') && !content.toLowerCase().includes('<html')) {
+    return null;
+  }
+  return content;
+}
+
+async function callSingleProviderModel(params: {
+  provider: FreeAiProvider;
+  apiName: string;
+  keys: PooledKey[];
+  cloudflareAccountId?: string;
+  systemPrompt: string;
+  userPrompt: string;
+  useSticky?: boolean;
+}): Promise<string | null> {
+  const config = AI_PROVIDERS[params.provider];
+  if (!params.keys.length) return null;
+  if (
+    params.provider === 'cloudflare' &&
+    !params.cloudflareAccountId?.trim() &&
+    !process.env.CLOUDFLARE_ACCOUNT_ID?.trim()
+  ) {
+    return null;
+  }
+
+  const endpoint = chatCompletionsUrl(params.provider, params.cloudflareAccountId);
+  const startIdx = params.useSticky
+    ? getStickyKeyIndex(config.envPrefix) % params.keys.length
+    : 0;
+
+  for (let offset = 0; offset < params.keys.length; offset++) {
+    const idx = (startIdx + offset) % params.keys.length;
+    const { key } = params.keys[idx];
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 32000);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+          ...(config.extraHeaders ?? {}),
+        },
+        body: JSON.stringify({
+          model: params.apiName,
+          temperature: 0.45,
+          max_tokens: 4096,
+          stream: false,
+          messages: [
+            { role: 'system', content: params.systemPrompt },
+            { role: 'user', content: params.userPrompt },
+          ],
+        }),
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        if (isRotatableFailure(res.status, errBody)) {
+          continue;
+        }
+        return null;
+      }
+
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const html = extractHtmlDocument(data.choices?.[0]?.message?.content || '');
+      if (html) {
+        if (params.useSticky) setStickyKeyIndex(config.envPrefix, idx);
+        return html;
+      }
+    } catch {
+      continue;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return null;
+}
+
+async function tryFreeModelsCompose(params: {
+  modelKey?: string;
+  overrideApiKey?: string;
+  overrideProvider?: FreeAiProvider;
+  overrideModelApiName?: string;
+  cloudflareAccountId?: string;
   brandTitle: string;
   prompt: string;
   themeName: string;
@@ -793,15 +915,10 @@ async function tryLlmGenerate(params: {
   fontLinksHtml: string;
   themeMarkdown: string;
   photos: PhotoPick[];
-}): Promise<string | null> {
-  const endpoint =
-    params.provider === 'openai'
-      ? 'https://api.openai.com/v1/chat/completions'
-      : 'https://api.together.xyz/v1/chat/completions';
-
-  const model =
-    params.model ||
-    (params.provider === 'openai' ? 'gpt-4o-mini' : 'Qwen/Qwen2.5-Coder-32B-Instruct');
+}): Promise<{ htmlCode: string; engineLabel: string } | null> {
+  if (params.modelKey === 'composer') {
+    return null;
+  }
 
   const photoLines = params.photos
     .slice(0, 4)
@@ -809,7 +926,7 @@ async function tryLlmGenerate(params: {
     .join('\n');
 
   const systemPrompt = `You are Hallmark v2.0.0, an anti-AI-slop web page craftsperson.
-Output ONLY a single complete, valid <!doctype html> document with inline <style> and minimal vanilla <script>. Do NOT wrap in markdown code fences.
+Output ONLY a single complete, valid <!doctype html> document with inline <style> and minimal vanilla <script>. Do NOT wrap in markdown code fences or reasoning prose.
 Hard Floor rules:
 - Use the exact provided :root tokensCss and baseCss inside <style>.
 - Include the provided font <link> tags in <head>.
@@ -839,41 +956,74 @@ ${photoLines || 'None — build a typography-first layout.'}
 
 Return the complete standalone <!doctype html> page now.`;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 35000);
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${params.apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.5,
-        max_tokens: 4096,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    let content = data.choices?.[0]?.message?.content?.trim() || '';
-    content = content.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/, '').trim();
-    if (!content.toLowerCase().includes('<!doctype html') && !content.toLowerCase().includes('<html')) {
-      return null;
+  // 1. Optional user-supplied personal free key (browser override)
+  if (params.overrideApiKey?.trim() && params.overrideProvider) {
+    const allKnown = getAllKnownModels();
+    const defaultForProvider = allKnown.find((m) => m.provider === params.overrideProvider);
+    const chosenModel =
+      allKnown.find((m) => m.key === params.modelKey && m.provider === params.overrideProvider) ||
+      defaultForProvider;
+    const apiName = params.overrideModelApiName?.trim() || chosenModel?.apiName;
+    if (apiName) {
+      const html = await callSingleProviderModel({
+        provider: params.overrideProvider,
+        apiName,
+        keys: [{ label: 'custom', key: params.overrideApiKey.trim() }],
+        cloudflareAccountId: params.cloudflareAccountId,
+        systemPrompt,
+        userPrompt,
+      });
+      if (html) {
+        return {
+          htmlCode: html,
+          engineLabel: `${AI_PROVIDERS[params.overrideProvider].label} · ${chosenModel?.label || apiName}`,
+        };
+      }
     }
-    return content;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
   }
+
+  // 2. Server-configured free models on Vercel (MISTRAL, OPENROUTER, CLOUDFLARE, GROQ, GEMINI)
+  const configured = getConfiguredModels();
+  if (!configured.length) return null;
+
+  const candidates: FreeModelOption[] = [];
+  const requested =
+    params.modelKey && params.modelKey !== 'auto'
+      ? configured.find((m) => m.key === params.modelKey)
+      : undefined;
+
+  if (requested) {
+    candidates.push(requested);
+  }
+
+  // Add one representative per remaining configured provider for automatic failover on 429/quota
+  const seenProviders = new Set<FreeAiProvider>(requested ? [requested.provider] : []);
+  for (const model of configured) {
+    if (!seenProviders.has(model.provider)) {
+      seenProviders.add(model.provider);
+      candidates.push(model);
+    }
+  }
+
+  for (const candidate of candidates.slice(0, 4)) {
+    const pool = loadApiKeyPool(AI_PROVIDERS[candidate.provider].envPrefix);
+    const html = await callSingleProviderModel({
+      provider: candidate.provider,
+      apiName: candidate.apiName,
+      keys: pool,
+      systemPrompt,
+      userPrompt,
+      useSticky: true,
+    });
+    if (html) {
+      return {
+        htmlCode: html,
+        engineLabel: `${candidate.providerLabel} · ${candidate.label}`,
+      };
+    }
+  }
+
+  return null;
 }
 
 export async function generateHallmarkPage(opts: {
@@ -881,9 +1031,11 @@ export async function generateHallmarkPage(opts: {
   brandName?: string;
   themeSlug?: string;
   job?: string;
+  modelKey?: string;
   apiKey?: string;
-  provider?: 'together' | 'openai';
+  provider?: string;
   model?: string;
+  cloudflareAccountId?: string;
 }) {
   const cleanPrompt = opts.prompt.trim().slice(0, 1000);
   if (!cleanPrompt) {
@@ -936,40 +1088,30 @@ export async function generateHallmarkPage(opts: {
   }
 
   const brandTitle = deriveBrandTitle(cleanPrompt, opts.brandName);
-  const resolvedKey =
-    opts.apiKey?.trim() ||
-    process.env.OPENAI_API_KEY?.trim() ||
-    process.env.TOGETHER_API_KEY?.trim() ||
-    '';
-  const resolvedProvider: 'together' | 'openai' =
-    opts.provider ||
-    (opts.apiKey?.startsWith('sk-') || (!opts.apiKey && process.env.OPENAI_API_KEY) ? 'openai' : 'together');
+  const overrideProvider = isFreeAiProvider(opts.provider) ? opts.provider : undefined;
 
-  let htmlCode: string | null = null;
-  let engine: 'ai-llm' | 'hallmark-composer' = 'hallmark-composer';
+  const llmResult = await tryFreeModelsCompose({
+    modelKey: opts.modelKey,
+    overrideApiKey: opts.apiKey,
+    overrideProvider,
+    overrideModelApiName: opts.model,
+    cloudflareAccountId: opts.cloudflareAccountId,
+    brandTitle,
+    prompt: cleanPrompt,
+    themeName: themeDetail.name,
+    themeSlug: themeDetail.slug,
+    genre: themeDetail.genre,
+    job: dealt.job,
+    tokensCss,
+    baseCss,
+    fontLinksHtml: themeDetail.fontLinksHtml,
+    themeMarkdown: themeDetail.rawMarkdown,
+    photos,
+  });
 
-  if (resolvedKey) {
-    htmlCode = await tryLlmGenerate({
-      apiKey: resolvedKey,
-      provider: resolvedProvider,
-      model: opts.model,
-      brandTitle,
-      prompt: cleanPrompt,
-      themeName: themeDetail.name,
-      themeSlug: themeDetail.slug,
-      genre: themeDetail.genre,
-      job: dealt.job,
-      tokensCss,
-      baseCss,
-      fontLinksHtml: themeDetail.fontLinksHtml,
-      themeMarkdown: themeDetail.rawMarkdown,
-      photos,
-    });
-    if (htmlCode) engine = 'ai-llm';
-  }
-
-  if (!htmlCode) {
-    htmlCode = composeDeterministicHallmarkPage({
+  const htmlCode =
+    llmResult?.htmlCode ||
+    composeDeterministicHallmarkPage({
       brandTitle,
       prompt: cleanPrompt,
       themeSlug: themeDetail.slug,
@@ -981,7 +1123,8 @@ export async function generateHallmarkPage(opts: {
       fontLinksHtml: themeDetail.fontLinksHtml,
       photos,
     });
-  }
+
+  const engine = llmResult?.engineLabel || 'Hallmark Composer';
 
   const lintResult = await auditTarget({
     mode: 'code',

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getServerDictionary } from '@/lib/i18n/server';
 import { getLocalPageById } from '@/lib/storage/fallback';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
@@ -11,6 +12,11 @@ export default async function SharedGeneratedPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const [{ t }, supabase] = await Promise.all([
+    getServerDictionary(),
+    createServerSupabaseClient(),
+  ]);
+
   let page: {
     id: string;
     title: string;
@@ -24,7 +30,6 @@ export default async function SharedGeneratedPage({
   } | null = null;
 
   try {
-    const supabase = await createServerSupabaseClient();
     if (supabase) {
       const { data } = await supabase
         .from('generated_pages')
@@ -44,7 +49,6 @@ export default async function SharedGeneratedPage({
 
   const lintSummary = (page.lint_summary || {}) as {
     score?: number;
-    fails?: number;
   };
 
   return (
@@ -63,7 +67,7 @@ export default async function SharedGeneratedPage({
           }}
         >
           <div>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
               <span className="meta-tag">{page.theme_name}</span>
               <span className="meta-tag">job: {page.job}</span>
               {typeof lintSummary.score === 'number' && (
@@ -81,13 +85,13 @@ export default async function SharedGeneratedPage({
               rel="noreferrer"
               className="btn btn--line"
             >
-              Open full screen
+              {t.share.openFull}
             </a>
             <Link
               href={`/studio?tab=generate&theme=${encodeURIComponent(page.theme_slug)}&prompt=${encodeURIComponent(page.prompt)}`}
               className="btn"
             >
-              Remix in Studio
+              {t.share.remixStudio}
             </Link>
           </div>
         </div>
@@ -98,7 +102,7 @@ export default async function SharedGeneratedPage({
           <div className="frame__bar">
             <span className="frame__url">/api/preview/{page.id}</span>
             <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
-              {page.html_code.length.toLocaleString()} chars
+              {page.html_code.length.toLocaleString()} {t.share.chars}
             </span>
           </div>
           <iframe
@@ -110,12 +114,12 @@ export default async function SharedGeneratedPage({
 
         <details className="surface" style={{ padding: 'var(--s-4)' }}>
           <summary style={{ cursor: 'pointer', fontSize: 'var(--text-small)', fontWeight: 500 }}>
-            View self-contained HTML source
+            {t.share.viewSource}
           </summary>
           <pre
             style={{
-              marginTop: 14,
-              padding: 14,
+              marginTop: 16,
+              padding: 16,
               background: 'var(--paper)',
               border: '1px solid var(--line)',
               borderRadius: 'var(--r-in)',

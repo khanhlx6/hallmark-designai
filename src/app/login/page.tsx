@@ -3,11 +3,14 @@
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { useI18n } from '@/components/I18nProvider';
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next') || '/dashboard';
+  const { t } = useI18n();
+  const l = t.login;
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
@@ -24,7 +27,7 @@ function LoginForm() {
 
     const supabase = createClient();
     if (!supabase) {
-      setError('Authentication is not configured in this environment.');
+      setError('Authentication is not configured.');
       setLoading(false);
       return;
     }
@@ -41,7 +44,7 @@ function LoginForm() {
           router.push(nextUrl);
           return;
         }
-        setMessage('Account created. You can sign in now.');
+        setMessage(l.createdMsg);
         setMode('signin');
       } else {
         const { error: signInErr } = await supabase.auth.signInWithPassword({
@@ -53,7 +56,7 @@ function LoginForm() {
         router.push(nextUrl);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not authenticate.');
+      setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
       setLoading(false);
     }
@@ -71,10 +74,8 @@ function LoginForm() {
       }}
     >
       <div>
-        <h1 style={{ fontSize: '2rem' }}>{mode === 'signin' ? 'Sign in.' : 'Create an account.'}</h1>
-        <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)', marginTop: 8 }}>
-          Save composed pages, sloplint reports, and favourite themes across sessions.
-        </p>
+        <h1 style={{ fontSize: '2rem' }}>{mode === 'signin' ? l.signInTitle : l.signUpTitle}</h1>
+        <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)', marginTop: 8 }}>{l.lead}</p>
       </div>
 
       <div className="seg" style={{ width: '100%' }}>
@@ -85,7 +86,7 @@ function LoginForm() {
           className="pill"
           style={{ flex: 1 }}
         >
-          Sign in
+          {l.signInTab}
         </button>
         <button
           type="button"
@@ -94,13 +95,13 @@ function LoginForm() {
           className="pill"
           style={{ flex: 1 }}
         >
-          Create account
+          {l.signUpTab}
         </button>
       </div>
 
       <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 'var(--s-3)' }}>
         <label className="field">
-          <span className="field__label">Email</span>
+          <span className="field__label">{l.email}</span>
           <input
             type="email"
             className="input"
@@ -112,7 +113,7 @@ function LoginForm() {
         </label>
 
         <label className="field">
-          <span className="field__label">Password</span>
+          <span className="field__label">{l.password}</span>
           <input
             type="password"
             className="input"
@@ -120,12 +121,12 @@ function LoginForm() {
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 6 characters"
+            placeholder={l.passwordPlaceholder}
           />
         </label>
 
         <button type="submit" disabled={loading} className="btn" style={{ marginTop: 4 }}>
-          {loading ? 'Working…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+          {loading ? l.working : mode === 'signin' ? l.signInTab : l.signUpTab}
         </button>
       </form>
 
@@ -141,7 +142,7 @@ export default function LoginPage() {
       <div className="guides guides--l" aria-hidden="true" />
       <div className="guides guides--r" aria-hidden="true" />
       <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
-        <Suspense fallback={<div style={{ textAlign: 'center', color: 'var(--muted)' }}>Loading…</div>}>
+        <Suspense fallback={<div style={{ textAlign: 'center', color: 'var(--muted)' }}>Loading...</div>}>
           <LoginForm />
         </Suspense>
       </div>

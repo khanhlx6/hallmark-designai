@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import type { FreeAiProvider, FreeModelOption } from '@/lib/ai/providers';
+import { DICTIONARY } from '@/lib/i18n/dictionary';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
+import { useI18n } from './I18nProvider';
 
 interface DealtTheme extends ThemeIndexItem {
   fit: number;
@@ -28,29 +31,24 @@ interface SlopFinding {
   fix: string;
 }
 
-const JOBS = [
-  { value: 'visit', label: 'Visit — café, shop, gallery, studio' },
-  { value: 'book', label: 'Book — table, class, appointment' },
-  { value: 'buy', label: 'Buy — object, roast, small-batch release' },
-  { value: 'try', label: 'Try — CLI, developer tool, library' },
-  { value: 'sign up', label: 'Sign up — software product, workspace' },
-  { value: 'subscribe', label: 'Subscribe — dispatch, journal, membership' },
-  { value: 'hire', label: 'Hire — practice, atelier, consultancy' },
-  { value: 'attend', label: 'Attend — screening, concert, residency' },
-  { value: 'listen', label: 'Listen — record, radio, podcast' },
-];
-
 export function StudioClient({
   themes,
+  initialModels = [],
+  initialProviderLabels = [],
   initialTab,
   initialTheme,
   initialPrompt,
 }: {
   themes: ThemeIndexItem[];
+  initialModels?: FreeModelOption[];
+  initialProviderLabels?: string[];
   initialTab?: string;
   initialTheme?: string;
   initialPrompt?: string;
 }) {
+  const { lang, t } = useI18n();
+  const s = t.studio;
+
   const validTab =
     initialTab === 'audit' || initialTab === 'generate' || initialTab === 'deal'
       ? initialTab
@@ -59,10 +57,7 @@ export function StudioClient({
   const [tab, setTab] = useState<'deal' | 'audit' | 'generate'>(validTab);
 
   // --- DEAL STATE ---
-  const [dealPrompt, setDealPrompt] = useState(
-    initialPrompt ||
-      'Small-batch coffee roaster and tasting bar in District 1, Ho Chi Minh City — open 7:30am, weekly single-origin pours'
-  );
+  const [dealPrompt, setDealPrompt] = useState(initialPrompt || s.defaultDealPrompt);
   const [dealGenre, setDealGenre] = useState('auto');
   const [dealJob, setDealJob] = useState('visit');
   const [reroll, setReroll] = useState(0);
@@ -95,15 +90,18 @@ export function StudioClient({
   } | null>(null);
 
   // --- GENERATE STATE ---
-  const [genBrand, setGenBrand] = useState('');
-  const [genPrompt, setGenPrompt] = useState(
-    initialPrompt ||
-      'Small-batch coffee roaster and quiet tasting room in Saigon with weekly roast notes, pour-over menu, and Saturday cupping sessions'
+  const [availableModels, setAvailableModels] = useState<FreeModelOption[]>(initialModels);
+  const [providerLabels, setProviderLabels] = useState<string[]>(initialProviderLabels);
+  const [genModelKey, setGenModelKey] = useState<string>(
+    initialModels.length > 0 ? 'auto' : 'composer'
   );
+  const [genBrand, setGenBrand] = useState('');
+  const [genPrompt, setGenPrompt] = useState(initialPrompt || s.defaultGenPrompt);
   const [genTheme, setGenTheme] = useState(initialTheme || 'atelier');
   const [genJob, setGenJob] = useState('visit');
-  const [genProvider, setGenProvider] = useState<'together' | 'openai'>('together');
+  const [genProvider, setGenProvider] = useState<FreeAiProvider>('mistral');
   const [genApiKey, setGenApiKey] = useState('');
+  const [genCfAccountId, setGenCfAccountId] = useState('');
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
@@ -121,6 +119,58 @@ export function StudioClient({
       summary: { fails: number; reflex: number; warns: number };
     };
   } | null>(null);
+
+  // Refresh server-configured free models dynamically from /api/models
+  useEffect(() => {
+    let active = true;
+    fetch('/api/models', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { models?: FreeModelOption[] } | null) => {
+        if (!active || !data?.models) return;
+        setAvailableModels(data.models);
+        const labels = Array.from(new Set(data.models.map((m) => m.providerLabel)));
+        setProviderLabels(labels);
+        setGenModelKey((prev) => {
+          if (data.models!.length > 0 && prev === 'composer' && initialModels.length === 0) {
+            return 'auto';
+          }
+          if (data.models!.length === 0 && prev === 'auto') {
+            return 'composer';
+          }
+          return prev;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const groupedModels = useMemo(() => {
+    const groups = new Map<string, FreeModelOption[]>();
+    for (const model of availableModels) {
+      const list = groups.get(model.providerLabel) ?? [];
+      list.push(model);
+      groups.set(model.providerLabel, list);
+    }
+    return Array.from(groups.entries());
+  }, [availableModels]);
+
+  // Swap untouched default prompts when toggling language
+  useEffect(() => {
+    const enDeal = DICTIONARY.en.studio.defaultDealPrompt;
+    const viDeal = DICTIONARY.vi.studio.defaultDealPrompt;
+    if (dealPrompt === enDeal || dealPrompt === viDeal) {
+      setDealPrompt(DICTIONARY[lang].studio.defaultDealPrompt);
+    }
+    const enGen = DICTIONARY.en.studio.defaultGenPrompt;
+    const viGen = DICTIONARY.vi.studio.defaultGenPrompt;
+    if (genPrompt === enGen || genPrompt === viGen) {
+      setGenPrompt(DICTIONARY[lang].studio.defaultGenPrompt);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   async function runDeal(nextReroll = 0) {
     setDealing(true);
@@ -147,7 +197,6 @@ export function StudioClient({
     }
   }
 
-  // Deal an initial hand automatically when opening the Deal tab
   useEffect(() => {
     if (validTab === 'deal') {
       void runDeal(0);
@@ -206,8 +255,13 @@ export function StudioClient({
           prompt: genPrompt,
           themeSlug: genTheme,
           job: genJob,
-          provider: genProvider,
-          apiKey: genApiKey || undefined,
+          modelKey: genModelKey,
+          provider: genApiKey.trim() ? genProvider : undefined,
+          apiKey: genApiKey.trim() || undefined,
+          cloudflareAccountId:
+            genApiKey.trim() && genProvider === 'cloudflare'
+              ? genCfAccountId.trim() || undefined
+              : undefined,
         }),
       });
       const json = await res.json();
@@ -232,11 +286,10 @@ export function StudioClient({
     URL.revokeObjectURL(url);
   }
 
-  const activeThemeMeta = themes.find((t) => t.slug === genTheme) || themes[0];
+  const activeThemeMeta = themes.find((th) => th.slug === genTheme) || themes[0];
 
   return (
     <div>
-      {/* Architectural Header matching usehallmark.com */}
       <section className="page-head">
         <div className="guides guides--l" aria-hidden="true" />
         <div className="guides guides--r" aria-hidden="true" />
@@ -253,17 +306,14 @@ export function StudioClient({
         >
           <div>
             <h1>
-              {tab === 'deal' && 'Deal a hand.'}
-              {tab === 'audit' && 'Check the floor.'}
-              {tab === 'generate' && 'Prompt in. Page out.'}
+              {tab === 'deal' && s.dealTitle}
+              {tab === 'audit' && s.auditTitle}
+              {tab === 'generate' && s.genTitle}
             </h1>
             <p className="lead">
-              {tab === 'deal' &&
-                'Describe what you are building. Hallmark deals three fitting themes, a layout plan, and real open-licensed photography.'}
-              {tab === 'audit' &&
-                'Run sloplint against any URL or markup to catch stock AI tells, weak contrast, and spacing drift.'}
-              {tab === 'generate' &&
-                'Compose a complete, self-contained HTML page on real OKLCH paper and ink tokens, verified by sloplint.'}
+              {tab === 'deal' && s.dealLead}
+              {tab === 'audit' && s.auditLead}
+              {tab === 'generate' && s.genLead}
             </p>
           </div>
 
@@ -275,7 +325,7 @@ export function StudioClient({
               onClick={() => setTab('deal')}
               className="pill"
             >
-              Deal themes
+              {s.tabDeal}
             </button>
             <button
               type="button"
@@ -284,7 +334,7 @@ export function StudioClient({
               onClick={() => setTab('audit')}
               className="pill"
             >
-              Slop lint
+              {s.tabAudit}
             </button>
             <button
               type="button"
@@ -293,14 +343,14 @@ export function StudioClient({
               onClick={() => setTab('generate')}
               className="pill"
             >
-              Build a page
+              {s.tabGenerate}
             </button>
           </div>
         </div>
       </section>
 
       <div className="wrap" style={{ paddingBottom: 'var(--s-7)' }}>
-        {/* ─── TAB 1: DEAL A HAND ──────────────────────────────────────────── */}
+        {/* TAB 1: DEAL A HAND */}
         {tab === 'deal' && (
           <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
             <form
@@ -312,13 +362,13 @@ export function StudioClient({
               style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)' }}
             >
               <label className="field">
-                <span className="field__label">What are you making? (English or Vietnamese)</span>
+                <span className="field__label">{s.whatMaking}</span>
                 <textarea
                   className="textarea"
                   rows={2}
                   value={dealPrompt}
                   onChange={(e) => setDealPrompt(e.target.value)}
-                  placeholder="e.g. Pottery studio in Tay Ho offering wheel-throwing evening classes..."
+                  placeholder={s.dealPlaceholder}
                 />
               </label>
 
@@ -330,20 +380,20 @@ export function StudioClient({
                 }}
               >
                 <label className="field">
-                  <span className="field__label">Genre</span>
+                  <span className="field__label">{s.genreLabel}</span>
                   <select className="select" value={dealGenre} onChange={(e) => setDealGenre(e.target.value)}>
-                    <option value="auto">Infer from prompt</option>
-                    <option value="editorial">Editorial</option>
-                    <option value="modern-minimal">Modern minimal</option>
-                    <option value="atmospheric">Atmospheric</option>
-                    <option value="playful">Playful</option>
+                    <option value="auto">{s.genreAuto}</option>
+                    <option value="editorial">{s.genreEditorial}</option>
+                    <option value="modern-minimal">{s.genreMinimal}</option>
+                    <option value="atmospheric">{s.genreAtmospheric}</option>
+                    <option value="playful">{s.genrePlayful}</option>
                   </select>
                 </label>
 
                 <label className="field">
-                  <span className="field__label">Page job</span>
+                  <span className="field__label">{s.jobLabel}</span>
                   <select className="select" value={dealJob} onChange={(e) => setDealJob(e.target.value)}>
-                    {JOBS.map((j) => (
+                    {t.jobs.map((j) => (
                       <option key={j.value} value={j.value}>
                         {j.label}
                       </option>
@@ -354,7 +404,7 @@ export function StudioClient({
 
               <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap', alignItems: 'center' }}>
                 <button type="submit" disabled={dealing} className="btn">
-                  {dealing ? 'Dealing…' : 'Deal three themes'}
+                  {dealing ? s.dealingBtn : s.dealBtn}
                 </button>
                 {dealData && (
                   <button
@@ -363,12 +413,12 @@ export function StudioClient({
                     onClick={() => void runDeal(reroll + 1)}
                     className="btn btn--line"
                   >
-                    Deal again
+                    {s.dealAgainBtn}
                   </button>
                 )}
                 {dealData && (
                   <span className="mono num" style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)', marginLeft: 'auto' }}>
-                    genre: {dealData.genre} · seed #{dealData.seed}
+                    {dealData.genre} · #{dealData.seed}
                   </span>
                 )}
                 {dealError && <span style={{ color: 'var(--fail)', fontSize: 'var(--text-small)' }}>{dealError}</span>}
@@ -378,14 +428,14 @@ export function StudioClient({
             {dealData && (
               <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
                 <div className="grid-3">
-                  {dealData.deal.map((t) => (
+                  {dealData.deal.map((th, idx) => (
                     <article
-                      key={t.slug}
+                      key={th.slug}
                       className="surface"
                       style={{ overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto 1fr' }}
                     >
                       <a
-                        href={`/themes/${t.slug}/`}
+                        href={`/themes/${th.slug}/`}
                         target="_blank"
                         rel="noreferrer"
                         style={{
@@ -397,8 +447,9 @@ export function StudioClient({
                         }}
                       >
                         <img
-                          src={`/assets/desk/${t.slug}.webp`}
-                          alt={t.name}
+                          src={`/assets/desk/${th.slug}.webp`}
+                          alt={th.name}
+                          loading={idx < 3 ? 'eager' : 'lazy'}
                           style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center' }}
                         />
                       </a>
@@ -406,12 +457,12 @@ export function StudioClient({
                       <div style={{ padding: 'var(--s-4)', display: 'grid', gap: 'var(--s-3)', alignContent: 'space-between' }}>
                         <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-                            <h3>{t.name}</h3>
-                            <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
-                              {t.genre} · {t.paper.band}
+                            <h3>{th.name}</h3>
+                            <span style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)' }}>
+                              {th.genre} · {th.paper.band}
                             </span>
                           </div>
-                          <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{t.material}</p>
+                          <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{th.material}</p>
                         </div>
 
                         <div style={{ display: 'flex', gap: 'var(--s-2)', paddingTop: 'var(--s-1)' }}>
@@ -421,15 +472,15 @@ export function StudioClient({
                             style={{ flex: 1 }}
                             onClick={() => {
                               setGenPrompt(dealPrompt);
-                              setGenTheme(t.slug);
+                              setGenTheme(th.slug);
                               setGenJob(dealJob);
                               setTab('generate');
                             }}
                           >
-                            Use {t.name}
+                            {s.useTheme} {th.name}
                           </button>
-                          <Link href={`/gallery/${t.slug}`} className="btn btn--line btn--sm">
-                            Tokens
+                          <Link href={`/gallery/${th.slug}`} className="btn btn--line btn--sm">
+                            {s.tokensBtn}
                           </Link>
                         </div>
                       </div>
@@ -446,7 +497,7 @@ export function StudioClient({
                 >
                   <div className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                      <h3>Section plan</h3>
+                      <h3>{s.sectionPlan}</h3>
                       <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
                         theme.mjs draw
                       </span>
@@ -470,19 +521,19 @@ export function StudioClient({
 
                   <div className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                      <h3>Verified photography</h3>
-                      <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
-                        755 open-licensed
+                      <h3>{s.verifiedPhotos}</h3>
+                      <span style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)' }}>
+                        {s.openLicensed}
                       </span>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
                       {dealData.photos.slice(0, 6).map((p) => (
                         <a
                           key={p.id}
                           href={p.page}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ display: 'grid', gap: 5 }}
+                          style={{ display: 'grid', gap: 4 }}
                         >
                           <div
                             style={{
@@ -521,7 +572,7 @@ export function StudioClient({
           </div>
         )}
 
-        {/* ─── TAB 2: SLOP LINT ────────────────────────────────────────────── */}
+        {/* TAB 2: SLOP LINT */}
         {tab === 'audit' && (
           <div style={{ display: 'grid', gap: 'var(--s-5)' }}>
             <form
@@ -545,7 +596,7 @@ export function StudioClient({
                     onClick={() => setAuditMode('code')}
                     className="pill"
                   >
-                    Paste markup
+                    {s.pasteMarkup}
                   </button>
                   <button
                     type="button"
@@ -553,7 +604,7 @@ export function StudioClient({
                     onClick={() => setAuditMode('url')}
                     className="pill"
                   >
-                    Audit URL
+                    {s.auditUrl}
                   </button>
                 </div>
 
@@ -563,21 +614,21 @@ export function StudioClient({
                     onClick={() => void loadSampleFixture('slopped')}
                     className="btn btn--line btn--sm"
                   >
-                    Load slopped sample
+                    {s.loadSlopped}
                   </button>
                   <button
                     type="button"
                     onClick={() => void loadSampleFixture('clean')}
                     className="btn btn--line btn--sm"
                   >
-                    Load clean sample
+                    {s.loadClean}
                   </button>
                 </div>
               </div>
 
               {auditMode === 'url' ? (
                 <label className="field">
-                  <span className="field__label">Target URL</span>
+                  <span className="field__label">{s.targetUrl}</span>
                   <input
                     type="url"
                     className="input mono"
@@ -589,14 +640,14 @@ export function StudioClient({
                 </label>
               ) : (
                 <label className="field">
-                  <span className="field__label">HTML, CSS, or JSX source</span>
+                  <span className="field__label">{s.sourceLabel}</span>
                   <textarea
                     className="textarea mono"
                     rows={10}
                     style={{ fontSize: '0.8rem' }}
                     value={auditCode}
                     onChange={(e) => setAuditCode(e.target.value)}
-                    placeholder="<!doctype html>… or load a sample fixture above."
+                    placeholder={s.sourcePlaceholder}
                     required
                   />
                 </label>
@@ -609,13 +660,13 @@ export function StudioClient({
                   value={auditScope}
                   onChange={(e) => setAuditScope(e.target.value as 'page' | 'component' | 'app')}
                 >
-                  <option value="page">Scope: Full page</option>
-                  <option value="component">Scope: Component</option>
-                  <option value="app">Scope: App view</option>
+                  <option value="page">{s.scopePage}</option>
+                  <option value="component">{s.scopeComponent}</option>
+                  <option value="app">{s.scopeApp}</option>
                 </select>
 
                 <button type="submit" disabled={auditing} className="btn">
-                  {auditing ? 'Running sloplint…' : 'Run sloplint'}
+                  {auditing ? s.runningLint : s.runLint}
                 </button>
 
                 {auditError && <span style={{ color: 'var(--fail)', fontSize: 'var(--text-small)' }}>{auditError}</span>}
@@ -637,22 +688,22 @@ export function StudioClient({
                 >
                   <div style={{ display: 'grid', gap: 'var(--s-2)' }}>
                     <h2 style={{ fontSize: '1.65rem' }}>{auditResult.sourceLabel}</h2>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <span className={`meta-tag num ${auditResult.summary.fails === 0 ? 'meta-tag--pass' : 'meta-tag--fail'}`}>
-                        floor fail: {auditResult.summary.fails}
+                        {s.floorFail}: {auditResult.summary.fails}
                       </span>
                       <span className={`meta-tag num ${auditResult.summary.reflex === 0 ? 'meta-tag--pass' : 'meta-tag--warn'}`}>
-                        reflex tells: {auditResult.summary.reflex}
+                        {s.reflexTells}: {auditResult.summary.reflex}
                       </span>
-                      <span className="meta-tag num">warnings: {auditResult.summary.warns}</span>
+                      <span className="meta-tag num">
+                        {s.warnings}: {auditResult.summary.warns}
+                      </span>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s-4)' }}>
                     <div style={{ textAlign: 'right' }}>
-                      <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
-                        score
-                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{s.score}</div>
                       <div
                         className="num"
                         style={{
@@ -668,35 +719,33 @@ export function StudioClient({
                     </div>
                     {auditResult.shareUrl && (
                       <Link href={auditResult.shareUrl} className="btn btn--line btn--sm">
-                        Permalink
+                        {s.permalink}
                       </Link>
                     )}
                   </div>
                 </div>
 
                 {auditResult.findings.length === 0 ? (
-                  <p style={{ color: 'var(--pass)', fontSize: 'var(--text-small)' }}>
-                    Zero findings. Every floor gate and anti-slop check passed.
-                  </p>
+                  <p style={{ color: 'var(--pass)', fontSize: 'var(--text-small)' }}>{s.zeroFindings}</p>
                 ) : (
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--text-small)' }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid var(--line-2)', textAlign: 'left', color: 'var(--muted)' }}>
-                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Gate</th>
-                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Grade</th>
-                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Line</th>
-                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Evidence</th>
-                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>Fix</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>{s.colGate}</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>{s.colGrade}</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>{s.colLine}</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>{s.colEvidence}</th>
+                          <th style={{ padding: '8px 8px', fontWeight: 500 }}>{s.colFix}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {auditResult.findings.map((f, idx) => (
                           <tr key={`${f.gate}-${f.line}-${idx}`} style={{ borderBottom: '1px solid var(--line)' }}>
-                            <td className="mono num" style={{ padding: '10px 8px', fontSize: '0.78rem' }}>
+                            <td className="mono num" style={{ padding: '12px 8px', fontSize: '0.78rem' }}>
                               #{f.gate}
                             </td>
-                            <td style={{ padding: '10px 8px' }}>
+                            <td style={{ padding: '12px 8px' }}>
                               <span
                                 className={`meta-tag ${
                                   f.grade === 'FAIL'
@@ -709,11 +758,11 @@ export function StudioClient({
                                 {f.grade}
                               </span>
                             </td>
-                            <td className="mono num" style={{ padding: '10px 8px', fontSize: '0.78rem', color: 'var(--muted)' }}>
+                            <td className="mono num" style={{ padding: '12px 8px', fontSize: '0.78rem', color: 'var(--muted)' }}>
                               L{f.line}
                             </td>
-                            <td style={{ padding: '10px 8px' }}>{f.evidence}</td>
-                            <td style={{ padding: '10px 8px', color: 'var(--ink-2)' }}>{f.fix}</td>
+                            <td style={{ padding: '12px 8px' }}>{f.evidence}</td>
+                            <td style={{ padding: '12px 8px', color: 'var(--ink-2)' }}>{f.fix}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -725,7 +774,7 @@ export function StudioClient({
           </div>
         )}
 
-        {/* ─── TAB 3: BUILD A PAGE ─────────────────────────────────────────── */}
+        {/* TAB 3: BUILD A PAGE */}
         {tab === 'generate' && (
           <div className="studio-split">
             <form
@@ -734,36 +783,38 @@ export function StudioClient({
               style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)' }}
             >
               <label className="field">
-                <span className="field__label">Theme ({themes.length} materials)</span>
+                <span className="field__label">
+                  {s.themeSelectLabel} ({themes.length} {s.materialsUnit})
+                </span>
                 <select className="select" value={genTheme} onChange={(e) => setGenTheme(e.target.value)}>
-                  {themes.map((t) => (
-                    <option key={t.slug} value={t.slug}>
-                      {t.name} — {t.genre} ({t.paper.band})
+                  {themes.map((th) => (
+                    <option key={th.slug} value={th.slug}>
+                      {th.name} ({th.genre} · {th.paper.band})
                     </option>
                   ))}
                 </select>
               </label>
 
               {activeThemeMeta && (
-                <p style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)', marginTop: -6 }}>
+                <p style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)', marginTop: -8 }}>
                   {activeThemeMeta.material}
                 </p>
               )}
 
               <label className="field">
-                <span className="field__label">Name or title (optional)</span>
+                <span className="field__label">{s.brandLabel}</span>
                 <input
                   className="input"
                   value={genBrand}
                   onChange={(e) => setGenBrand(e.target.value)}
-                  placeholder="e.g. Atelier N° 09"
+                  placeholder={s.brandPlaceholder}
                 />
               </label>
 
               <label className="field">
-                <span className="field__label">Primary action</span>
+                <span className="field__label">{s.primaryAction}</span>
                 <select className="select" value={genJob} onChange={(e) => setGenJob(e.target.value)}>
-                  {JOBS.map((j) => (
+                  {t.jobs.map((j) => (
                     <option key={j.value} value={j.value}>
                       {j.label}
                     </option>
@@ -772,7 +823,36 @@ export function StudioClient({
               </label>
 
               <label className="field">
-                <span className="field__label">Prompt</span>
+                <span className="field__label">{s.modelSelectLabel}</span>
+                <select
+                  className="select"
+                  value={genModelKey}
+                  onChange={(e) => setGenModelKey(e.target.value)}
+                >
+                  {availableModels.length > 0 && (
+                    <option value="auto">{s.modelAuto}</option>
+                  )}
+                  {groupedModels.map(([providerLabel, models]) => (
+                    <optgroup key={providerLabel} label={providerLabel}>
+                      {models.map((m) => (
+                        <option key={m.key} value={m.key}>
+                          {providerLabel} · {m.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                  <option value="composer">{s.modelComposer}</option>
+                </select>
+              </label>
+
+              <p style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)', marginTop: -8 }}>
+                {providerLabels.length > 0
+                  ? `${s.activeProvidersHint} ${providerLabels.join(' · ')}`
+                  : s.noServerKeysHint}
+              </p>
+
+              <label className="field">
+                <span className="field__label">{s.promptLabel}</span>
                 <textarea
                   className="textarea"
                   rows={4}
@@ -793,13 +873,13 @@ export function StudioClient({
                     textUnderlineOffset: '0.2em',
                   }}
                 >
-                  {showKeyBox ? 'Hide custom model key' : 'Optional: bring your own OpenAI / Together key'}
+                  {showKeyBox ? s.hideKey : s.showKey}
                 </button>
 
                 {showKeyBox && (
                   <div
                     style={{
-                      marginTop: 10,
+                      marginTop: 12,
                       padding: 12,
                       background: 'var(--paper)',
                       borderRadius: 'var(--r-in)',
@@ -811,30 +891,40 @@ export function StudioClient({
                     <select
                       className="select"
                       value={genProvider}
-                      onChange={(e) => setGenProvider(e.target.value as 'together' | 'openai')}
+                      onChange={(e) => setGenProvider(e.target.value as FreeAiProvider)}
                     >
-                      <option value="together">Together AI (Qwen2.5-Coder-32B)</option>
-                      <option value="openai">OpenAI (gpt-4o-mini)</option>
+                      <option value="mistral">Mistral AI (Codestral / Mistral Large)</option>
+                      <option value="openrouter">OpenRouter (Nemotron 3 Ultra / Gemma 4 :free)</option>
+                      <option value="cloudflare">Cloudflare Workers AI (GPT-OSS 120B / Llama 3.3)</option>
+                      <option value="groq">Groq (GPT-OSS 120B / Qwen3 32B)</option>
+                      <option value="gemini">Google Gemini (Gemini 3.5 Flash)</option>
                     </select>
                     <input
                       type="password"
                       className="input"
                       value={genApiKey}
                       onChange={(e) => setGenApiKey(e.target.value)}
-                      placeholder="Leave blank for built-in Hallmark composer"
+                      placeholder={s.keyPlaceholder}
                     />
+                    {genProvider === 'cloudflare' && (
+                      <input
+                        className="input"
+                        value={genCfAccountId}
+                        onChange={(e) => setGenCfAccountId(e.target.value)}
+                        placeholder={s.cfAccountPlaceholder}
+                      />
+                    )}
                   </div>
                 )}
               </div>
 
               <button type="submit" disabled={generating} className="btn">
-                {generating ? 'Composing & linting…' : 'Compose page'}
+                {generating ? s.composingBtn : s.composeBtn}
               </button>
 
               {genError && <p style={{ color: 'var(--fail)', fontSize: 'var(--text-small)' }}>{genError}</p>}
             </form>
 
-            {/* Live Browser Frame — shows selected theme specimen until composed */}
             <div className="frame">
               <div className="frame__bar">
                 <div className="seg">
@@ -844,7 +934,7 @@ export function StudioClient({
                     onClick={() => setViewport('desktop')}
                     className="pill"
                   >
-                    Desktop
+                    {s.desktop}
                   </button>
                   <button
                     type="button"
@@ -852,7 +942,7 @@ export function StudioClient({
                     onClick={() => setViewport('mobile')}
                     className="pill"
                   >
-                    Phone
+                    {s.phone}
                   </button>
                   {genResult && (
                     <button
@@ -861,26 +951,26 @@ export function StudioClient({
                       onClick={() => setViewport('code')}
                       className="pill"
                     >
-                      HTML
+                      {s.htmlTab}
                     </button>
                   )}
                 </div>
 
                 <span className="frame__url">
                   {genResult
-                    ? `${genResult.theme.name} · sloplint ${genResult.lint.score}/100`
-                    : `Reference specimen · /themes/${genTheme}/`}
+                    ? `${genResult.theme.name} · ${genResult.engine} · sloplint ${genResult.lint.score}/100`
+                    : `${s.refSpecimen} · /themes/${genTheme}/`}
                 </span>
 
-                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   {genResult ? (
                     <>
                       <button type="button" onClick={downloadHtml} className="btn btn--line btn--sm">
-                        Download .html
+                        {s.downloadHtml}
                       </button>
                       {genResult.shareUrl && (
                         <Link href={genResult.shareUrl} className="btn btn--sm">
-                          Share
+                          {s.shareBtn}
                         </Link>
                       )}
                     </>
@@ -891,7 +981,7 @@ export function StudioClient({
                       rel="noreferrer"
                       className="btn btn--line btn--sm"
                     >
-                      Open specimen
+                      {s.openSpecimen}
                     </a>
                   )}
                 </div>

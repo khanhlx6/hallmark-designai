@@ -13,9 +13,11 @@ export async function POST(request: Request) {
       brandName?: string;
       themeSlug?: string;
       job?: string;
+      modelKey?: string;
       apiKey?: string;
-      provider?: 'together' | 'openai';
+      provider?: string;
       model?: string;
+      cloudflareAccountId?: string;
       save?: boolean;
     };
 
@@ -31,9 +33,11 @@ export async function POST(request: Request) {
       brandName: body.brandName,
       themeSlug: body.themeSlug,
       job: body.job,
+      modelKey: body.modelKey,
       apiKey: body.apiKey,
       provider: body.provider,
       model: body.model,
+      cloudflareAccountId: body.cloudflareAccountId,
     });
 
     let savedId: string | null = null;

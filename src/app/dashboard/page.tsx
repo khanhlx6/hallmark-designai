@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getServerDictionary } from '@/lib/i18n/server';
 import { listLocalPages } from '@/lib/storage/fallback';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { DeleteItemButton } from '@/components/DeleteItemButton';
@@ -6,11 +7,15 @@ import { DeleteItemButton } from '@/components/DeleteItemButton';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Saved — Hallmark',
+  title: 'Saved: Hallmark',
 };
 
 export default async function DashboardPage() {
-  const supabase = await createServerSupabaseClient();
+  const [{ t }, supabase] = await Promise.all([
+    getServerDictionary(),
+    createServerSupabaseClient(),
+  ]);
+  const d = t.dashboard;
 
   let userEmail: string | null = null;
   let userId: string | null = null;
@@ -110,22 +115,22 @@ export default async function DashboardPage() {
           }}
         >
           <div>
-            <h1>{userEmail ? 'Your archive.' : 'Recent work.'}</h1>
+            <h1>{userEmail ? d.titleAuthed : d.titleGuest}</h1>
             <p className="lead">
               {userEmail
-                ? `Signed in as ${userEmail}. Your composed pages, sloplint reports, and bookmarked themes.`
-                : 'Sign in to keep a private archive of composed pages, sloplint reports, and saved themes.'}
+                ? `${d.leadAuthedPrefix} ${userEmail}. ${d.leadAuthedSuffix}`
+                : d.leadGuest}
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: 'var(--s-2)' }}>
             {!userEmail && (
               <Link href="/login?next=/dashboard" className="btn btn--line">
-                Sign in
+                {d.signIn}
               </Link>
             )}
             <Link href="/studio?tab=generate" className="btn">
-              Compose a page
+              {d.composePage}
             </Link>
           </div>
         </div>
@@ -135,10 +140,16 @@ export default async function DashboardPage() {
         {userId && (
           <>
             <section style={{ display: 'grid', gap: 'var(--s-3)' }}>
-              <h2>Saved themes ({bookmarks.length})</h2>
+              <h2>
+                {d.savedThemes} ({bookmarks.length})
+              </h2>
               {bookmarks.length === 0 ? (
                 <p style={{ color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
-                  No saved themes yet. Browse <Link href="/gallery" style={{ textDecoration: 'underline' }}>all fifty themes</Link>.
+                  {d.noSavedThemesPrefix}{' '}
+                  <Link href="/gallery" style={{ textDecoration: 'underline' }}>
+                    {d.allFiftyLink}
+                  </Link>
+                  .
                 </p>
               ) : (
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -152,10 +163,16 @@ export default async function DashboardPage() {
             </section>
 
             <section style={{ display: 'grid', gap: 'var(--s-3)' }}>
-              <h2>Your pages ({myPages.length})</h2>
+              <h2>
+                {d.yourPages} ({myPages.length})
+              </h2>
               {myPages.length === 0 ? (
                 <p style={{ color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
-                  Nothing composed yet. Start in the <Link href="/studio?tab=generate" style={{ textDecoration: 'underline' }}>Studio</Link>.
+                  {d.noPagesPrefix}{' '}
+                  <Link href="/studio?tab=generate" style={{ textDecoration: 'underline' }}>
+                    Studio
+                  </Link>
+                  .
                 </p>
               ) : (
                 <div className="grid-3">
@@ -170,7 +187,7 @@ export default async function DashboardPage() {
                       <h3>{pg.title}</h3>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
                         <Link href={`/share/page/${pg.id}`} className="btn btn--line btn--sm">
-                          Open page
+                          {d.openPage}
                         </Link>
                         <DeleteItemButton kind="page" id={pg.id} />
                       </div>
@@ -181,10 +198,16 @@ export default async function DashboardPage() {
             </section>
 
             <section style={{ display: 'grid', gap: 'var(--s-3)' }}>
-              <h2>Sloplint reports ({myAudits.length})</h2>
+              <h2>
+                {d.lintReports} ({myAudits.length})
+              </h2>
               {myAudits.length === 0 ? (
                 <p style={{ color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
-                  No lint reports yet. Run one in <Link href="/studio?tab=audit" style={{ textDecoration: 'underline' }}>Slop lint</Link>.
+                  {d.noReportsPrefix}{' '}
+                  <Link href="/studio?tab=audit" style={{ textDecoration: 'underline' }}>
+                    {t.nav.lint}
+                  </Link>
+                  .
                 </p>
               ) : (
                 <div className="grid-3">
@@ -199,7 +222,7 @@ export default async function DashboardPage() {
                       <h3 style={{ fontSize: '1.05rem', wordBreak: 'break-all' }}>{au.source_label}</h3>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Link href={`/share/audit/${au.id}`} className="btn btn--line btn--sm">
-                          View report
+                          {d.viewReport}
                         </Link>
                         <DeleteItemButton kind="audit" id={au.id} />
                       </div>
@@ -212,10 +235,10 @@ export default async function DashboardPage() {
         )}
 
         <section style={{ display: 'grid', gap: 'var(--s-3)' }}>
-          <h2>Recently composed</h2>
+          <h2>{d.recentlyComposed}</h2>
           {publicPages.length === 0 ? (
             <div className="surface" style={{ padding: 'var(--s-5)', color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
-              No public pages yet. Be the first to compose one in the{' '}
+              {d.noPublicPrefix}{' '}
               <Link href="/studio?tab=generate" style={{ color: 'var(--ink)', textDecoration: 'underline' }}>
                 Studio
               </Link>
@@ -228,7 +251,7 @@ export default async function DashboardPage() {
                   key={pg.id}
                   href={`/share/page/${pg.id}`}
                   className="surface"
-                  style={{ padding: 'var(--s-4)', display: 'grid', gap: 10 }}
+                  style={{ padding: 'var(--s-4)', display: 'grid', gap: 12 }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                     <span className="meta-tag">{pg.theme_name}</span>

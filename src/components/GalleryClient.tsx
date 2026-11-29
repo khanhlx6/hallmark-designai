@@ -3,14 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
-
-const GENRES = [
-  { value: 'all', label: 'All' },
-  { value: 'editorial', label: 'Editorial' },
-  { value: 'modern-minimal', label: 'Modern minimal' },
-  { value: 'atmospheric', label: 'Atmospheric' },
-  { value: 'playful', label: 'Playful' },
-];
+import { useI18n } from './I18nProvider';
 
 export function GalleryClient({
   themes,
@@ -21,6 +14,17 @@ export function GalleryClient({
   initialBookmarks: string[];
   isLoggedIn: boolean;
 }) {
+  const { t } = useI18n();
+  const g = t.gallery;
+
+  const genres = [
+    { value: 'all', label: g.all },
+    { value: 'editorial', label: g.editorial },
+    { value: 'modern-minimal', label: g.minimal },
+    { value: 'atmospheric', label: g.atmospheric },
+    { value: 'playful', label: g.playful },
+  ];
+
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState<string>('all');
   const [paper, setPaper] = useState<string>('all');
@@ -46,13 +50,13 @@ export function GalleryClient({
     }
   }
 
-  const filtered = themes.filter((t) => {
-    if (genre !== 'all' && t.genre !== genre) return false;
-    if (paper !== 'all' && t.paper.band !== paper) return false;
-    if (onlySaved && !bookmarks.includes(t.slug)) return false;
+  const filtered = themes.filter((th) => {
+    if (genre !== 'all' && th.genre !== genre) return false;
+    if (paper !== 'all' && th.paper.band !== paper) return false;
+    if (onlySaved && !bookmarks.includes(th.slug)) return false;
     if (query.trim()) {
       const q = query.toLowerCase();
-      const hay = `${t.name} ${t.slug} ${t.material} ${t.display.face} ${t.keywords.join(' ')}`.toLowerCase();
+      const hay = `${th.name} ${th.slug} ${th.material} ${th.display.face} ${th.keywords.join(' ')}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -60,7 +64,6 @@ export function GalleryClient({
 
   return (
     <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
-      {/* Filter Controls matching usehallmark.com #themes */}
       <div
         style={{
           display: 'flex',
@@ -71,16 +74,16 @@ export function GalleryClient({
         }}
       >
         <div className="seg" role="tablist" aria-label="Filter by genre">
-          {GENRES.map((g) => (
+          {genres.map((item) => (
             <button
-              key={g.value}
+              key={item.value}
               type="button"
               role="tab"
-              aria-selected={genre === g.value}
-              onClick={() => setGenre(g.value)}
+              aria-selected={genre === item.value}
+              onClick={() => setGenre(item.value)}
               className="pill"
             >
-              {g.label}
+              {item.label}
             </button>
           ))}
         </div>
@@ -88,22 +91,22 @@ export function GalleryClient({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-2)', alignItems: 'center' }}>
           <input
             className="input"
-            style={{ width: 220, height: 36, borderRadius: 'var(--r-pill)', paddingInline: 14 }}
+            style={{ width: 220, height: 36, borderRadius: 'var(--r-pill)', paddingInline: 16 }}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search themes, typefaces…"
+            placeholder={g.searchPlaceholder}
           />
 
           <select
             className="select"
-            style={{ width: 'auto', height: 36, borderRadius: 'var(--r-pill)', paddingInline: 14 }}
+            style={{ width: 'auto', height: 36, borderRadius: 'var(--r-pill)', paddingInline: 16 }}
             value={paper}
             onChange={(e) => setPaper(e.target.value)}
           >
-            <option value="all">Any paper</option>
-            <option value="light">Light paper</option>
-            <option value="mid">Mid stock</option>
-            <option value="dark">Dark surface</option>
+            <option value="all">{g.anyPaper}</option>
+            <option value="light">{g.lightPaper}</option>
+            <option value="mid">{g.midStock}</option>
+            <option value="dark">{g.darkSurface}</option>
           </select>
 
           <button
@@ -112,41 +115,39 @@ export function GalleryClient({
             className={onlySaved ? 'btn btn--sm' : 'btn btn--line btn--sm'}
             style={{ height: 36 }}
           >
-            Saved ({bookmarks.length})
+            {g.savedBtn} ({bookmarks.length})
           </button>
         </div>
       </div>
 
-      {/* 50-Theme Card Grid matching usehallmark.com .th-grid */}
       <div className="th-grid">
-        {filtered.map((t, idx) => {
-          const saved = bookmarks.includes(t.slug);
+        {filtered.map((th, idx) => {
+          const saved = bookmarks.includes(th.slug);
           return (
-            <article key={t.slug} className="th-card">
-              <Link href={`/gallery/${t.slug}`} className="th-card__shot">
+            <article key={th.slug} className="th-card">
+              <Link href={`/gallery/${th.slug}`} className="th-card__shot">
                 <img
-                  src={`/assets/desk/${t.slug}.webp`}
-                  alt={`${t.name}: ${t.material}`}
+                  src={`/assets/desk/${th.slug}.webp`}
+                  alt={`${th.name}: ${th.material}`}
                   loading={idx < 4 ? 'eager' : 'lazy'}
                 />
               </Link>
 
               <div className="th-card__meta">
-                <Link href={`/gallery/${t.slug}`} className="th-card__name">
-                  {t.name}
+                <Link href={`/gallery/${th.slug}`} className="th-card__name">
+                  {th.name}
                 </Link>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className="th-card__genre">{t.paper.band}</span>
+                  <span className="th-card__genre">{th.paper.band}</span>
                   <button
                     type="button"
-                    onClick={() => void toggleBookmark(t.slug)}
-                    aria-label={saved ? `Remove ${t.name} from saved` : `Save ${t.name}`}
+                    onClick={() => void toggleBookmark(th.slug)}
+                    aria-label={saved ? `Remove ${th.name}` : `Save ${th.name}`}
                     style={{
                       fontSize: '0.86rem',
                       lineHeight: 1,
                       color: saved ? 'var(--accent)' : 'var(--muted)',
                     }}
-                    title={isLoggedIn ? 'Bookmark theme' : 'Sign in to bookmark'}
                   >
                     {saved ? '★' : '☆'}
                   </button>

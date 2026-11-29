@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useI18n } from './I18nProvider';
 
 export function DeleteItemButton({
   kind,
@@ -12,6 +13,7 @@ export function DeleteItemButton({
 }) {
   const [deleting, setDeleting] = useState(false);
   const router = useRouter();
+  const { t } = useI18n();
 
   async function onDelete() {
     setDeleting(true);
@@ -35,7 +37,7 @@ export function DeleteItemButton({
       className="btn btn--quiet btn--sm"
       style={{ color: 'var(--muted)' }}
     >
-      {deleting ? '…' : 'Remove'}
+      {deleting ? '...' : t.dashboard.remove}
     </button>
   );
 }
