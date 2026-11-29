@@ -761,7 +761,7 @@ if (existsSync(indexPath)) {
 
     var TEXT_MAP = [
       ['.skip', 'Skip to the page', 'Chuyển tới nội dung chính'],
-      ['.hero__sub', 'Works in Claude Code, Codex and OpenCode. One line to\\u00a0install.', 'Hoạt động trên Claude Code, Codex và OpenCode. Cài đặt chỉ với một dòng\\u00a0lệnh.'],
+      ['.hero__sub', 'Now we create AI. Let us create AI with aesthetic taste like ours. One line to\\u00a0install.', 'Bây giờ chúng ta tạo ra AI. Hãy tạo ra AI có gu thẩm mỹ như chúng ta. Cài đặt chỉ với một dòng\\u00a0lệnh.'],
       ['[data-fan-deal] span', 'Deal again', 'Rút bộ khác'],
       ['#cmp-title', 'One prompt, two pages', 'Cùng một câu lệnh, hai thế giới'],
       ['#compare .head__sub', 'On the left, Opus 5.5 alone from the prompt. On the right, the same prompt as a Game9K theme\\u00a0page.', 'Bên trái là trang Opus 5.5 tự dựng. Bên phải là cùng yêu cầu đó qua chất liệu của\\u00a0Game9K.'],
@@ -912,18 +912,11 @@ if (existsSync(indexPath)) {
         }
       });
 
-      // Headline
+      // Headline stays in its canonical Genesis epigraph across VI & EN
       var hl = document.querySelector('#hero-title');
       if (hl) {
-        if (currentLang === 'vi') {
-          hl.classList.remove('is-a', 'is-run');
-          hl.querySelectorAll('.hl__a, .hl__ghost').forEach(function (g) { g.remove(); });
-          hl.setAttribute('aria-label', 'Gu thẩm mỹ thiết kế chấm dứt AI slop.');
-          hl.innerHTML = '<span class="hl__w hl__the">Gu</span> <span class="hl__w">thẩm</span> <span class="hl__w">mỹ</span> <span class="hl__w">thiết</span> <span class="hl__w">kế</span> <span class="hl__w">chấm</span> <span class="hl__w">dứt</span> <span class="hl__w">AI&nbsp;slop.</span>';
-        } else if (!hl.classList.contains('is-a') && !hl.classList.contains('is-run')) {
-          hl.setAttribute('aria-label', 'The design skill that ends AI slop.');
-          hl.innerHTML = '<span class="hl__w hl__the">The</span> <span class="hl__w">design</span> <span class="hl__w">skill</span> <span class="hl__w">that</span> <span class="hl__w">ends</span> <span class="hl__w">AI&nbsp;slop.</span>';
-        }
+        hl.classList.remove('is-a', 'is-run');
+        hl.querySelectorAll('.hl__a, .hl__ghost').forEach(function (g) { g.remove(); });
       }
 
       // Hero browser link line
