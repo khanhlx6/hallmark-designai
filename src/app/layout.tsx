@@ -9,6 +9,7 @@ import {
 } from '@/lib/theme/server';
 import { buildSiteAppearanceCss } from '@/lib/theme/site-theme';
 import { I18nProvider } from '@/components/I18nProvider';
+import { BrandLockup } from '@/components/BrandLockup';
 import { FooterStudioLink } from '@/components/HeaderNavLinks';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteThemeProvider } from '@/components/SiteThemeProvider';
@@ -61,7 +62,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://game9k-fontzz.vercel.app" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
         />
         {activeTheme?.fontUrls.map((url) => (
           <link
@@ -96,10 +97,10 @@ export default async function RootLayout({
             <footer className="foot">
               <div className="wrap foot__in">
                 <div className="foot__brand">
-                  <a className="lockup lockup--on-ink" href="/">
-                    <span className="lockup__slash" aria-hidden="true">/</span>
-                    Game9K
-                  </a>
+                  <BrandLockup
+                    className="lockup lockup--on-ink"
+                    ariaLabel={t.nav.homeLabel}
+                  />
                   <span>{t.footer.tagline}</span>
                 </div>
                 <nav className="foot__links" aria-label="Footer">

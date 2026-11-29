@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { BrandLockup } from './BrandLockup';
 import { ColorModeToggle } from './ColorModeToggle';
 import { HeaderNewPageButton, HeaderPrimaryLinks } from './HeaderNavLinks';
 import { LanguageToggle } from './LanguageToggle';
@@ -31,10 +32,7 @@ export async function SiteHeader() {
     <header className="nav">
       <div className="wrap nav__in">
         <div className="nav__left">
-          <a href="/" className="lockup" aria-label={t.nav.homeLabel}>
-            <span className="lockup__slash" aria-hidden="true">/</span>
-            Game9K
-          </a>
+          <BrandLockup className="lockup" ariaLabel={t.nav.homeLabel} />
 
           <HeaderPrimaryLinks />
         </div>

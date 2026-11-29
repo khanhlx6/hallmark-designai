@@ -125,7 +125,14 @@ const UNIFIED_FOOTER_SNIPPET = `
       '.in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;}' +
       '.brand{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}' +
       '.lockup{display:inline-flex;align-items:baseline;gap:0.04em;font-family:"Newsreader",ui-serif,Georgia,serif;font-weight:400;font-size:24px;letter-spacing:-0.025em;line-height:1;color:#F5F5F3;text-decoration:none;}' +
-      '.slash{color:#FC4C02;font-weight:500;margin-right:0.02em;}' +
+      '.slash{color:#FC4C02;font-weight:500;margin-right:0.02em;display:inline-block;transform-origin:50% 70%;}' +
+      '.name{position:relative;display:inline-flex;align-items:baseline;}' +
+      '.w{display:inline-block;}.from{display:none;}' +
+      '.lockup.is-pre .from{display:inline-block;}.lockup.is-pre .to{display:none;}.lockup.is-run .to{visibility:hidden;}' +
+      '.ghost{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;user-select:none;}' +
+      '.gt{position:relative;display:inline-block;transform-origin:0 0;}.gt>span{display:inline-block;}' +
+      '.ink{position:absolute;left:-0.15em;top:-0.25em;padding:0.25em 0.15em;color:currentColor;-webkit-mask:linear-gradient(90deg,#000 44%,transparent 56%) 100% 0/260% 100% no-repeat;mask:linear-gradient(90deg,#000 44%,transparent 56%) 100% 0/260% 100% no-repeat;}' +
+      '.strike{position:absolute;display:block;max-width:none;overflow:visible;}.strike path{fill:none;stroke:#FC4C02;stroke-linecap:round;stroke-dasharray:1 1;}' +
       '.links{display:flex;align-items:center;gap:24px;flex-wrap:wrap;}' +
       '.links a{color:#B8B8B2;text-decoration:none;transition:color 150ms cubic-bezier(0.22,1,0.36,1);}' +
       '.links a:hover{color:#F5F5F3;}' +
@@ -136,7 +143,7 @@ const UNIFIED_FOOTER_SNIPPET = `
     '<footer>' +
       '<div class="in">' +
         '<div class="brand">' +
-          '<a class="lockup" href="/" target="_top"><span class="slash" aria-hidden="true">/</span>Game9K</a>' +
+          '<a class="lockup is-pre" href="/" target="_top" aria-label="Theme9K"><span class="slash" aria-hidden="true">/</span><span class="name" aria-hidden="true"><span class="w from">Game</span><span class="w to">Theme</span><span class="w tail">9K</span></span></a>' +
           '<span>' + tagline + '</span>' +
         '</div>' +
         '<nav class="links" aria-label="Game9K Footer">' +
@@ -147,6 +154,45 @@ const UNIFIED_FOOTER_SNIPPET = `
         '</nav>' +
       '</div>' +
     '</footer>';
+  var lk = root.querySelector('.lockup');
+  if (lk && lk.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var nm = lk.querySelector('.name'), fr = lk.querySelector('.from'), to = lk.querySelector('.to'), tl = lk.querySelector('.tail'), sl = lk.querySelector('.slash');
+    var busy = false;
+    var play = function () {
+      if (busy) return; busy = true;
+      var E = 24, anims = [], ghosts = [];
+      var rel = function (r) { var o = nm.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
+      var box = function (el) { return rel(el.getBoundingClientRect()); };
+      var baseOf = function (el) { var i = document.createElement('i'); i.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.append(i); var y = box(i).y; i.remove(); return y; };
+      var tr = function (el, p, pts) { var end = pts[pts.length - 1][0]; var a = el.animate(pts.map(function (pt) { var o = { offset: pt[0] / end, easing: pt[2] || 'linear' }; o[p] = pt[1]; return o; }), { duration: end, fill: 'both' }); anims.push(a); };
+      lk.classList.remove('is-run'); lk.classList.add('is-pre');
+      var bF = box(fr), baseF = baseOf(fr), bTl = box(tl);
+      lk.classList.remove('is-pre'); lk.classList.add('is-run');
+      var fT = box(to), bOff = baseOf(to) - fT.y, fTl = box(tl);
+      var mkG = function (txt, b) { var g = document.createElement('span'); g.className = 'ghost'; g.innerHTML = '<span class="gt"><span>' + txt + '</span></span>'; g.style.left = b.x + 'px'; g.style.top = b.y + 'px'; nm.append(g); ghosts.push(g); return g; };
+      if (sl) tr(sl, 'transform', [[0, 'none'], [110, 'rotate(-9deg) scale(1.08)', 'cubic-bezier(.2,.7,.2,1)'], [360, 'none']]);
+      var gF = mkG('Game', bF), gFi = gF.firstChild.firstChild;
+      var apex = baseF - 0.72 * E, ext = 0.08 * E, sw = 1.8, y0 = baseF - bF.y + ext, y1 = apex - bF.y - ext, x0 = bF.w * 0.05, x1 = bF.w * 0.95, L = x0 - sw, Tp = y1 - sw, W = x1 - x0 + 2 * sw, H = y0 - y1 + 2 * sw;
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'strike'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.left = L + 'px'; svg.style.top = Tp + 'px';
+      var pth = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pth.setAttribute('d', 'M' + (x0 - L).toFixed(2) + ' ' + (y0 - Tp).toFixed(2) + ' L' + (x1 - L).toFixed(2) + ' ' + (y1 - Tp).toFixed(2)); pth.setAttribute('pathLength', '1'); pth.style.strokeWidth = sw + 'px'; svg.append(pth); gF.append(svg);
+      tr(pth, 'strokeDashoffset', [[0, 1, 'cubic-bezier(.62,0,.24,1)'], [210, 0]]);
+      tr(gFi, 'opacity', [[0, 1], [115, 1], [335, 0.28]]);
+      tr(gF, 'transform', [[0, 'none'], [630, 'none', 'cubic-bezier(.5,0,.75,0)'], [940, 'translateY(' + (0.46 * E) + 'px) rotate(-5deg)']]);
+      tr(gF, 'opacity', [[0, 1], [630, 1], [870, 0]]);
+      var gT = mkG('Theme', fT), gTm = gT.firstChild, gTi = gTm.firstChild; gTi.style.color = '#FC4C02';
+      var sc = 0.44, tx = bF.x + bF.w / 2 - sc * fT.w / 2 - fT.x, ty = apex - 0.14 * E - fT.y - sc * bOff;
+      tr(gT, 'transform', [[0, 'translateX(' + tx + 'px)'], [750, 'translateX(' + tx + 'px)', 'cubic-bezier(.32,0,.12,1)'], [1320, 'none']]);
+      tr(gTm, 'transform', [[0, 'translateY(' + ty + 'px) scale(' + sc + ')'], [750, 'translateY(' + ty + 'px) scale(' + sc + ')', 'cubic-bezier(.5,0,.16,1)'], [1320, 'none']]);
+      tr(gTi, 'clipPath', [[0, 'inset(-40% 104% -40% -6%)'], [280, 'inset(-40% 104% -40% -6%)', 'cubic-bezier(.35,.4,.2,1)'], [600, 'inset(-40% -6% -40% -6%)']]);
+      tr(gTi, 'opacity', [[0, 0], [280, 0], [350, 1], [1839, 1], [1840, 0]]);
+      var ink = document.createElement('span'); ink.className = 'ink'; ink.textContent = 'Theme'; gTm.append(ink);
+      ['maskPosition', 'webkitMaskPosition'].forEach(function (mp) { tr(ink, mp, [[0, '100% 0'], [1420, '100% 0', 'cubic-bezier(.45,0,.2,1)'], [1840, '0% 0']]); });
+      var dx = bTl.x - fTl.x; if (Math.abs(dx) >= 0.3) tr(tl, 'transform', [[0, 'translate(' + dx.toFixed(2) + 'px,0)'], [750, 'translate(' + dx.toFixed(2) + 'px,0)', 'cubic-bezier(.32,0,.12,1)'], [1320, 'none']]);
+      setTimeout(function () { lk.classList.remove('is-pre', 'is-run'); ghosts.forEach(function (g) { g.remove(); }); anims.forEach(function (a) { a.cancel(); }); busy = false; }, 1880);
+    };
+    lk.addEventListener('mouseenter', play); lk.addEventListener('focusin', play);
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0] && es[0].isIntersecting) { io.disconnect(); setTimeout(play, 240); } }, { threshold: 0.2 }); io.observe(host); } else { setTimeout(play, 600); }
+  } else if (lk) { lk.classList.remove('is-pre'); }
 })();
 </script>`;
 
@@ -659,7 +705,7 @@ if (existsSync(indexPath)) {
   const installBlockRe = /(<div class="install" data-copy-root>[\s\S]*?<\/div>)/;
   html = html.replace(
     installBlockRe,
-    `$1\n        <p class="hero__for" data-i18n-hero-for>Or try it in the browser: <a href="/studio">deal a theme</a>, <a href="/studio?tab=audit">lint a URL</a>, or <a href="/studio?tab=generate">build &amp; save a page</a>.</p>\n        <script>(function(){try{var v=(/(?:^|;\\s*)hm_lang=([^;]*)/.exec(document.cookie)||[])[1]||localStorage.getItem('hm_lang');if(v==='vi'){var t=document.getElementById('hero-title'),vs=document.querySelector('.hero__verse'),sb=document.querySelector('.hero__sub');if(t)t.textContent='Ban đầu Đức Chúa Trời dựng nên trời\\u00a0đất.';if(vs)vs.textContent='Đức Chúa Trời dựng nên loài người như hình Ngài; Ngài dựng nên người nam cùng người\\u00a0nữ.';if(sb)sb.textContent='Bây giờ chúng ta tạo ra AI. Hãy tạo ra AI có gu thẩm mỹ như chúng ta. Cài đặt chỉ với một dòng\\u00a0lệnh.';}}catch(e){}})();</script>`
+    `$1\n        <p class="hero__for" data-i18n-hero-for>Or try it in the browser: <a href="/studio">deal a theme</a>, <a href="/studio?tab=audit">lint a URL</a>, or <a href="/studio?tab=generate">build &amp; save a page</a>.</p>\n        <script>(function(){try{var v=(/(?:^|;\\s*)hm_lang=([^;]*)/.exec(document.cookie)||[])[1]||localStorage.getItem('hm_lang');if(v==='vi'){var ld=document.querySelector('.hero__lead'),vs=document.querySelector('.hero__verse'),sb=document.querySelector('.hero__sub');if(ld)ld.textContent='Ban đầu Đức Chúa Trời dựng nên trời\\u00a0đất.';if(vs)vs.textContent='Đức Chúa Trời dựng nên loài người như hình Ngài; Ngài dựng nên người nam cùng người\\u00a0nữ.';if(sb)sb.textContent='Bây giờ chúng ta tạo ra AI. Hãy tạo ra AI có gu thẩm mỹ như chúng ta. Cài đặt chỉ với một dòng\\u00a0lệnh.';}}catch(e){}})();</script>`
   );
 
   // 5. Add "Apply to site" + "Use in Studio" buttons inside the 50-theme dialog controls
@@ -761,7 +807,7 @@ if (existsSync(indexPath)) {
 
     var TEXT_MAP = [
       ['.skip', 'Skip to the page', 'Chuyển tới nội dung chính'],
-      ['#hero-title', 'In the beginning, God created the heavens and the\\u00a0earth.', 'Ban đầu Đức Chúa Trời dựng nên trời\\u00a0đất.'],
+      ['.hero__lead', 'In the beginning, God created the heavens and the\\u00a0earth.', 'Ban đầu Đức Chúa Trời dựng nên trời\\u00a0đất.'],
       ['.hero__verse', 'God created man in his own image; male and female he created\\u00a0them.', 'Đức Chúa Trời dựng nên loài người như hình Ngài; Ngài dựng nên người nam cùng người\\u00a0nữ.'],
       ['.hero__sub', 'Now we create AI. Let us create AI with aesthetic taste like ours. One line to\\u00a0install.', 'Bây giờ chúng ta tạo ra AI. Hãy tạo ra AI có gu thẩm mỹ như chúng ta. Cài đặt chỉ với một dòng\\u00a0lệnh.'],
       ['[data-fan-deal] span', 'Deal again', 'Rút bộ khác'],
@@ -913,13 +959,6 @@ if (existsSync(indexPath)) {
           grp.setAttribute('label', currentLang === 'vi' ? FONT_GROUP_LABELS[k][1] : FONT_GROUP_LABELS[k][0]);
         }
       });
-
-      // Headline stays in its canonical Genesis epigraph across VI & EN
-      var hl = document.querySelector('#hero-title');
-      if (hl) {
-        hl.classList.remove('is-a', 'is-run');
-        hl.querySelectorAll('.hl__a, .hl__ghost').forEach(function (g) { g.remove(); });
-      }
 
       // Hero browser link line
       var heroFor = document.querySelector('[data-i18n-hero-for]');
