@@ -188,8 +188,9 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .hero { position: relative; isolation: isolate; min-height: max(100svh, 760px); display: flex; flex-direction: column; padding-top: calc(var(--nav-h) + clamp(32px, 6vh, 72px)); overflow: clip; }
 .hero::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -30%; width: 120vw; height: 80%; transform: translateX(-50%); background: radial-gradient(closest-side, var(--accent-10), var(--accent-03) 55%, transparent); pointer-events: none; }
 .hero__copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero h1 { max-width: 15ch; font-size: min(var(--text-h1), 10vh + 0.5rem); line-height: 0.98; letter-spacing: var(--display-track-h1); font-variation-settings: "opsz" 72; }
-.hero__sub { margin-top: var(--s-5); font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem); color: var(--muted); }
+.hero h1 { max-width: 20ch; font-size: min(clamp(2.25rem, 1.35rem + 2.7vw, 3.875rem), 7.6vh + 0.5rem); line-height: 1.04; letter-spacing: var(--display-track-h1); font-variation-settings: "opsz" 72; }
+.hero__verse { margin-top: var(--s-4); max-width: 38ch; font-family: var(--font-display); font-style: italic; font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem); line-height: 1.32; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: balance; }
+.hero__sub { margin-top: var(--s-4); max-width: 56ch; font-size: clamp(1rem, 0.94rem + 0.28vw, 1.125rem); line-height: 1.5; color: var(--muted); text-wrap: balance; }
 .install { display: inline-flex; align-items: center; gap: var(--s-3); margin-top: var(--s-6); height: 52px; padding: 0 var(--s-2) 0 var(--s-5); border-radius: var(--r-pill); background: var(--paper); box-shadow: var(--shadow-2); font-family: var(--font-mono); font-size: 0.9375rem; }
 .install__caret { color: var(--accent); }
 .install__cmd { min-width: 0; overflow-x: auto; scrollbar-width: none; font-size: inherit; color: var(--ink); white-space: nowrap; }
@@ -447,16 +448,19 @@ svg path, svg rect { vector-effect: non-scaling-stroke; }
 .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
 .js .reveal.is-in { opacity: 1; transform: none; }
 .js .hero__copy > * { animation: rise 760ms var(--ease-out) both; }
-.js .hero__copy > .hero__sub { animation-delay: 70ms; }
-.js .hero__copy > .install { animation-delay: 140ms; }
+.js .hero__copy > .hero__verse { animation-delay: 60ms; }
+.js .hero__copy > .hero__sub { animation-delay: 120ms; }
+.js .hero__copy > .install { animation-delay: 180ms; }
+.js .hero__copy > .hero__for { animation-delay: 220ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 
 /* ---------- smaller screens ---------- */
 @media (max-height: 820px) and (min-width: 821px) {
-  .hero { padding-top: calc(var(--nav-h) + 24px); }
-  .hero h1 { font-size: min(var(--text-h1), 8.4vh + 0.5rem); }
-  .hero__sub { margin-top: var(--s-4); }
-  .install { margin-top: var(--s-5); height: 48px; }
+  .hero { padding-top: calc(var(--nav-h) + 20px); }
+  .hero h1 { font-size: min(clamp(2rem, 1.2rem + 2.4vw, 3.25rem), 6.8vh + 0.4rem); }
+  .hero__verse { margin-top: var(--s-3); font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem); }
+  .hero__sub { margin-top: var(--s-3); }
+  .install { margin-top: var(--s-4); height: 48px; }
   .hero__for { margin-top: var(--s-3); }
   .fan { margin-top: var(--s-4); }
   .card { top: var(--s-5); }
