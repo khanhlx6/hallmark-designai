@@ -5,21 +5,21 @@ import { useI18n } from './I18nProvider';
 import { useSiteTheme } from './SiteThemeProvider';
 
 export function SiteFontSelect() {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const { siteFontSlug, fontzzFonts, setSiteFont } = useSiteTheme();
 
   const groups = useMemo(() => {
     const defs = [
-      { key: 'sans' as const, label: 'Sans · Fontzz MCP' },
-      { key: 'serif' as const, label: 'Serif · Fontzz MCP' },
-      { key: 'display' as const, label: 'Display · Fontzz MCP' },
-      { key: 'mono' as const, label: 'Mono · Fontzz MCP' },
+      { key: 'sans' as const, label: `${t.mcp.fontzzGroupSans} · Fontzz MCP` },
+      { key: 'serif' as const, label: `${t.mcp.fontzzGroupSerif} · Fontzz MCP` },
+      { key: 'display' as const, label: `${t.mcp.fontzzGroupDisplay} · Fontzz MCP` },
+      { key: 'mono' as const, label: `${t.mcp.fontzzGroupMono} · Fontzz MCP` },
     ];
     return defs.map((d) => ({
       ...d,
       items: fontzzFonts.filter((f) => f.group === d.key),
     }));
-  }, [fontzzFonts]);
+  }, [fontzzFonts, t.mcp]);
 
   return (
     <select
@@ -34,7 +34,7 @@ export function SiteFontSelect() {
         <optgroup key={g.key} label={g.label}>
           {g.items.map((f) => (
             <option key={f.slug} value={f.slug}>
-              {f.name} ({f.style})
+              {f.name} ({lang === 'vi' ? f.vi.style : f.style})
             </option>
           ))}
         </optgroup>
