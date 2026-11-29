@@ -959,6 +959,28 @@ if (existsSync(indexPath)) {
         }
       });
 
+      // Headline ("In God We Trust: The design skill" <-> "Chúng ta tin vào Chúa: Kỹ năng thiết kế")
+      var hl = document.getElementById('hero-title');
+      if (hl) {
+        if (currentLang === 'vi') {
+          if (window.__cancelHeroHeadlineEdit__) window.__cancelHeroHeadlineEdit__();
+          hl.classList.remove('is-a', 'is-run');
+          hl.setAttribute('aria-label', 'Chúng ta tin vào Chúa: Kỹ năng thiết kế');
+          hl.textContent = 'Chúng ta tin vào Chúa: Kỹ năng thiết kế';
+          if (window.__fitHeroHeadline__) window.__fitHeroHeadline__();
+        } else {
+          hl.setAttribute('aria-label', 'In God We Trust: The design skill');
+          if (persist) {
+            hl.innerHTML = '<span class="hl__w">In</span> <span class="hl__w">God</span> <span class="hl__w">We</span> <span class="hl__w">Trust:</span> <span class="hl__w hl__the">The</span> <span class="hl__w">design</span> <span class="hl__w">skill</span>';
+            if (window.__playHeroHeadlineEdit__) window.__playHeroHeadlineEdit__(140);
+            else if (window.__fitHeroHeadline__) window.__fitHeroHeadline__();
+          } else if (!hl.querySelector('.hl__the')) {
+            hl.innerHTML = '<span class="hl__w">In</span> <span class="hl__w">God</span> <span class="hl__w">We</span> <span class="hl__w">Trust:</span> <span class="hl__w hl__the">The</span> <span class="hl__w">design</span> <span class="hl__w">skill</span>';
+            if (window.__fitHeroHeadline__) window.__fitHeroHeadline__();
+          }
+        }
+      }
+
       // Hero browser link line
       var heroFor = document.querySelector('[data-i18n-hero-for]');
       if (heroFor) heroFor.innerHTML = HERO_FOR_HTML[currentLang];
