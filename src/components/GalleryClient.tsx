@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
+import { ApplyThemeButton } from './ApplyThemeButton';
 import { useI18n } from './I18nProvider';
 
 export function GalleryClient({
@@ -139,6 +140,7 @@ export function GalleryClient({
                 </Link>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span className="th-card__genre">{th.paper.band}</span>
+                  <ApplyThemeButton slug={th.slug} compact />
                   <button
                     type="button"
                     onClick={() => void toggleBookmark(th.slug)}

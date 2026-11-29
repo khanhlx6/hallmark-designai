@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { FreeAiProvider, FreeModelOption } from '@/lib/ai/providers';
 import { DICTIONARY } from '@/lib/i18n/dictionary';
 import type { ThemeIndexItem } from '@/lib/hallmark/catalog';
+import { ApplyThemeButton } from './ApplyThemeButton';
 import { useI18n } from './I18nProvider';
 
 interface DealtTheme extends ThemeIndexItem {
@@ -465,7 +466,7 @@ export function StudioClient({
                           <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{th.material}</p>
                         </div>
 
-                        <div style={{ display: 'flex', gap: 'var(--s-2)', paddingTop: 'var(--s-1)' }}>
+                        <div style={{ display: 'flex', gap: 'var(--s-2)', paddingTop: 'var(--s-1)', flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             className="btn btn--sm"
@@ -479,6 +480,7 @@ export function StudioClient({
                           >
                             {s.useTheme} {th.name}
                           </button>
+                          <ApplyThemeButton slug={th.slug} compact />
                           <Link href={`/gallery/${th.slug}`} className="btn btn--line btn--sm">
                             {s.tokensBtn}
                           </Link>

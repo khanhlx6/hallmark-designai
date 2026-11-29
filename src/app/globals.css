@@ -380,6 +380,44 @@ code, pre, .mono {
   font-size: var(--text-micro);
 }
 
+.theme-pill-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 36px;
+  max-width: 176px;
+  padding: 0 28px 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background-color: var(--paper-2);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 10px) 52%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  text-overflow: ellipsis;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.theme-pill-select:hover {
+  background-color: var(--paper-3);
+}
+
+@media (max-width: 720px) {
+  .theme-pill-select {
+    max-width: 132px;
+  }
+}
+
 .seg {
   display: inline-flex;
   flex-wrap: wrap;
