@@ -217,6 +217,7 @@ function injectUnifiedFooterIntoDir(baseDir) {
 const ALWAYS_COPY_ENTRIES = ['themes', 'made'];
 const LINK_OR_COPY_ENTRIES = [
   'assets',
+  'fonts',
   'js',
   'style.css',
   'OG-hallmark.png',
@@ -490,7 +491,7 @@ if (existsSync(indexPath)) {
         name: fr[1],
         group: fr[2],
         style: fr[3],
-        fontUrl: 'https://game9k-fontzz.vercel.app/fonts/' + fr[0] + '.woff2?v=2',
+        fontUrl: '/fonts/' + fr[0] + '.woff2?v=3',
         fallback: fr[2] === 'mono' ? 'ui-monospace, monospace' : (fr[2] === 'serif' ? 'ui-serif, serif' : 'system-ui, sans-serif')
       };
     }
@@ -509,7 +510,7 @@ if (existsSync(indexPath)) {
 
     function buildFontCss(f) {
       if (!f) return '';
-      var u = f.fontUrl.indexOf('?') === -1 ? (f.fontUrl + '?v=2') : f.fontUrl;
+      var u = f.fontUrl.indexOf('?') === -1 ? (f.fontUrl + '?v=3') : f.fontUrl;
       var faceNormal = '@font-face{font-family:"' + f.name + '";src:url("' + u + '") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;}';
       var faceItalic = '@font-face{font-family:"' + f.name + '";src:url("' + u + '") format("woff2");font-style:italic;font-weight:100 900;font-display:swap;}';
       var stack = '"' + f.name + '", ' + f.fallback;
@@ -618,13 +619,14 @@ if (existsSync(indexPath)) {
           if (!parsed || !Array.isArray(parsed.fonts)) return;
           parsed.fonts.forEach(function (rf) {
             if (rf && rf.slug && rf.name) {
+              var prev = FONT_MAP[rf.slug];
               FONT_MAP[rf.slug] = {
                 slug: rf.slug,
                 name: rf.name,
-                group: rf.group || 'sans',
-                style: rf.style || '',
-                fontUrl: rf.fontUrl || ('https://game9k-fontzz.vercel.app/fonts/' + rf.slug + '.woff2'),
-                fallback: rf.fallback || 'system-ui, sans-serif'
+                group: rf.group || (prev && prev.group) || 'sans',
+                style: rf.style || (prev && prev.style) || '',
+                fontUrl: (prev && prev.fontUrl) || rf.fontUrl || ('/fonts/' + rf.slug + '.woff2?v=3'),
+                fallback: rf.fallback || (prev && prev.fallback) || 'system-ui, sans-serif'
               };
             }
           });
