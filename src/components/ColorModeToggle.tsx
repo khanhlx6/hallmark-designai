@@ -11,7 +11,6 @@ export function ColorModeToggle() {
   const items: Array<{ mode: ColorMode; label: string }> = [
     { mode: 'light', label: t.colorMode.light },
     { mode: 'dark', label: t.colorMode.dark },
-    { mode: 'system', label: t.colorMode.system },
   ];
 
   return (
@@ -53,21 +52,6 @@ export function ColorModeToggle() {
               aria-hidden="true"
             >
               <path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z" />
-            </svg>
-          )}
-          {mode === 'system' && (
-            <svg
-              className="mode-pill__icon"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="2" y="2.75" width="12" height="8.25" rx="1.5" />
-              <path d="M5.5 13.5h5M8 11v2.5" />
             </svg>
           )}
           <span className="mode-pill__label">{label}</span>

@@ -26,7 +26,6 @@ export const DICTIONARY = {
     colorMode: {
       light: 'Light',
       dark: 'Dark',
-      system: 'System',
       aria: 'Appearance mode',
     },
     footer: {
@@ -270,7 +269,6 @@ export const DICTIONARY = {
     colorMode: {
       light: 'Sáng',
       dark: 'Tối',
-      system: 'Hệ thống',
       aria: 'Chế độ sáng tối',
     },
     footer: {

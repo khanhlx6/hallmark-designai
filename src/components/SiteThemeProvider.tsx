@@ -47,7 +47,7 @@ const SiteThemeContext = createContext<SiteThemeContextValue>({
   siteThemeSlug: '',
   activePreset: null,
   presets: SITE_THEME_PRESETS,
-  colorMode: 'system',
+  colorMode: 'light',
   siteFontSlug: '',
   activeFont: null,
   fontzzFonts: FONTZZ_SEED_CATALOG,
@@ -65,14 +65,7 @@ function syncDomAppearance(preset: SiteThemePreset | null, mode: ColorMode) {
     .forEach((node) => node.remove());
 
   document.documentElement.setAttribute('data-color-mode', mode);
-
-  const osDark =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const effectiveBand =
-    mode === 'dark' ? 'dark' : mode === 'light' ? 'light' : osDark ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-site-band', effectiveBand);
+  document.documentElement.setAttribute('data-site-band', mode);
 
   if (!preset) {
     document.documentElement.removeAttribute('data-site-theme');
@@ -121,7 +114,7 @@ function syncDomSiteFont(font: FontzzFamilyRecord | null) {
 
 export function SiteThemeProvider({
   initialSlug = '',
-  initialMode = 'system',
+  initialMode = 'light',
   initialFontSlug = '',
   children,
 }: {
@@ -147,8 +140,8 @@ export function SiteThemeProvider({
       const validPreset = getSiteThemePreset(savedTheme);
       resolvedSlug = validPreset ? validPreset.slug : '';
 
-      const mMode = /(?:^|; )g9k_mode=(light|dark|system)(?:;|$)/.exec(document.cookie);
-      const savedMode = mMode ? mMode[1] : localStorage.getItem(SITE_COLOR_MODE_COOKIE) || 'system';
+      const mMode = /(?:^|; )g9k_mode=(light|dark)(?:;|$)/.exec(document.cookie);
+      const savedMode = mMode ? mMode[1] : localStorage.getItem(SITE_COLOR_MODE_COOKIE) || 'light';
       resolvedMode = normalizeColorMode(savedMode);
 
       const mFont = /(?:^|; )g9k_font=([a-z0-9-]*)(?:;|$)/.exec(document.cookie);
@@ -182,25 +175,6 @@ export function SiteThemeProvider({
         // Seed catalog stays active
       });
 
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      const onChange = () => {
-        const curMode = normalizeColorMode(
-          document.documentElement.getAttribute('data-color-mode')
-        );
-        if (curMode === 'system') {
-          document.documentElement.setAttribute(
-            'data-site-band',
-            mq.matches ? 'dark' : 'light'
-          );
-        }
-      };
-      mq.addEventListener('change', onChange);
-      return () => {
-        cancelled = true;
-        mq.removeEventListener('change', onChange);
-      };
-    }
     return () => {
       cancelled = true;
     };
