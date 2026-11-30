@@ -717,6 +717,7 @@ if (existsSync(indexPath)) {
           <button class="lang-pill" type="button" data-lang-btn="vi" aria-pressed="false" title="Tiếng Việt">VI</button>
           <button class="lang-pill" type="button" data-lang-btn="en" aria-pressed="true" title="English">EN</button>
         </div>
+        <a class="gh" href="/pricing" data-i18n-pricing>Pricing</a>
         <a class="gh" href="/mcp">MCP</a>
         <a class="gh studio-pill" href="/studio" data-i18n-studio>Studio</a>
       </div>`
@@ -961,6 +962,10 @@ if (existsSync(indexPath)) {
       var defFontOpt = document.querySelector('[data-i18n-default-font]');
       if (defFontOpt) {
         defFontOpt.textContent = currentLang === 'vi' ? 'Font: Mặc định' : 'Font: Default';
+      }
+      var pricingNav = document.querySelector('[data-i18n-pricing]');
+      if (pricingNav) {
+        pricingNav.textContent = currentLang === 'vi' ? 'Bảng giá' : 'Pricing';
       }
       document.querySelectorAll('[data-theme-group]').forEach(function (grp) {
         var k = grp.getAttribute('data-theme-group');

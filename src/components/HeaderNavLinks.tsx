@@ -28,6 +28,7 @@ function PrimaryLinksInner() {
   const isStudioAudit = pathname === '/studio' && currentTab === 'audit';
   const isGallery = pathname === '/gallery' || pathname.startsWith('/gallery/');
   const isMcp = pathname === '/mcp';
+  const isPricing = pathname === '/pricing';
   const isDashboard = pathname === '/dashboard';
 
   return (
@@ -63,6 +64,13 @@ function PrimaryLinksInner() {
         {t.nav.mcp}
       </Link>
       <Link
+        href="/pricing"
+        className="nav__link"
+        aria-current={isPricing ? 'page' : undefined}
+      >
+        {t.nav.pricing}
+      </Link>
+      <Link
         href="/dashboard"
         className="nav__link"
         aria-current={isDashboard ? 'page' : undefined}
@@ -88,6 +96,9 @@ function PrimaryLinksFallback() {
       </Link>
       <Link href="/mcp" className="nav__link">
         {t.nav.mcp}
+      </Link>
+      <Link href="/pricing" className="nav__link">
+        {t.nav.pricing}
       </Link>
       <Link href="/dashboard" className="nav__link">
         {t.nav.saved}

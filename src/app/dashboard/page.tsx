@@ -1,8 +1,11 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
+import { ApiKeysPanel, type ApiKeyItem, type BillingOrderItem } from '@/components/ApiKeysPanel';
+import { DeleteItemButton } from '@/components/DeleteItemButton';
+import { resolveEffectiveEntitlement } from '@/lib/billing/plans';
 import { getServerDictionary } from '@/lib/i18n/server';
 import { listLocalPages } from '@/lib/storage/fallback';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { DeleteItemButton } from '@/components/DeleteItemButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,14 +14,22 @@ export const metadata = {
 };
 
 export default async function DashboardPage() {
-  const [{ t }, supabase] = await Promise.all([
+  const [{ t }, supabase, hdrs] = await Promise.all([
     getServerDictionary(),
     createServerSupabaseClient(),
+    headers(),
   ]);
   const d = t.dashboard;
+  const host = hdrs.get('x-forwarded-host') || hdrs.get('host') || 'game9k-theme.vercel.app';
+  const proto = hdrs.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
+  const origin = `${proto}://${host}`;
 
   let userEmail: string | null = null;
   let userId: string | null = null;
+  let entitlement = resolveEffectiveEntitlement(null);
+  let usageToday = 0;
+  let apiKeys: ApiKeyItem[] = [];
+  let billingOrders: BillingOrderItem[] = [];
 
   let myPages: Array<{
     id: string;
@@ -58,7 +69,8 @@ export default async function DashboardPage() {
       userId = user?.id ?? null;
 
       if (userId) {
-        const [pRes, aRes, bRes] = await Promise.all([
+        const today = new Date().toISOString().slice(0, 10);
+        const [pRes, aRes, bRes, entRes, keysRes, usageRes, ordRes] = await Promise.all([
           supabase
             .from('generated_pages')
             .select('id, title, theme_name, theme_slug, job, lint_summary, created_at')
@@ -75,11 +87,34 @@ export default async function DashboardPage() {
             .from('theme_bookmarks')
             .select('theme_slug')
             .eq('user_id', userId),
+          supabase.from('user_entitlements').select('*').eq('user_id', userId).maybeSingle(),
+          supabase
+            .from('api_keys')
+            .select('id, name, key_prefix, total_requests, last_used_at, created_at')
+            .eq('user_id', userId)
+            .is('revoked_at', null)
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('api_usage_daily')
+            .select('request_count')
+            .eq('user_id', userId)
+            .eq('usage_date', today)
+            .maybeSingle(),
+          supabase
+            .from('billing_orders')
+            .select('id, order_code, plan, provider, currency, amount, status, paid_at, created_at')
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false })
+            .limit(8),
         ]);
 
         myPages = pRes.data || [];
         myAudits = aRes.data || [];
         bookmarks = (bRes.data || []).map((b) => b.theme_slug);
+        entitlement = resolveEffectiveEntitlement(entRes.data);
+        apiKeys = (keysRes.data as ApiKeyItem[] | null) || [];
+        usageToday = Number(usageRes.data?.request_count || 0);
+        billingOrders = (ordRes.data as BillingOrderItem[] | null) || [];
       }
 
       const { data: pubData } = await supabase
@@ -123,7 +158,10 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: 'var(--s-2)' }}>
+          <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
+            <Link href="/pricing" className="btn btn--line">
+              {t.nav.pricing}
+            </Link>
             {!userEmail && (
               <Link href="/login?next=/dashboard" className="btn btn--line">
                 {d.signIn}
@@ -139,6 +177,14 @@ export default async function DashboardPage() {
       <div className="wrap" style={{ display: 'grid', gap: 'var(--s-7)', paddingBottom: 'var(--s-7)' }}>
         {userId && (
           <>
+            <ApiKeysPanel
+              initialEntitlement={entitlement}
+              initialUsageToday={usageToday}
+              initialKeys={apiKeys}
+              initialOrders={billingOrders}
+              origin={origin}
+            />
+
             <section style={{ display: 'grid', gap: 'var(--s-3)' }}>
               <h2>
                 {d.savedThemes} ({bookmarks.length})
