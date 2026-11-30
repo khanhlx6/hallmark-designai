@@ -21,9 +21,20 @@
   const dMat = dlg.querySelector('[data-th-dlg-mat]');
   const frame = dlg.querySelector('[data-th-dlg-frame]');
   const page = dlg.querySelector('[data-th-dlg-page]');
-  // the live page, laid out at 1440 wide and scaled to the frame, scrolls inside the dialog
+  // the live page, responsive on phone/tablet and scaled from 1440 on desktop, scrolls inside the dialog
   const fit = () => {
-    const w = frame.clientWidth, h = frame.clientHeight, k = w / 1440;
+    const w = frame.clientWidth, h = frame.clientHeight;
+    if (!w || !h) return;
+    const vw = window.innerWidth || w;
+    if (vw <= 600) {
+      page.style.width = '100%';
+      page.style.height = '100%';
+      page.style.transform = 'none';
+      return;
+    }
+    const baseW = vw <= 960 ? Math.max(w, 960) : 1440;
+    const k = w / baseW;
+    page.style.width = `${baseW}px`;
     page.style.transform = `scale(${k})`;
     page.style.height = `${h / k}px`;
   };

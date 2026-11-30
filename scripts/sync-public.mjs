@@ -353,12 +353,32 @@ if (existsSync(indexPath)) {
     .nav.is-dark .lang-pill[aria-pressed="true"], .nav.is-dark .mode-pill[aria-pressed="true"] { background: var(--ink-raise-2); color: var(--on-ink); box-shadow: none; }
     .hero__for a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; transition: text-decoration-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
     .hero__for a:hover { color: var(--accent); text-decoration-color: var(--accent); }
-    @media (max-width: 900px) {
+    @media (max-width: 1080px) {
       .mode-pill__label { display: none; }
       .mode-pill { padding: 0 8px; }
+      .theme-pill-select { max-width: 138px; }
+      .gh { height: 36px; padding: 0 12px; }
     }
-    @media (max-width: 680px) {
-      .theme-pill-select { max-width: 126px; font-size: 0.75rem; }
+    @media (max-width: 720px) {
+      .nav { position: sticky; top: 0; background: var(--paper-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--line); }
+      .hero { padding-top: clamp(20px, 4vh, 36px); }
+      .nav__in { flex-wrap: wrap; gap: 8px 6px; }
+      .nav__right { display: contents; }
+      .brand { order: 1; margin-right: auto; font-size: 1.25rem; }
+      .mode-seg { order: 2; height: 32px; }
+      .lang-seg { order: 3; height: 32px; }
+      .lang-pill, .mode-pill { height: 26px; padding: 0 7px; font-size: 0.75rem; }
+      .gh { order: 4; height: 32px; padding: 0 10px; font-size: 0.78rem; }
+      .studio-pill { order: 5; }
+      [data-site-theme-select] { order: 6; flex: 1 1 calc(50% - 4px); max-width: calc(50% - 4px); min-width: 0; height: 34px; font-size: 0.78rem; }
+      [data-site-font-select] { order: 7; flex: 1 1 calc(50% - 4px); max-width: calc(50% - 4px); min-width: 0; height: 34px; font-size: 0.78rem; }
+    }
+    @media (max-width: 360px) {
+      .nav__in { gap: 6px 4px; }
+      .brand { font-size: 1.125rem; }
+      .lang-pill, .mode-pill { padding: 0 5px; font-size: 0.7rem; }
+      .gh { padding: 0 8px; font-size: 0.72rem; }
+      [data-site-theme-select], [data-site-font-select] { font-size: 0.74rem; padding-left: 10px; }
     }
   </style>
   <script>

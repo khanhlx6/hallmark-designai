@@ -118,17 +118,11 @@ export default async function ThemeDetailPage({
           />
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: 'var(--s-4)',
-          }}
-        >
+        <div className="auto-grid-md">
           <section className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
             <h2>{g.materialPalette}</h2>
             <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{theme.material}</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginTop: 4 }}>
+            <div className="swatch-grid-2" style={{ marginTop: 4 }}>
               {theme.swatches.map((s) => (
                 <div
                   key={s.name}
