@@ -286,13 +286,7 @@ export function McpHubClient({
 
       {/* Endpoint Bar + Quick Connect */}
       <section className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)' }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 'var(--s-4)',
-          }}
-        >
+        <div className="auto-grid-md">
           <div
             style={{
               display: 'flex',
@@ -306,9 +300,9 @@ export function McpHubClient({
               boxShadow: 'inset 0 0 0 1px var(--line)',
             }}
           >
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div className="eyebrow">{m.endpointLabel} (50 Themes)</div>
-              <p className="mono" style={{ margin: 'var(--s-1) 0 0', fontSize: 'var(--text-small)' }}>
+              <p className="mono" style={{ margin: 'var(--s-1) 0 0', fontSize: 'var(--text-small)', wordBreak: 'break-all' }}>
                 {mcpUrl}
               </p>
             </div>
@@ -334,9 +328,9 @@ export function McpHubClient({
               boxShadow: 'inset 0 0 0 1px var(--line)',
             }}
           >
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div className="eyebrow">Game9K-Fontzz MCP (36 Fonts)</div>
-              <p className="mono" style={{ margin: 'var(--s-1) 0 0', fontSize: 'var(--text-small)' }}>
+              <p className="mono" style={{ margin: 'var(--s-1) 0 0', fontSize: 'var(--text-small)', wordBreak: 'break-all' }}>
                 {FONTZZ_MCP_URL}
               </p>
             </div>
@@ -825,16 +819,13 @@ export function McpHubClient({
           {toolsSummary.map(([toolName, desc]) => (
             <div
               key={toolName}
+              className="mcp-tool-row"
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'minmax(200px, 260px) 1fr',
-                gap: 'var(--s-3)',
                 paddingBlock: 'var(--s-2)',
                 borderBottom: '1px solid var(--line)',
-                alignItems: 'baseline',
               }}
             >
-              <code className="mono" style={{ fontSize: 'var(--text-small)', color: 'var(--ink)' }}>
+              <code className="mono" style={{ fontSize: 'var(--text-small)', color: 'var(--ink)', wordBreak: 'break-word' }}>
                 {toolName}
               </code>
               <span style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>{desc}</span>

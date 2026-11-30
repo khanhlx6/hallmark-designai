@@ -36,7 +36,7 @@
       const needed = h.scrollWidth * (h.classList.contains('is-a') ? 1.07 : 1.0);
       if (needed > avail) {
         const curPx = parseFloat(getComputedStyle(h).fontSize) || 32;
-        h.style.fontSize = `${Math.max(12, curPx * (avail / needed) * 0.98).toFixed(2)}px`;
+        h.style.fontSize = `${Math.max(9, curPx * (avail / needed) * 0.98).toFixed(2)}px`;
       }
     };
     window.__fitHeroHeadline__ = fitHeadline;

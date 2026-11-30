@@ -65,16 +65,8 @@ export function GalleryClient({
 
   return (
     <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 'var(--s-3)',
-        }}
-      >
-        <div className="seg" role="tablist" aria-label="Filter by genre">
+      <div className="gallery-toolbar" style={{ marginBottom: 0 }}>
+        <div className="seg seg--scroll" role="tablist" aria-label="Filter by genre">
           {genres.map((item) => (
             <button
               key={item.value}
@@ -89,10 +81,10 @@ export function GalleryClient({
           ))}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-2)', alignItems: 'center' }}>
+        <div className="gallery-filters">
           <input
-            className="input"
-            style={{ width: 220, height: 36, borderRadius: 'var(--r-pill)', paddingInline: 16 }}
+            className="input gallery-search"
+            style={{ borderRadius: 'var(--r-pill)', paddingInline: 16 }}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={g.searchPlaceholder}

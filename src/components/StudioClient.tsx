@@ -569,15 +569,9 @@ export function StudioClient({
                   ))}
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                    gap: 'var(--s-4)',
-                  }}
-                >
+                <div className="auto-grid-md">
                   <div className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
                       <h3>{s.sectionPlan}</h3>
                       <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
                         theme.mjs draw
@@ -587,6 +581,7 @@ export function StudioClient({
                       style={{
                         margin: 0,
                         whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
                         fontSize: '0.78rem',
                         color: 'var(--ink-2)',
                         background: 'var(--paper)',
@@ -601,13 +596,13 @@ export function StudioClient({
                   </div>
 
                   <div className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
                       <h3>{s.verifiedPhotos}</h3>
                       <span style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)' }}>
                         {s.openLicensed}
                       </span>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+                    <div className="photo-grid-3">
                       {dealData.photos.slice(0, 6).map((p) => (
                         <a
                           key={p.id}
@@ -1088,7 +1083,7 @@ export function StudioClient({
                     : `${s.refSpecimen} · /themes/${genTheme}/`}
                 </span>
 
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   {genResult ? (
                     <>
                       <button type="button" onClick={downloadHtml} className="btn btn--line btn--sm">
@@ -1118,8 +1113,8 @@ export function StudioClient({
                   background: 'var(--paper-2)',
                   display: 'flex',
                   justifyContent: 'center',
-                  minHeight: 620,
-                  padding: viewport === 'mobile' ? 'var(--s-4)' : 0,
+                  minHeight: 'clamp(420px, 68svh, 620px)',
+                  padding: viewport === 'mobile' ? 'var(--s-3)' : 0,
                 }}
               >
                 {genResult && viewport === 'code' ? (
@@ -1129,7 +1124,7 @@ export function StudioClient({
                     className="textarea mono"
                     style={{
                       width: '100%',
-                      height: 620,
+                      height: 'clamp(420px, 68svh, 620px)',
                       border: 'none',
                       borderRadius: 0,
                       fontSize: '0.78rem',
@@ -1142,8 +1137,8 @@ export function StudioClient({
                     srcDoc={genResult ? genResult.htmlCode : undefined}
                     src={genResult ? undefined : `/themes/${genTheme}/`}
                     style={{
-                      width: viewport === 'mobile' ? 392 : '100%',
-                      height: 620,
+                      width: viewport === 'mobile' ? 'min(392px, 100%)' : '100%',
+                      height: 'clamp(420px, 68svh, 620px)',
                       border: viewport === 'mobile' ? '1px solid var(--line-2)' : 'none',
                       borderRadius: viewport === 'mobile' ? 16 : 0,
                       background: 'var(--paper)',
