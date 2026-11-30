@@ -107,6 +107,7 @@ export default async function RootLayout({
                   <FooterStudioLink label={t.footer.studio} />
                   <Link href="/gallery">{t.footer.themes}</Link>
                   <Link href="/mcp">{t.nav.mcp}</Link>
+                  <Link href="/pricing">{t.nav.pricing}</Link>
                   <Link href="/dashboard">{t.footer.saved}</Link>
                   <span className="foot__by">
                     Built by{' '}

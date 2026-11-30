@@ -1,4 +1,10 @@
 import {
+  extractApiKeyFromRequest,
+  verifyAndConsumeApiKey,
+  type QuotaCheckResult,
+} from '@/lib/billing/api-keys';
+import { isStarterTheme, STARTER_THEME_SLUGS } from '@/lib/billing/plans';
+import {
   fetchFontzzCatalogViaMcp,
   FONTZZ_MCP_URL,
 } from '@/lib/fontzz/mcp-client';
@@ -23,7 +29,7 @@ export const MCP_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers':
-    'Authorization, Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version',
+    'Authorization, X-API-Key, Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version',
   'Access-Control-Expose-Headers': 'Mcp-Session-Id, Mcp-Protocol-Version',
 };
 
@@ -35,7 +41,7 @@ interface JsonRpcMessage {
 }
 
 const SERVER_INSTRUCTIONS = `Game9K Theme & Design MCP Server (50 curated OKLCH themes + sloplint anti-slop engine).
-Built to let 9K-Highlights (https://github.com/khanhlegood2/9K-Highlights) and any web project browse, deal, and apply all 50 Game9K themes.
+Authentication: Pass your Game9K API key (g9k_live_...) via Authorization: Bearer <key>, X-API-Key header, or ?api_key=<key> query parameter. Create a free API key at /dashboard or upgrade to Pro/Lifetime at /pricing.
 - Call \`list_themes\` to inspect the 50 themes with hex swatches (\`bg\`, \`fg\`, \`accent\`), genres, and light/dark flags.
 - Call \`export_9k_highlights_themes\` to generate exact \`[data-theme="<slug>"]\` CSS custom properties (\`--bg\`, \`--bg-raised\`, \`--bg-sunk\`, \`--bg-pill\`, \`--ink\`, \`--ink-2..4\`, \`--rule\`, \`--hl\`, \`--lens-bg\`, \`--rubric\`, \`--rubric-text\`), \`THEMES\` swatch entries for \`9K-Highlights/lib/settings.ts\`, and a runtime MCP loader module.
 - Call \`get_theme\` for a single theme's full markdown design specification, fonts, do-nots, and CSS tokens.
@@ -333,7 +339,7 @@ function normalizePolarity(raw: unknown): PolarityMode {
   return 'native';
 }
 
-function handleListThemes(args: Record<string, unknown>) {
+function handleListThemes(args: Record<string, unknown>, quota?: QuotaCheckResult) {
   const mode = normalizePolarity(args.mode);
   const genre = typeof args.genre === 'string' ? args.genre : undefined;
   const band = typeof args.band === 'string' ? args.band : undefined;
@@ -345,15 +351,19 @@ function handleListThemes(args: Record<string, unknown>) {
       : 50;
 
   const catalogMap = new Map(getAllThemes().map((t) => [t.slug, t]));
+  const isPro = Boolean(quota?.isPro);
 
   const items = SITE_THEME_PRESETS.map((preset) => {
     const pack = convertPresetToHighlightsPack(preset, mode);
     const cat = catalogMap.get(preset.slug);
+    const starter = isStarterTheme(preset.slug);
     return {
       slug: preset.slug,
       key: pack.key,
       name: preset.name,
       label: pack.label,
+      tier: starter ? 'starter' : 'pro',
+      unlocked: isPro || starter,
       genre: preset.genre,
       band: preset.band,
       dark: pack.dark,
@@ -380,21 +390,26 @@ function handleListThemes(args: Record<string, unknown>) {
     .slice(0, limit);
 
   const summaryLines = [
-    `Found ${items.length} Game9K theme(s) (mode: ${mode}):`,
+    `Found ${items.length} Game9K theme(s) (mode: ${mode}, plan: ${quota?.plan ?? 'free'}, quota today: ${quota?.dailyUsed ?? 0}/${quota?.dailyLimit ?? 30}):`,
     ...items.map(
       (t) =>
-        `- ${t.slug} ("${t.label}") · ${t.genre} · ${t.dark ? 'dark' : 'light'} · bg ${t.bg} / fg ${t.fg} / accent ${t.accent} · ${t.displayFont}`
+        `- ${t.slug} ("${t.label}") [${t.unlocked ? 'UNLOCKED' : 'PRO'}] · ${t.genre} · ${t.dark ? 'dark' : 'light'} · bg ${t.bg} / fg ${t.fg} / accent ${t.accent} · ${t.displayFont}`
     ),
   ];
 
   return toolTextResult(summaryLines.join('\n'), {
     count: items.length,
     mode,
+    plan: quota?.plan ?? 'free',
     themes: items,
   });
 }
 
-function handleGetTheme(args: Record<string, unknown>) {
+function handleGetTheme(
+  args: Record<string, unknown>,
+  quota?: QuotaCheckResult,
+  originHint?: string
+) {
   const slug = typeof args.slug === 'string' ? args.slug.trim().toLowerCase() : '';
   if (!slug) return toolErrorResult('Provide a theme `slug` (e.g. "atelier", "furrow", "dusk").');
 
@@ -403,6 +418,13 @@ function handleGetTheme(args: Record<string, unknown>) {
   if (!preset || !detail) {
     return toolErrorResult(
       `Unknown theme slug "${slug}". Call \`list_themes\` to view all 50 valid slugs.`
+    );
+  }
+
+  if (!quota?.isPro && !isStarterTheme(slug)) {
+    const base = getBaseOrigin(originHint);
+    return toolErrorResult(
+      `Theme "${detail.name}" (${slug}) is part of the 40 Pro Themes collection. Your current API key is on the Free plan (which unlocks 10 Starter themes: ${STARTER_THEME_SLUGS.join(', ')}). Upgrade to Pro Monthly or Lifetime at ${base}/pricing to unlock all 50 themes and 36 commercial Vietnamese Fontzz fonts.`
     );
   }
 
@@ -452,7 +474,11 @@ function handleGetTheme(args: Record<string, unknown>) {
   });
 }
 
-function handleExportHighlightsThemes(args: Record<string, unknown>, originHint?: string) {
+function handleExportHighlightsThemes(
+  args: Record<string, unknown>,
+  originHint?: string,
+  quota?: QuotaCheckResult
+) {
   const mode = normalizePolarity(args.mode);
   const rawSlugs = Array.isArray(args.slugs)
     ? args.slugs.filter((s): s is string => typeof s === 'string').map((s) => s.trim().toLowerCase())
@@ -462,11 +488,24 @@ function handleExportHighlightsThemes(args: Record<string, unknown>, originHint?
   const darkFilter = typeof args.dark === 'boolean' ? args.dark : undefined;
   const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : '';
   const includeBridge = args.includeRuntimeBridge !== false;
+  const isPro = Boolean(quota?.isPro);
+  const base = getBaseOrigin(originHint);
+
+  if (!isPro && !selectAll) {
+    const locked = rawSlugs.filter((s) => !isStarterTheme(s));
+    if (locked.length > 0) {
+      return toolErrorResult(
+        `Pro themes requested on Free plan (${locked.join(', ')}). Free API keys unlock the 10 Starter themes (${STARTER_THEME_SLUGS.join(', ')}). Upgrade to Pro Monthly or Lifetime at ${base}/pricing to export all 50 themes.`
+      );
+    }
+  }
 
   const catalogMap = new Map(getAllThemes().map((t) => [t.slug, t]));
 
   let presets = selectAll
-    ? SITE_THEME_PRESETS
+    ? isPro
+      ? SITE_THEME_PRESETS
+      : SITE_THEME_PRESETS.filter((p) => isStarterTheme(p.slug))
     : rawSlugs
         .map((s) => getSiteThemePreset(s))
         .filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -754,9 +793,29 @@ function handlePromptGet(
   return null;
 }
 
+function formatAuthGateError(quota: QuotaCheckResult, originHint?: string): string {
+  const base = getBaseOrigin(originHint);
+  if (quota.reason === 'missing_key') {
+    return [
+      'API Key required to execute Game9K MCP tools.',
+      `1. Sign in and generate a free API key (g9k_live_...) at ${base}/dashboard`,
+      `2. Connect with ?api_key=g9k_live_... (e.g. "${base}/mcp?api_key=g9k_live_...") or pass header "Authorization: Bearer g9k_live_...".`,
+      `3. Free keys include 30 calls/day + 10 Starter themes. Upgrade to Pro Monthly or Lifetime at ${base}/pricing for all 50 themes + 36 commercial Vietnamese Fontzz fonts.`,
+    ].join('\n');
+  }
+  if (quota.reason === 'daily_quota_exceeded') {
+    return `Daily API quota reached (${quota.dailyUsed}/${quota.dailyLimit} calls today on ${quota.plan} plan). Upgrade to Pro Monthly (5,000 calls/day) or Lifetime (10,000 calls/day) at ${base}/pricing.`;
+  }
+  if (quota.reason === 'service_unavailable') {
+    return 'API key verification service is temporarily unavailable. Please retry in a few seconds.';
+  }
+  return `Invalid or revoked Game9K API key. Create a new active key at ${base}/dashboard or check your plan at ${base}/pricing.`;
+}
+
 async function processRpcMessage(
   msg: JsonRpcMessage,
-  originHint?: string
+  originHint?: string,
+  rawApiKey?: string | null
 ): Promise<Record<string, unknown> | null> {
   if (msg.id === undefined || msg.method?.startsWith('notifications/')) {
     return null;
@@ -785,7 +844,7 @@ async function processRpcMessage(
         serverInfo: {
           name: 'game9k-themes',
           title: 'Game9K 50 Themes & Slop Linter MCP',
-          version: '2.0.0',
+          version: '2.1.0',
           websiteUrl: getBaseOrigin(originHint),
         },
         instructions: SERVER_INSTRUCTIONS,
@@ -799,16 +858,21 @@ async function processRpcMessage(
       return ok({ tools: MCP_TOOLS });
 
     case 'tools/call': {
+      const quota = await verifyAndConsumeApiKey(rawApiKey, 'mcp');
+      if (!quota.allowed) {
+        return ok(toolErrorResult(formatAuthGateError(quota, originHint)));
+      }
+
       const name = String(params.name ?? '');
       const toolArgs = ((params.arguments as Record<string, unknown>) ?? {}) as Record<
         string,
         unknown
       >;
       try {
-        if (name === 'list_themes') return ok(handleListThemes(toolArgs));
-        if (name === 'get_theme') return ok(handleGetTheme(toolArgs));
+        if (name === 'list_themes') return ok(handleListThemes(toolArgs, quota));
+        if (name === 'get_theme') return ok(handleGetTheme(toolArgs, quota, originHint));
         if (name === 'export_9k_highlights_themes') {
-          return ok(handleExportHighlightsThemes(toolArgs, originHint));
+          return ok(handleExportHighlightsThemes(toolArgs, originHint, quota));
         }
         if (name === 'deal_themes') return ok(handleDealThemes(toolArgs));
         if (name === 'audit_slop') return ok(await handleAuditSlop(toolArgs));
@@ -825,6 +889,17 @@ async function processRpcMessage(
       return ok({ resources: getMcpResources(originHint) });
 
     case 'resources/read': {
+      const quota = await verifyAndConsumeApiKey(rawApiKey, 'mcp');
+      if (!quota.allowed) {
+        return err(-32001, formatAuthGateError(quota, originHint));
+      }
+      if (!quota.isPro) {
+        const base = getBaseOrigin(originHint);
+        return err(
+          -32002,
+          `Full 50-theme resource bundles require a Pro Monthly or Lifetime API key. Upgrade at ${base}/pricing or call list_themes / get_theme for Starter themes.`
+        );
+      }
       const uri = String(params.uri ?? '');
       const res = handleResourceRead(uri, originHint);
       if (!res) return err(-32602, `Unknown resource URI: ${uri}`);
@@ -835,6 +910,10 @@ async function processRpcMessage(
       return ok({ prompts: MCP_PROMPTS });
 
     case 'prompts/get': {
+      const quota = await verifyAndConsumeApiKey(rawApiKey, 'mcp');
+      if (!quota.allowed) {
+        return err(-32001, formatAuthGateError(quota, originHint));
+      }
       const name = String(params.name ?? '');
       const promptArgs = ((params.arguments as Record<string, unknown>) ?? {}) as Record<
         string,
@@ -852,6 +931,7 @@ async function processRpcMessage(
 
 export async function handleMcpHttpRequest(req: Request): Promise<Response> {
   const originHint = new URL(req.url).origin;
+  const rawApiKey = extractApiKeyFromRequest(req);
   let body: unknown;
   try {
     body = await req.json();
@@ -881,7 +961,7 @@ export async function handleMcpHttpRequest(req: Request): Promise<Response> {
   }
 
   const responses = (
-    await Promise.all(messages.map((m) => processRpcMessage(m, originHint)))
+    await Promise.all(messages.map((m) => processRpcMessage(m, originHint, rawApiKey)))
   ).filter((r): r is Record<string, unknown> => r !== null);
 
   if (responses.length === 0) {
@@ -907,6 +987,12 @@ export function getMcpDiscoveryPayload(originHint?: string) {
       apiMcp: `${base}/api/mcp`,
       highlightsRestJson: `${base}/api/themes/highlights?format=json`,
       highlightsRestCss: `${base}/api/themes/highlights?format=css`,
+    },
+    auth: {
+      required: true,
+      methods: ['Authorization: Bearer g9k_live_...', 'X-API-Key: g9k_live_...', '?api_key=g9k_live_...'],
+      createKeyUrl: `${base}/dashboard`,
+      pricingUrl: `${base}/pricing`,
     },
     tools: MCP_TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description })),
     resources: getMcpResources(originHint),

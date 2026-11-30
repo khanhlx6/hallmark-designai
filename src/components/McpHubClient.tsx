@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { SAVED_MCP_KEY_STORAGE } from './ApiKeysPanel';
 import {
   buildFontzzAgentPrompt,
   buildHarmonizedStack,
@@ -58,6 +59,34 @@ export function McpHubClient({
   const [rpcLoading, setRpcLoading] = useState<boolean>(false);
   const [fontzzRpcOutput, setFontzzRpcOutput] = useState<string>('');
   const [fontzzRpcLoading, setFontzzRpcLoading] = useState<boolean>(false);
+  const [mcpApiKey, setMcpApiKey] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(SAVED_MCP_KEY_STORAGE);
+      if (saved) setMcpApiKey(saved);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  function updateMcpApiKey(next: string) {
+    setMcpApiKey(next);
+    try {
+      if (next.trim()) {
+        window.localStorage.setItem(SAVED_MCP_KEY_STORAGE, next.trim());
+      } else {
+        window.localStorage.removeItem(SAVED_MCP_KEY_STORAGE);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const authedMcpUrl = useMemo(() => {
+    const clean = mcpApiKey.trim();
+    return clean ? `${mcpUrl}?api_key=${encodeURIComponent(clean)}` : `${mcpUrl}?api_key=YOUR_G9K_API_KEY`;
+  }, [mcpApiKey, mcpUrl]);
 
   function copyText(key: string, value: string) {
     navigator.clipboard?.writeText(value).catch(() => {});
@@ -104,7 +133,7 @@ export function McpHubClient({
           mcpServers: {
             'game9k-themes': {
               type: 'http',
-              url: mcpUrl,
+              url: authedMcpUrl,
             },
             'fontzz-fonts': {
               type: 'http',
@@ -118,7 +147,7 @@ export function McpHubClient({
     },
     claude: {
       label: 'Claude Code',
-      code: `claude mcp add --transport http game9k-themes ${mcpUrl}\nclaude mcp add --transport http fontzz-fonts ${FONTZZ_MCP_URL}`,
+      code: `claude mcp add --transport http game9k-themes "${authedMcpUrl}"\nclaude mcp add --transport http fontzz-fonts ${FONTZZ_MCP_URL}`,
     },
     cursor: {
       label: 'Cursor / Windsurf',
@@ -126,7 +155,7 @@ export function McpHubClient({
         {
           mcpServers: {
             'game9k-themes': {
-              url: mcpUrl,
+              url: authedMcpUrl,
             },
             'fontzz-fonts': {
               url: FONTZZ_MCP_URL,
@@ -139,7 +168,7 @@ export function McpHubClient({
     },
     codex: {
       label: 'Codex / OpenCode',
-      code: `# ~/.codex/config.toml\n[mcp_servers.game9k_themes]\nurl = "${mcpUrl}"\n\n[mcp_servers.fontzz_fonts]\nurl = "${FONTZZ_MCP_URL}"`,
+      code: `# ~/.codex/config.toml\n[mcp_servers.game9k_themes]\nurl = "${authedMcpUrl}"\n\n[mcp_servers.fontzz_fonts]\nurl = "${FONTZZ_MCP_URL}"`,
     },
     stdio: {
       label: 'Local stdio',
@@ -149,7 +178,7 @@ export function McpHubClient({
             'game9k-themes': {
               command: 'node',
               args: ['mcp/game9k-mcp-stdio.mjs'],
-              env: { GAME9K_MCP_URL: mcpUrl },
+              env: { GAME9K_MCP_URL: authedMcpUrl },
             },
           },
         },
@@ -201,9 +230,13 @@ export function McpHubClient({
   async function runLiveMcpCall() {
     setRpcLoading(true);
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (mcpApiKey.trim()) {
+        headers.Authorization = `Bearer ${mcpApiKey.trim()}`;
+      }
       const res = await fetch('/api/mcp', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: rpcRequestSnippet,
       });
       const data = await res.json();
@@ -342,6 +375,37 @@ export function McpHubClient({
               {copiedKey === 'fontzz-endpoint' ? m.copiedBtn : m.copyBtn}
             </button>
           </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 'var(--s-2)',
+            padding: 'var(--s-3)',
+            borderRadius: 'var(--r-in)',
+            background: 'var(--paper)',
+            border: '1px solid var(--line)',
+          }}
+        >
+          <input
+            className="input mono"
+            style={{ flex: '1 1 220px', height: 36, fontSize: 'var(--text-micro)' }}
+            value={mcpApiKey}
+            onChange={(e) => updateMcpApiKey(e.target.value)}
+            placeholder={
+              lang === 'vi'
+                ? 'Dán API Key của bạn (g9k_live_...) để chèn tự động vào lệnh kết nối'
+                : 'Paste your API Key (g9k_live_...) to auto-fill connection commands'
+            }
+          />
+          <Link href="/dashboard" className="btn btn--line btn--sm">
+            {lang === 'vi' ? 'Lấy API Key miễn phí' : 'Get free API key'}
+          </Link>
+          <Link href="/pricing" className="btn btn--sm">
+            {t.nav.pricing}
+          </Link>
         </div>
 
         <div style={{ borderTop: '1px solid var(--line)', paddingTop: 'var(--s-4)', display: 'grid', gap: 'var(--s-3)' }}>

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { extractApiKeyFromRequest, verifyAndConsumeApiKey } from '@/lib/billing/api-keys';
 import { generateGame9KPage } from '@/lib/hallmark/engine';
 import { saveLocalPage } from '@/lib/storage/fallback';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -8,6 +9,22 @@ export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
+    const headerApiKey = extractApiKeyFromRequest(request);
+    if (headerApiKey) {
+      const quota = await verifyAndConsumeApiKey(headerApiKey, 'studio');
+      if (!quota.allowed) {
+        return NextResponse.json(
+          {
+            error:
+              quota.reason === 'daily_quota_exceeded'
+                ? `Daily API quota reached (${quota.dailyUsed}/${quota.dailyLimit}). Upgrade at /pricing.`
+                : 'Invalid or revoked Game9K API key.',
+          },
+          { status: quota.reason === 'daily_quota_exceeded' ? 429 : 401 }
+        );
+      }
+    }
+
     const body = (await request.json()) as {
       prompt?: string;
       brandName?: string;
