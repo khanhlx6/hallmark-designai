@@ -129,12 +129,40 @@ export function resolveEffectiveEntitlement(row?: EntitlementRow | null): Effect
   };
 }
 
+export const OWNER_PAYMENT = {
+  holder: 'Lê Xuân Khánh',
+  holderUnaccented: 'LE XUAN KHANH',
+  walletPhone: '0907514020',
+  bank: {
+    code: 'TCB',
+    name: 'Techcombank',
+    branch: 'Chi nhánh Hồ Chí Minh',
+    accountNumber: '9907514020',
+  },
+} as const;
+
+export type VndChannelId = 'techcombank' | 'momo' | 'zalopay';
+
 export interface VietQrBankConfig {
   configured: boolean;
   bankCode: string;
   accountNumber: string;
   accountName: string;
+  bankName: string;
+  branch: string;
   webhookConfigured: boolean;
+}
+
+export interface VndPaymentChannel {
+  id: VndChannelId;
+  holder: string;
+  holderUnaccented: string;
+  bankCode?: string;
+  bankName?: string;
+  branch?: string;
+  accountNumber?: string;
+  phone?: string;
+  autoActivate: boolean;
 }
 
 export interface PolarGatewayConfig {
@@ -146,18 +174,65 @@ export interface PolarGatewayConfig {
 }
 
 export function getVietQrConfig(): VietQrBankConfig {
-  const bankCode = (process.env.SEPAY_BANK_CODE || '').trim();
-  const accountNumber = (process.env.SEPAY_ACCOUNT_NUMBER || '').trim();
-  const accountName = (process.env.SEPAY_ACCOUNT_NAME || '').trim();
+  const bankCode = (process.env.SEPAY_BANK_CODE || '').trim() || OWNER_PAYMENT.bank.code;
+  const accountNumber =
+    (process.env.SEPAY_ACCOUNT_NUMBER || '').trim() || OWNER_PAYMENT.bank.accountNumber;
+  const accountName =
+    (process.env.SEPAY_ACCOUNT_NAME || '').trim() || OWNER_PAYMENT.holderUnaccented;
   const webhookSecret = (process.env.SEPAY_WEBHOOK_SECRET || '').trim();
 
   return {
     configured: Boolean(bankCode && accountNumber),
-    bankCode: bankCode || 'MB',
+    bankCode,
     accountNumber,
-    accountName: accountName || 'LE XUAN KHANH',
+    accountName,
+    bankName: OWNER_PAYMENT.bank.name,
+    branch: OWNER_PAYMENT.bank.branch,
     webhookConfigured: Boolean(webhookSecret),
   };
+}
+
+export function getVndPaymentChannels(vq: VietQrBankConfig): VndPaymentChannel[] {
+  return [
+    {
+      id: 'techcombank',
+      holder: OWNER_PAYMENT.holder,
+      holderUnaccented: vq.accountName,
+      bankCode: vq.bankCode,
+      bankName: vq.bankName,
+      branch: vq.branch,
+      accountNumber: vq.accountNumber,
+      autoActivate: true,
+    },
+    {
+      id: 'momo',
+      holder: OWNER_PAYMENT.holder,
+      holderUnaccented: OWNER_PAYMENT.holderUnaccented,
+      phone: OWNER_PAYMENT.walletPhone,
+      autoActivate: false,
+    },
+    {
+      id: 'zalopay',
+      holder: OWNER_PAYMENT.holder,
+      holderUnaccented: OWNER_PAYMENT.holderUnaccented,
+      phone: OWNER_PAYMENT.walletPhone,
+      autoActivate: false,
+    },
+  ];
+}
+
+export function getWalletReceiveQrPayload(channel: 'momo' | 'zalopay'): string | null {
+  const envKey = channel === 'momo' ? 'MOMO_QR_PAYLOAD' : 'ZALOPAY_QR_PAYLOAD';
+  return (process.env[envKey] || '').trim() || null;
+}
+
+export function buildWalletPaymentPayload(
+  channel: 'momo' | 'zalopay',
+  amount: number,
+  orderCode: string
+): string {
+  const wallet = channel === 'momo' ? 'MOMO' : 'ZALOPAY';
+  return `${orderCode}|${wallet}|${OWNER_PAYMENT.walletPhone}|${OWNER_PAYMENT.holderUnaccented}|${amount}`;
 }
 
 export function buildVietQrImageUrl(params: {
