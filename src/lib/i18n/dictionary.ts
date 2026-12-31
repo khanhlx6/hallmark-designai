@@ -193,6 +193,8 @@ export const DICTIONARY = {
       passwordPlaceholder: 'At least 6 characters',
       working: 'Working...',
       createdMsg: 'Account created. You can sign in now.',
+      networkError:
+        'Cannot reach the authentication service right now (network or DNS issue). Please try again in a moment.',
     },
     share: {
       openFull: 'Open full screen',
@@ -529,6 +531,8 @@ export const DICTIONARY = {
       passwordPlaceholder: 'Tối thiểu 6 ký tự',
       working: 'Đang xử lý...',
       createdMsg: 'Đã tạo tài khoản. Bạn có thể đăng nhập ngay.',
+      networkError:
+        'Không thể kết nối tới dịch vụ xác thực lúc này (lỗi mạng hoặc DNS). Vui lòng thử lại sau ít phút.',
     },
     share: {
       openFull: 'Mở toàn màn hình',
