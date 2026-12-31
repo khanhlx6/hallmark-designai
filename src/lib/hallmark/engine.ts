@@ -315,7 +315,7 @@ export async function auditTarget(opts: {
           signal: controller.signal,
           redirect: 'follow',
           headers: {
-            'User-Agent': 'Game9KSlopAudit/2.0 (+https://game9k-theme.vercel.app)',
+            'User-Agent': 'Game9KSlopAudit/2.0 (+https://theme9k.vercel.app)',
             Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           },
         });

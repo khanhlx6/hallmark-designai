@@ -56,7 +56,7 @@ export function buildAuditExportPayload(input: AuditExportInput) {
     schema: 'game9k.sloplint.report.v1',
     id: input.id ?? null,
     shareUrl: input.id
-      ? `https://game9k-theme.vercel.app/share/audit/${input.id}`
+      ? `https://theme9k.vercel.app/share/audit/${input.id}`
       : null,
     exportedAt: new Date().toISOString(),
     createdAt: input.createdAt ?? null,

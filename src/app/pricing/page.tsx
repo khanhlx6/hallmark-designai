@@ -23,7 +23,7 @@ export default async function PricingPage() {
     headers(),
   ]);
 
-  const host = hdrs.get('x-forwarded-host') || hdrs.get('host') || 'game9k-theme.vercel.app';
+  const host = hdrs.get('x-forwarded-host') || hdrs.get('host') || 'theme9k.vercel.app';
   const proto = hdrs.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
   const origin = `${proto}://${host}`;
 

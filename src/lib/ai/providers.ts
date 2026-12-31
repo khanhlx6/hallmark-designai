@@ -29,7 +29,7 @@ export const AI_PROVIDERS: Record<FreeAiProvider, ProviderConfig> = {
     envPrefix: 'OPENROUTER_API_KEY',
     keyPageUrl: 'https://openrouter.ai/keys',
     extraHeaders: {
-      'HTTP-Referer': 'https://game9k-theme.vercel.app',
+      'HTTP-Referer': 'https://theme9k.vercel.app',
       'X-Title': 'Game9K DesignAI',
     },
   },
