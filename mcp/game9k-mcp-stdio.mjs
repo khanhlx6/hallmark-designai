@@ -3,11 +3,11 @@
  * Game9K Themes MCP stdio bridge & standalone server.
  * Speaks newline-delimited JSON-RPC 2.0 over stdin/stdout (MCP stdio transport)
  * and forwards requests to the Game9K Streamable HTTP MCP server
- * (defaults to https://game9k-theme.vercel.app/mcp, override via GAME9K_MCP_URL).
+ * (defaults to https://theme9k.vercel.app/mcp, override via GAME9K_MCP_URL).
  */
 import readline from 'node:readline';
 
-const ENDPOINT = process.env.GAME9K_MCP_URL || 'https://game9k-theme.vercel.app/mcp';
+const ENDPOINT = process.env.GAME9K_MCP_URL || 'https://theme9k.vercel.app/mcp';
 
 const rl = readline.createInterface({
   input: process.stdin,

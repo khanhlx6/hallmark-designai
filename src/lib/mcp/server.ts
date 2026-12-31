@@ -254,7 +254,7 @@ function getBaseOrigin(originHint?: string): string {
   if (originHint && /^https?:\/\//i.test(originHint)) {
     return originHint.replace(/\/+$/, '');
   }
-  return 'https://game9k-theme.vercel.app';
+  return 'https://theme9k.vercel.app';
 }
 
 export function getMcpResources(originHint?: string) {

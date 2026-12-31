@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { resolveEffectiveEntitlement } from '@/lib/billing/plans';
+import { buildCheckoutChannels, getOwnerBankDisplay } from '@/lib/billing/checkout-channels';
+import { getVietQrConfig, resolveEffectiveEntitlement } from '@/lib/billing/plans';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -38,8 +39,24 @@ export async function GET(
     return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
   }
 
+  const vq = getVietQrConfig();
+  const amount = Number(orderRes.data.amount || 0);
+  const isVndOrder = orderRes.data.currency === 'VND' && amount > 0;
+  const payment = isVndOrder
+    ? {
+        bank: getOwnerBankDisplay(vq),
+        channels: await buildCheckoutChannels({
+          amount,
+          orderCode: normalized,
+          vq,
+        }),
+        webhookConfigured: vq.webhookConfigured,
+      }
+    : null;
+
   return NextResponse.json({
     order: orderRes.data,
     entitlement: resolveEffectiveEntitlement(entRes.data),
+    payment,
   });
 }

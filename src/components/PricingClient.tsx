@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useI18n } from './I18nProvider';
+import type { CheckoutChannel } from '@/lib/billing/checkout-channels';
 import {
   formatUsd,
   formatVnd,
   type BillingProvider,
   type EffectiveEntitlement,
   type PaidPlanId,
+  type VndChannelId,
 } from '@/lib/billing/plans';
 
 interface PricingClientProps {
@@ -24,17 +26,25 @@ interface PricingClientProps {
   origin: string;
 }
 
+interface OwnerBankDisplay {
+  bankCode: string;
+  bankName: string;
+  branch: string;
+  accountNumber: string;
+  accountName: string;
+  holder: string;
+  momoPhone: string;
+  zalopayPhone: string;
+}
+
 interface VietQrCheckoutState {
   orderCode: string;
   plan: PaidPlanId;
   amount: number;
   configured: boolean;
-  qrUrl: string | null;
-  bank: {
-    bankCode: string;
-    accountNumber: string;
-    accountName: string;
-  };
+  webhookConfigured: boolean;
+  channels: CheckoutChannel[];
+  bank: OwnerBankDisplay;
   status: 'pending' | 'paid';
 }
 
@@ -58,6 +68,7 @@ export function PricingClient({
   const [loadingPlan, setLoadingPlan] = useState<PaidPlanId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [qrCheckout, setQrCheckout] = useState<VietQrCheckoutState | null>(null);
+  const [activeChannel, setActiveChannel] = useState<VndChannelId>('techcombank');
   const [polarSetupNotice, setPolarSetupNotice] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
@@ -72,15 +83,21 @@ export function PricingClient({
         if (!res.ok) return;
         const json = (await res.json()) as {
           order?: { order_code: string; plan: PaidPlanId; amount: number; status: string };
+          payment?: {
+            bank: OwnerBankDisplay;
+            channels: CheckoutChannel[];
+            webhookConfigured: boolean;
+          } | null;
         };
-        if (!cancelled && json.order) {
+        if (!cancelled && json.order && json.payment) {
           setQrCheckout({
             orderCode: json.order.order_code,
             plan: json.order.plan,
             amount: json.order.amount,
             configured: true,
-            qrUrl: null,
-            bank: { bankCode: '', accountNumber: '', accountName: '' },
+            webhookConfigured: json.payment.webhookConfigured,
+            channels: json.payment.channels,
+            bank: json.payment.bank,
             status: json.order.status === 'paid' ? 'paid' : 'pending',
           });
         }
@@ -138,11 +155,12 @@ export function PricingClient({
       const json = (await res.json()) as {
         provider?: BillingProvider;
         configured?: boolean;
+        webhookConfigured?: boolean;
         orderCode?: string;
         amount?: number;
-        qrUrl?: string | null;
+        channels?: CheckoutChannel[];
         checkoutUrl?: string;
-        bank?: { bankCode: string; accountNumber: string; accountName: string };
+        bank?: OwnerBankDisplay;
         error?: string;
       };
 
@@ -167,13 +185,25 @@ export function PricingClient({
         throw new Error(json.error || 'Could not create VietQR order.');
       }
 
+      const fallbackBank: OwnerBankDisplay = {
+        bankCode: 'TCB',
+        bankName: 'Techcombank',
+        branch: 'Chi nhánh Hồ Chí Minh',
+        accountNumber: '9907514020',
+        accountName: 'LE XUAN KHANH',
+        holder: 'Lê Xuân Khánh',
+        momoPhone: '0907514020',
+        zalopayPhone: '0907514020',
+      };
+      setActiveChannel('techcombank');
       setQrCheckout({
         orderCode: json.orderCode,
         plan,
         amount: json.amount || (plan === 'lifetime' ? lifetimeVnd : proMonthlyVnd),
         configured: Boolean(json.configured),
-        qrUrl: json.qrUrl ?? null,
-        bank: json.bank || { bankCode: 'MB', accountNumber: '', accountName: '' },
+        webhookConfigured: Boolean(json.webhookConfigured),
+        channels: json.channels || [],
+        bank: json.bank || fallbackBank,
         status: 'pending',
       });
     } catch (err) {
@@ -184,6 +214,14 @@ export function PricingClient({
   }
 
   const isVnd = provider === 'vietqr_sepay';
+  const selectedChannel =
+    qrCheckout?.channels.find((ch) => ch.id === activeChannel) ?? qrCheckout?.channels[0] ?? null;
+
+  function channelLabel(id: VndChannelId): string {
+    if (id === 'momo') return p.channelMomo;
+    if (id === 'zalopay') return p.channelZalopay;
+    return p.channelBank;
+  }
 
   return (
     <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
@@ -213,7 +251,7 @@ export function PricingClient({
         </div>
 
         <span className="meta-tag">
-          {isVnd ? 'SePay · VietQR 24/7' : 'Polar.sh · Merchant of Record'}
+          {isVnd ? 'TCB VietQR · MoMo · ZaloPay' : 'Polar.sh · Merchant of Record'}
         </span>
       </div>
 
@@ -253,79 +291,144 @@ export function PricingClient({
                 {p.qrGoDashboard}
               </Link>
             </div>
-          ) : qrCheckout.configured && qrCheckout.qrUrl ? (
-            <div className="auto-grid-md" style={{ alignItems: 'center' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  padding: 'var(--s-4)',
-                  background: 'var(--paper)',
-                  borderRadius: 'var(--r-in)',
-                  border: '1px solid var(--line)',
-                }}
-              >
-                <img
-                  src={qrCheckout.qrUrl}
-                  alt={`VietQR ${qrCheckout.orderCode}`}
-                  style={{ width: '100%', maxWidth: 260, height: 'auto', borderRadius: 8 }}
-                />
+          ) : qrCheckout.configured && selectedChannel?.qrUrl ? (
+            <div style={{ display: 'grid', gap: 'var(--s-4)' }}>
+              <div className="seg" role="tablist" aria-label="VND payment channel">
+                {qrCheckout.channels.map((ch) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedChannel.id === ch.id}
+                    onClick={() => setActiveChannel(ch.id)}
+                    className="pill"
+                  >
+                    {channelLabel(ch.id)}
+                  </button>
+                ))}
               </div>
 
-              <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
-                <div style={{ display: 'grid', gap: 8, fontSize: 'var(--text-small)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
-                    <span style={{ color: 'var(--muted)' }}>{p.bankLabel}</span>
-                    <strong className="mono">{qrCheckout.bank.bankCode}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
-                    <span style={{ color: 'var(--muted)' }}>{p.accountNoLabel}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <strong className="mono">{qrCheckout.bank.accountNumber}</strong>
-                      <button
-                        type="button"
-                        className="btn btn--line btn--sm"
-                        onClick={() => copyText('acc', qrCheckout.bank.accountNumber)}
-                      >
-                        {copiedField === 'acc' ? t.apiKeys.copiedBtn : t.apiKeys.copyBtn}
-                      </button>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
-                    <span style={{ color: 'var(--muted)' }}>{p.accountNameLabel}</span>
-                    <strong>{qrCheckout.bank.accountName}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
-                    <span style={{ color: 'var(--muted)' }}>{p.amountLabel}</span>
-                    <strong className="mono num">{formatVnd(qrCheckout.amount)}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <span style={{ color: 'var(--muted)' }}>{p.memoLabel}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <code
-                        className="mono"
-                        style={{
-                          padding: '4px 8px',
-                          borderRadius: 'var(--r-in)',
-                          background: 'var(--paper-2)',
-                          fontWeight: 500,
-                        }}
-                      >
-                        {qrCheckout.orderCode}
-                      </code>
-                      <button
-                        type="button"
-                        className="btn btn--sm"
-                        onClick={() => copyText('memo', qrCheckout.orderCode)}
-                      >
-                        {copiedField === 'memo' ? t.apiKeys.copiedBtn : t.apiKeys.copyBtn}
-                      </button>
-                    </div>
-                  </div>
+              <div className="auto-grid-md" style={{ alignItems: 'center' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    padding: 'var(--s-4)',
+                    background: 'var(--paper)',
+                    borderRadius: 'var(--r-in)',
+                    border: '1px solid var(--line)',
+                  }}
+                >
+                  <img
+                    src={selectedChannel.qrUrl}
+                    alt={`${channelLabel(selectedChannel.id)} ${qrCheckout.orderCode}`}
+                    style={{ width: '100%', maxWidth: 260, height: 'auto', borderRadius: 8 }}
+                  />
                 </div>
 
-                <p style={{ fontSize: 'var(--text-micro)', color: 'var(--ink-2)' }}>{p.memoHint}</p>
-                <span className="meta-tag">{p.qrWaiting}</span>
+                <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
+                  <div style={{ display: 'grid', gap: 8, fontSize: 'var(--text-small)' }}>
+                    {selectedChannel.id === 'techcombank' ? (
+                      <>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                          <span style={{ color: 'var(--muted)' }}>{p.bankLabel}</span>
+                          <strong className="mono">{qrCheckout.bank.bankName} ({qrCheckout.bank.bankCode})</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                          <span style={{ color: 'var(--muted)' }}>{p.branchLabel}</span>
+                          <strong>{qrCheckout.bank.branch}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                          <span style={{ color: 'var(--muted)' }}>{p.accountNoLabel}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <strong className="mono">{qrCheckout.bank.accountNumber}</strong>
+                            <button
+                              type="button"
+                              className="btn btn--line btn--sm"
+                              onClick={() => copyText('acc', qrCheckout.bank.accountNumber)}
+                            >
+                              {copiedField === 'acc' ? t.apiKeys.copiedBtn : t.apiKeys.copyBtn}
+                            </button>
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                          <span style={{ color: 'var(--muted)' }}>{p.accountNameLabel}</span>
+                          <strong>{qrCheckout.bank.holder}</strong>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                          <span style={{ color: 'var(--muted)' }}>{p.bankLabel}</span>
+                          <strong>{channelLabel(selectedChannel.id)}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                          <span style={{ color: 'var(--muted)' }}>{p.phoneLabel}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <strong className="mono">{selectedChannel.phone}</strong>
+                            <button
+                              type="button"
+                              className="btn btn--line btn--sm"
+                              onClick={() => copyText('phone', selectedChannel.phone || '')}
+                            >
+                              {copiedField === 'phone' ? t.apiKeys.copiedBtn : t.apiKeys.copyBtn}
+                            </button>
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                          <span style={{ color: 'var(--muted)' }}>{p.accountNameLabel}</span>
+                          <strong>{selectedChannel.holder}</strong>
+                        </div>
+                      </>
+                    )}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
+                      <span style={{ color: 'var(--muted)' }}>{p.amountLabel}</span>
+                      <strong className="mono num">{formatVnd(qrCheckout.amount)}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <span style={{ color: 'var(--muted)' }}>{p.memoLabel}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <code
+                          className="mono"
+                          style={{
+                            padding: '4px 8px',
+                            borderRadius: 'var(--r-in)',
+                            background: 'var(--paper-2)',
+                            fontWeight: 500,
+                          }}
+                        >
+                          {qrCheckout.orderCode}
+                        </code>
+                        <button
+                          type="button"
+                          className="btn btn--sm"
+                          onClick={() => copyText('memo', qrCheckout.orderCode)}
+                        >
+                          {copiedField === 'memo' ? t.apiKeys.copiedBtn : t.apiKeys.copyBtn}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p style={{ fontSize: 'var(--text-micro)', color: 'var(--ink-2)' }}>
+                    {selectedChannel.id === 'techcombank'
+                      ? p.memoHint
+                      : selectedChannel.nativeWalletQr
+                      ? p.walletNativeQrHint
+                      : p.walletQrHint}
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                    <span className="meta-tag">
+                      {selectedChannel.autoActivate ? p.autoActivateTag : p.manualConfirmTag}
+                    </span>
+                    {selectedChannel.autoActivate && <span className="meta-tag">{p.qrWaiting}</span>}
+                  </div>
+                  {selectedChannel.autoActivate && !qrCheckout.webhookConfigured && (
+                    <p style={{ fontSize: 'var(--text-micro)', color: 'var(--muted)' }}>
+                      {p.webhookPendingHint}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           ) : (
@@ -333,11 +436,20 @@ export function PricingClient({
               <p style={{ fontSize: 'var(--text-small)', color: 'var(--ink-2)' }}>
                 <strong>{p.setupHintTitle}</strong>
               </p>
-              <pre className="mcp-pre">{`# Personal VietQR + SePay (sepay.vn - zero company required, personal bank account)
-SEPAY_BANK_CODE=MB
-SEPAY_ACCOUNT_NUMBER=0123456789
+              <pre className="mcp-pre">{`# Personal accounts of Lê Xuân Khánh (no company registration needed)
+TECHCOMBANK (TCB) · Chi nhánh Hồ Chí Minh · 9907514020 · LE XUAN KHANH
+MOMO · 0907514020 · LE XUAN KHANH
+ZALOPAY · 0907514020 · LE XUAN KHANH
+
+# Personal VietQR + SePay (sepay.vn)
+SEPAY_BANK_CODE=TCB
+SEPAY_ACCOUNT_NUMBER=9907514020
 SEPAY_ACCOUNT_NAME=LE XUAN KHANH
 SEPAY_WEBHOOK_SECRET=your_random_secret
+
+# Optional: paste official "Nhận tiền" QR payload from MoMo / ZaloPay apps
+MOMO_QR_PAYLOAD=
+ZALOPAY_QR_PAYLOAD=
 
 # SePay Webhook URL (set Auth Type = API Key):
 ${origin}/api/billing/webhook/sepay`}</pre>

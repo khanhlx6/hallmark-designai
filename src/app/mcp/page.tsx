@@ -8,12 +8,12 @@ import { McpHubClient } from '@/components/McpHubClient';
 
 export default async function McpPage() {
   const [{ t }, hdrs] = await Promise.all([getServerDictionary(), headers()]);
-  const host = hdrs.get('x-forwarded-host') || hdrs.get('host') || 'game9k-theme.vercel.app';
+  const host = hdrs.get('x-forwarded-host') || hdrs.get('host') || 'theme9k.vercel.app';
   const proto = hdrs.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
   const mcpUrl = `${proto}://${host}/mcp`;
 
   const packs = getAllHighlightsPacks('native');
-  const bridgeCode = buildHighlightsRuntimeBridgeCode('https://game9k-theme.vercel.app/mcp');
+  const bridgeCode = buildHighlightsRuntimeBridgeCode('https://theme9k.vercel.app/mcp');
 
   return (
     <main>

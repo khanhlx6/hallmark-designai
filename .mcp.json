@@ -2,7 +2,7 @@
   "mcpServers": {
     "game9k-themes": {
       "type": "http",
-      "url": "https://game9k-theme.vercel.app/mcp"
+      "url": "https://theme9k.vercel.app/mcp"
     },
     "fontzz-fonts": {
       "type": "http",

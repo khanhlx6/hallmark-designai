@@ -20,7 +20,7 @@ export default async function DashboardPage() {
     headers(),
   ]);
   const d = t.dashboard;
-  const host = hdrs.get('x-forwarded-host') || hdrs.get('host') || 'game9k-theme.vercel.app';
+  const host = hdrs.get('x-forwarded-host') || hdrs.get('host') || 'theme9k.vercel.app';
   const proto = hdrs.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
   const origin = `${proto}://${host}`;
 

@@ -16,7 +16,7 @@ import { SiteThemeProvider } from '@/components/SiteThemeProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://game9k-theme.vercel.app'),
+  metadataBase: new URL('https://theme9k.vercel.app'),
   title: 'Game9K: Design taste for coding agents & web builders',
   description:
     'Fifty themes, an anti-slop linter, and an interactive page studio built on real design tokens.',

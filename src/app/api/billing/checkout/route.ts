@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { generateOrderCode } from '@/lib/billing/api-keys';
+import { buildCheckoutChannels, getOwnerBankDisplay } from '@/lib/billing/checkout-channels';
 import {
-  buildVietQrImageUrl,
   getPolarConfig,
   getVietQrConfig,
+  OWNER_PAYMENT,
   PLANS,
   type BillingProvider,
   type PaidPlanId,
@@ -64,6 +65,9 @@ export async function POST(request: Request) {
         metadata: {
           bank_code: vq.bankCode,
           account_number: vq.accountNumber,
+          bank_branch: vq.branch,
+          momo_phone: OWNER_PAYMENT.walletPhone,
+          zalopay_phone: OWNER_PAYMENT.walletPhone,
         },
       })
       .select('order_code, plan, provider, currency, amount, status, expires_at')
@@ -76,15 +80,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const qrUrl = vq.configured
-      ? buildVietQrImageUrl({
-          bankCode: vq.bankCode,
-          accountNumber: vq.accountNumber,
-          accountName: vq.accountName,
-          amount,
-          orderCode,
-        })
-      : null;
+    const channels = await buildCheckoutChannels({ amount, orderCode, vq });
 
     return NextResponse.json({
       provider: 'vietqr_sepay',
@@ -95,12 +91,9 @@ export async function POST(request: Request) {
       currency: order.currency,
       amount: order.amount,
       expiresAt: order.expires_at,
-      bank: {
-        bankCode: vq.bankCode,
-        accountNumber: vq.accountNumber,
-        accountName: vq.accountName,
-      },
-      qrUrl,
+      bank: getOwnerBankDisplay(vq),
+      channels,
+      qrUrl: channels[0]?.qrUrl ?? null,
     });
   }
 

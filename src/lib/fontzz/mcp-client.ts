@@ -26,7 +26,7 @@ export interface FontzzFamilyRecord {
   vi: FontzzViCopy;
 }
 
-export const THEME_SITE_URL = 'https://game9k-theme.vercel.app';
+export const THEME_SITE_URL = 'https://theme9k.vercel.app';
 export const FONTZZ_SITE_URL = 'https://game9k-fontzz.vercel.app';
 export const FONTZZ_MCP_URL = 'https://game9k-fontzz.vercel.app/mcp';
 export const FONTZZ_ASSET_VERSION = '3';
