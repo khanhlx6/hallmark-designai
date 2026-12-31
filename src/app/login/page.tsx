@@ -56,7 +56,10 @@ function LoginForm() {
         router.push(nextUrl);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed.');
+      const raw = err instanceof Error ? err.message : 'Authentication failed.';
+      const isNetwork =
+        /failed to fetch|networkerror|err_name_not_resolved|network request failed/i.test(raw);
+      setError(isNetwork ? l.networkError : raw);
     } finally {
       setLoading(false);
     }

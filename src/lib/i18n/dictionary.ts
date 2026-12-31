@@ -193,6 +193,8 @@ export const DICTIONARY = {
       passwordPlaceholder: 'At least 6 characters',
       working: 'Working...',
       createdMsg: 'Account created. You can sign in now.',
+      networkError:
+        'Cannot reach the authentication service right now (network or DNS issue). Please try again in a moment.',
     },
     share: {
       openFull: 'Open full screen',
@@ -319,6 +321,7 @@ export const DICTIONARY = {
       lifeFeat3: 'All 50 themes + every future theme pack included',
       lifeFeat4: 'Permanent commercial web & desktop license for 36 Fontzz families',
       activeBadge: 'Active on your account',
+      selectedBadge: 'Selected plan',
       qrModalTitle: 'Scan VietQR to activate instantly',
       qrWaiting: 'Waiting for bank transfer (auto-checking every 3s)...',
       qrPaidTitle: 'Payment confirmed! Your plan is now active.',
@@ -529,6 +532,8 @@ export const DICTIONARY = {
       passwordPlaceholder: 'Tối thiểu 6 ký tự',
       working: 'Đang xử lý...',
       createdMsg: 'Đã tạo tài khoản. Bạn có thể đăng nhập ngay.',
+      networkError:
+        'Không thể kết nối tới dịch vụ xác thực lúc này (lỗi mạng hoặc DNS). Vui lòng thử lại sau ít phút.',
     },
     share: {
       openFull: 'Mở toàn màn hình',
@@ -655,6 +660,7 @@ export const DICTIONARY = {
       lifeFeat3: 'Trọn bộ 50 chất liệu + mọi đợt cập nhật mới tương lai',
       lifeFeat4: 'Giấy phép thương mại vĩnh viễn Web & Desktop cho 36 họ Fontzz',
       activeBadge: 'Đang kích hoạt trên tài khoản',
+      selectedBadge: 'Đang chọn',
       qrModalTitle: 'Quét mã VietQR để kích hoạt tự động',
       qrWaiting: 'Đang chờ nhận chuyển khoản (tự động kiểm tra mỗi 3 giây)...',
       qrPaidTitle: 'Đã nhận thanh toán! Gói cước của bạn đã được kích hoạt.',
