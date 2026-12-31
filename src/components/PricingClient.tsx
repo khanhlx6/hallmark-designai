@@ -214,6 +214,7 @@ export function PricingClient({
   }
 
   const isVnd = provider === 'vietqr_sepay';
+  const focusedPlan: PaidPlanId = qrCheckout ? qrCheckout.plan : 'lifetime';
   const selectedChannel =
     qrCheckout?.channels.find((ch) => ch.id === activeChannel) ?? qrCheckout?.channels[0] ?? null;
 
@@ -512,13 +513,26 @@ ${origin}/api/billing/webhook/polar`}</pre>
         </article>
 
         {/* 2. Pro Monthly */}
-        <article className="surface" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-4)', alignContent: 'space-between' }}>
+        <article
+          className="surface"
+          style={{
+            padding: 'var(--s-5)',
+            display: 'grid',
+            gap: 'var(--s-4)',
+            alignContent: 'space-between',
+            ...(focusedPlan === 'pro_monthly'
+              ? { boxShadow: 'inset 0 0 0 2px var(--ink), var(--shadow-2)' }
+              : {}),
+          }}
+        >
           <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <h2>{p.proTitle}</h2>
-              {entitlement.plan === 'pro_monthly' && (
+              {entitlement.plan === 'pro_monthly' ? (
                 <span className="meta-tag meta-tag--pass">{p.activeBadge}</span>
-              )}
+              ) : focusedPlan === 'pro_monthly' ? (
+                <span className="meta-tag meta-tag--pass">{p.selectedBadge}</span>
+              ) : null}
             </div>
             <div>
               <div
@@ -543,7 +557,7 @@ ${origin}/api/billing/webhook/polar`}</pre>
             type="button"
             disabled={loadingPlan !== null || entitlement.plan === 'lifetime'}
             onClick={() => void startCheckout('pro_monthly')}
-            className="btn btn--line"
+            className={focusedPlan === 'pro_monthly' ? 'btn' : 'btn btn--line'}
           >
             {loadingPlan === 'pro_monthly'
               ? '...'
@@ -561,13 +575,15 @@ ${origin}/api/billing/webhook/polar`}</pre>
             display: 'grid',
             gap: 'var(--s-4)',
             alignContent: 'space-between',
-            boxShadow: 'inset 0 0 0 2px var(--ink), var(--shadow-2)',
+            ...(focusedPlan === 'lifetime'
+              ? { boxShadow: 'inset 0 0 0 2px var(--ink), var(--shadow-2)' }
+              : {}),
           }}
         >
           <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <h2>{p.lifeTitle}</h2>
-              <span className="meta-tag meta-tag--pass">
+              <span className={focusedPlan === 'lifetime' ? 'meta-tag meta-tag--pass' : 'meta-tag'}>
                 {entitlement.plan === 'lifetime' ? p.activeBadge : p.lifeBadge}
               </span>
             </div>
@@ -594,7 +610,7 @@ ${origin}/api/billing/webhook/polar`}</pre>
             type="button"
             disabled={loadingPlan !== null || entitlement.plan === 'lifetime'}
             onClick={() => void startCheckout('lifetime')}
-            className="btn"
+            className={focusedPlan === 'lifetime' ? 'btn' : 'btn btn--line'}
           >
             {entitlement.plan === 'lifetime'
               ? p.activeBadge
